@@ -4,7 +4,6 @@ import {
   loadAccount,
   loadAutomationJobs,
   loadDailyRuns,
-  loadWeeklyTracking,
   loadStaffChanges,
 } from '@/lib/staff-accounts';
 import { loadSsoConnection } from '@/lib/staff-sso';
@@ -31,20 +30,18 @@ export default async function StaffAccountPage({ params }: { params: Promise<{ i
   const { id } = await params;
   const account = await loadAccount(id);
   if (!account) notFound();
-  const [changes, automation, dailyRuns, weeklyTracking, sso] = await Promise.all([
+  const [changes, automation, dailyRuns, sso] = await Promise.all([
     loadStaffChanges(account.id),
     loadAutomationJobs(account.id),
     loadDailyRuns(account.id),
-    loadWeeklyTracking(account.id),
     loadSsoConnection(account.id),
   ]);
-  if (!automation || !dailyRuns || !weeklyTracking) notFound();
+  if (!automation || !dailyRuns) notFound();
   return (
     <AccountDetailView
       account={account}
       automation={automation}
       dailyRuns={dailyRuns}
-      weeklyTracking={weeklyTracking}
       sso={sso}
       changes={changes}
     />
