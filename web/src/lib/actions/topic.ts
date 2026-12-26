@@ -2,6 +2,7 @@
 
 import { readAllRpcRowsParallel } from '@/lib/supabase/rpc-pages';
 import { createClient } from '@/lib/supabase/server';
+import { recordSection, timed } from '@/lib/perf/read-timing';
 import { dbClient } from '@/lib/supabase/scoped';
 import { computeAiVisibilityScore } from '@/lib/visibility-score';
 import { API_BASE_URL } from '@/config/api';
@@ -346,12 +347,15 @@ export async function getTopicsOverview(
   // AI Visibility Score is computed here, over ~20 rows, so this page and the
   // Insights headline keep one implementation.
   const aggregates = (async () => {
-    const windowed = window ? await readWindowAggregates(supabase, brandId, window) : null;
+    const windowed = window
+      ? await timed('topicsWindow', () => readWindowAggregates(supabase, brandId, window))
+      : null;
     return { windowed, aggByTopic: windowed ?? (await readFixedAggregates(supabase, brandId)) };
   })();
   // Settled here so a roster failure doesn't leave it rejecting unobserved.
   aggregates.catch(() => {});
 
+  const rosterStarted = performance.now();
   const [topicsRes, setsRes] = await Promise.all([
     supabase
       .from('topics')
@@ -387,6 +391,8 @@ export async function getTopicsOverview(
             .range(from, to),
         )
       : [];
+
+  recordSection('topicsRoster', rosterStarted);
 
   let unassignedPromptCount = 0;
   const promptCountByTopic = new Map<string, number>();
