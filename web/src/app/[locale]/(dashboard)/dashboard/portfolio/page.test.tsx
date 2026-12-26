@@ -128,6 +128,9 @@ async function render() {
 
 const names = () =>
   [...container.querySelectorAll('tbody tr')].map((tr) => tr.querySelector('p span')?.textContent);
+/** Save as a picture (#3892). */
+const pictures = () =>
+  container.querySelectorAll(`button[aria-label="${messages.cardImage.label}"]`);
 const cards = () =>
   [...container.querySelectorAll('[data-slot="portfolio-card"]')].map((c) => c.textContent);
 
@@ -184,6 +187,21 @@ describe('PortfolioPage', () => {
     expect(container.querySelector('tr[data-brand="orkide"]')?.textContent).toContain(
       'No report yet',
     );
+  });
+
+  it('saves the figures and the table as pictures, on both tabs, and no empty table', async () => {
+    await render();
+    expect(pictures()).toHaveLength(2);
+    // What a manager ticks and edits is no part of the picture.
+    const kept = [...container.querySelectorAll('tr[data-brand="sedir"] td')].filter(
+      (td) => !td.closest('[data-card-image="skip"]'),
+    );
+    expect(kept.some((td) => td.querySelector('button, input'))).toBe(false);
+    window.history.replaceState(null, '', '/?tab=work');
+    act(() => root.unmount());
+    root = createRoot(container);
+    await render();
+    expect(pictures()).toHaveLength(2);
   });
 
   it('sorts by visibility, open actions or name', async () => {

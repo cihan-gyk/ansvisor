@@ -6,6 +6,7 @@ import messages from '../../../../../../../messages/en.json';
 import type { Report } from '@/lib/actions/reports';
 import type { ReportBranding } from '@/lib/white-label/kit';
 import { RoleContext } from '@/components/providers/role-provider';
+import { ReportBody } from './_report-body';
 
 /**
  * A report's page with a white label kit (00429): the kit's cover above the
@@ -572,7 +573,7 @@ describe('ReportDetailPage › AI revenue (growth plan item 17)', () => {
     });
     await render();
     const card = revenueCard()!;
-    expect(card.textContent).toContain('AI revenue12,480+25%From Google Analytics');
+    expect(card.textContent).toContain('AI revenue 12,480 +25% From Google Analytics');
     expect(card.textContent).toContain(
       "What 3,120 AI sessions bought, in the Analytics property's currency · 9,984 the period before",
     );
@@ -581,5 +582,57 @@ describe('ReportDetailPage › AI revenue (growth plan item 17)', () => {
   it('shows nothing for a report without it', async () => {
     await render();
     expect(revenueCard()).toBeNull();
+  });
+});
+
+describe('ReportDetailPage › sections as pictures (#3892)', () => {
+  const pictures = () =>
+    container.querySelectorAll(`button[aria-label="${messages.cardImage.label}"]`);
+  const full: Report = {
+    ...report,
+    payload: {
+      ...report.payload,
+      queryFanout: [{ query: 'espresso beans', engines: ['chatgpt-web'], timesSearched: 2048 }],
+      queryFanoutEngines: [{ engine: 'chatgpt-web', distinctQueries: 12, answersWithFanout: 34 }],
+      aiTraffic: {
+        totalVisits: 12500,
+        change: null,
+        platformBreakdown: [{ platform: 'chatgpt.com', visits: 11000 }],
+        topPages: [{ url: 'https://shop.com/', visits: 5400 }],
+      },
+    } as Report['payload'],
+  };
+
+  it('offers one for each section with figures, none for the summary’s text', async () => {
+    getReport.mockResolvedValue(full);
+    await render();
+    expect(pictures()).toHaveLength(2);
+    for (const icon of pictures()) {
+      expect(icon.closest('[data-card]')?.textContent).not.toContain('Visibility rose.');
+    }
+  });
+
+  it('offers none for a section that says it has no data', async () => {
+    getReport.mockResolvedValue({
+      ...full,
+      payload: {
+        ...full.payload,
+        aiTraffic: { totalVisits: 0, change: null, platformBreakdown: [], topPages: [] },
+      },
+    });
+    await render();
+    expect(pictures()).toHaveLength(1);
+  });
+
+  it('offers none on a shared report', async () => {
+    await act(async () =>
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <ReportBody report={full} branding={null} />
+        </NextIntlClientProvider>,
+      ),
+    );
+    expect(container.textContent).toContain('espresso beans');
+    expect(pictures()).toHaveLength(0);
   });
 });

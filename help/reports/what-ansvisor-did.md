@@ -4,7 +4,7 @@ route: /dashboard/reports/impact
 keywords: [what ansvisor did for you, impact, shipped changes, results, improved, pending, not measurable, checkpoints, control prompts, average lift, proven changes, export csv, ai revenue, purchases, revenue from ai, visibility rose with proof, revenue of a proven change]
 synonyms: [did it work, results of my changes, impact report, proof of results, what changed after publishing, how much money did ai bring, revenue from my changes]
 plan: all
-updated: 2026-12-25
+updated: 2026-12-26
 last_checked: 2026-12-25
 owner: Cihan
 app_version: 0.3.0
@@ -50,3 +50,5 @@ The lift is proven; the revenue is only shown beside the 30 days before, since s
 ## Export
 
 Click **Export** and **Download CSV** to save the month's changes and results, with the same numbers and days the table shows.
+
+The icons above the cards, beside the filters and in a change's details save what is there as a picture, with the month on it.

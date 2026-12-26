@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { ChevronDown, Lock } from 'lucide-react';
 import { toast } from 'sonner';
+import { CardImage } from '@/components/card-image';
 import { Button } from '@/components/ui/button';
 import { buttonVariants } from '@/components/ui/button-variants';
 import {
@@ -160,7 +161,7 @@ function LockRow({ locked }: { locked: number }) {
   const { requiredPlanFor } = useFeatureGate();
   useUpgradeWallShown({ reason: 'plan', feature: 'ads_read', source: 'ads' });
   return (
-    <TableRow data-slot="ads-lock-row" className="hover:bg-transparent">
+    <TableRow data-slot="ads-lock-row" data-card-image="skip" className="hover:bg-transparent">
       {/* py-3 and a small button: a two-line data row's height. */}
       <TableCell colSpan={6} className="py-3">
         <div className="flex items-center gap-2">
@@ -205,6 +206,7 @@ export function AdsOpportunities({
   onChatView?: (view: ChatPageView | null) => void;
 }) {
   const t = useTranslations('ads.opportunities');
+  const tTabs = useTranslations('ads.tabs');
   const { canManage, canAdmin } = useUserRole();
   const brandId = useBrandStore((s) => s.activeBrandId);
   const [reads, setReads] = useState(0);
@@ -301,7 +303,7 @@ export function AdsOpportunities({
   }
 
   return (
-    <div data-slot="ads-opportunities" className="space-y-3">
+    <div data-slot="ads-opportunities" data-card="box" className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
         <div
           role="group"
@@ -336,6 +338,7 @@ export function AdsOpportunities({
           <AdsExportMenu brandId={brandId} decision={filter} period={period} />
         )}
         {canAdmin && thresholds && <AdsThresholds onSaved={() => setReads((n) => n + 1)} />}
+        {rows.length > 0 && <CardImage card="ads-opportunities" title={tTabs('op')} />}
       </div>
       {page.rows.some((r) => !r.paidMeasured) && (
         <p className="text-xs text-muted-foreground">{t('paidNotMeasured')}</p>
@@ -350,7 +353,7 @@ export function AdsOpportunities({
               <TableHead>{t('columns.leader')}</TableHead>
               <TableHead className="text-end">{t('columns.searches')}</TableHead>
               <TableHead>{t('columns.channels')}</TableHead>
-              <TableHead>
+              <TableHead data-card-image="skip">
                 <span className="sr-only">{t('open')}</span>
               </TableHead>
             </TableRow>
@@ -409,7 +412,7 @@ export function AdsOpportunities({
                 <TableCell data-slot="ads-channels">
                   <Channels row={r} />
                 </TableCell>
-                <TableCell className="text-end">
+                <TableCell data-card-image="skip" className="text-end">
                   <Button
                     size="sm"
                     variant="outline"

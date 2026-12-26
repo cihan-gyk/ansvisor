@@ -1,10 +1,10 @@
 ---
 title: See all your brands on one screen with Portfolio
 route: /dashboard/portfolio
-keywords: [portfolio, all brands, every brand, brands overview, compare brands, brand list, brands down, lost prompts, open actions, last report, ai revenue, revenue from ai, client, client group, owner, filter by client, filter by owner, bulk actions, select brands, pause tracking, pause several brands, generate reports, bulk report, work, work tab, suggested, to do, in progress, done this month, agents, stuck, waiting for approval]
+keywords: [portfolio picture, portfolio, all brands, every brand, brands overview, compare brands, brand list, brands down, lost prompts, open actions, last report, ai revenue, revenue from ai, client, client group, owner, filter by client, filter by owner, bulk actions, select brands, pause tracking, pause several brands, generate reports, bulk report, work, work tab, suggested, to do, in progress, done this month, agents, stuck, waiting for approval]
 synonyms: [see all my brands together, which brand dropped, compare my brands, all brands dashboard, multi-brand view, brands at a glance, how much ai sells for each brand, group brands by client, who looks after this brand, my clients' brands, pause many brands at once, make a report for every brand, report for all clients, what is each brand working on, work across brands, which brand is stuck, how much did agents do]
 plan: all
-updated: 2026-12-25
+updated: 2026-12-26
 last_checked: 2026-12-25
 owner: Cihan
 app_version: 0.3.0
@@ -63,6 +63,10 @@ The table opens with **Drops first**: the biggest fall since last week at the to
 Click a row, or press Enter on it, to open that brand on **Visibility › Overview**. Picking a brand in the brand menu does the same.
 
 If a brand's figures can't be read, its row says so and the other brands still show. If the page can't load, click **Try again**.
+
+## Save as a picture
+
+On both tabs, the icon above the summary cards saves them as one picture, and the one beside the sorting buttons saves the table. The picture names the client or owner you filtered by. The tick boxes and the pencil are left out, and a long table shows its first 20 brands.
 
 ## The Work tab
 

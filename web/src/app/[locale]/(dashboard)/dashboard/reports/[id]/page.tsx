@@ -222,7 +222,11 @@ export default function ReportDetailPage() {
         </p>
       )}
 
-      <ReportBody report={report} branding={branding} />
+      <ReportBody
+        report={report}
+        branding={branding}
+        imageRange={`${formatDate(report.dateFrom)} — ${formatDate(report.dateTo)}`}
+      />
 
       {canManage && (
         <ReportShareDialog

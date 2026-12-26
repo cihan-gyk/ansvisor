@@ -22,6 +22,7 @@ import {
   type PortfolioWorkBrand,
   type WorkSort,
 } from '@/lib/portfolio-work';
+import { CardImage, CardImageRow, CardImageScope } from '@/components/card-image';
 import { BrandAvatar } from '@/components/brand-avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -143,182 +144,203 @@ export function PortfolioWorkTab({ people }: { people: PortfolioPerson[] }) {
   const filterable = rows.some((brand) => brand.clientGroup || brand.ownerId);
   const filteredOut = activeFilter.client !== ALL || activeFilter.owner !== ALL;
 
-  return (
-    <div className="space-y-6">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <SummaryCard
-          title={t('cards.done', { month })}
-          value={format.number(summary.done)}
-          sub={t('cards.doneSub', {
-            agents: summary.byAgents,
-            team: summary.done - summary.byAgents,
-          })}
-        />
-        <SummaryCard
-          title={t('cards.suggested')}
-          value={format.number(summary.suggested)}
-          sub={t('cards.suggestedSub', { count: summary.suggestedBrands })}
-        />
-        <SummaryCard
-          title={t('cards.review')}
-          value={format.number(summary.inReview)}
-          sub={t('cards.reviewSub')}
-        />
-        <SummaryCard
-          title={t('cards.stuck')}
-          value={format.number(summary.stuck)}
-          sub={t('cards.stuckSub')}
-        />
-      </div>
+  // The filters picked, on the pictures: whose brands these are.
+  const imageRange = [
+    activeFilter.client !== ALL && clientItems.find((i) => i.value === activeFilter.client)?.label,
+    activeFilter.owner !== ALL && ownerItems.find((i) => i.value === activeFilter.owner)?.label,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
-      <Card>
-        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0">
-          <CardTitle className="text-base">{t('tableTitle')}</CardTitle>
-          <div role="group" aria-label={t('sortLabel')} className="flex flex-wrap gap-1.5">
-            {WORK_SORTS.map((key) => (
-              <button
-                key={key}
-                type="button"
-                data-sort={key}
-                aria-pressed={sort === key}
-                onClick={() => setSort(key)}
-                className={cn(
-                  'inline-flex h-8 items-center rounded-md border px-3 text-xs font-medium transition-colors',
-                  sort === key
-                    ? 'border-foreground bg-foreground text-background'
-                    : 'hover:bg-muted/50',
-                )}
-              >
-                {t(`sorts.${key}`)}
-              </button>
-            ))}
-          </div>
-          {filterable && (
-            <div
-              className="flex w-full flex-wrap items-center gap-2"
-              data-testid="portfolio-work-filters"
-            >
-              <FilterSelect
-                label={tPortfolio('filters.client')}
-                items={clientItems}
-                value={activeFilter.client}
-                onChange={(client) => setFilter({ ...activeFilter, client })}
-              />
-              <FilterSelect
-                label={tPortfolio('filters.owner')}
-                items={ownerItems}
-                value={activeFilter.owner}
-                onChange={(owner) => setFilter({ ...activeFilter, owner })}
-              />
-              {filteredOut && (
-                <Button variant="ghost" size="sm" onClick={() => setFilter(NO_FILTER)}>
-                  {tPortfolio('filters.clear')}
-                </Button>
-              )}
-            </div>
-          )}
-        </CardHeader>
-        <CardContent className="overflow-x-auto">
-          <table className="w-full min-w-[900px] text-sm">
-            <thead>
-              <tr className="border-b text-xs text-muted-foreground">
-                <th className="py-2 pe-3 text-start font-medium">{tPortfolio('columns.brand')}</th>
-                <th className="py-2 pe-3 text-start font-medium">{tPortfolio('columns.owner')}</th>
-                <th className="py-2 pe-3 text-end font-medium">{t('columns.suggested')}</th>
-                <th className="py-2 pe-3 text-end font-medium">{t('columns.toDo')}</th>
-                <th className="py-2 pe-3 text-end font-medium">{t('columns.inProgress')}</th>
-                <th className="py-2 pe-3 text-end font-medium">{t('columns.done', { month })}</th>
-                <th className="py-2 pe-3 text-start font-medium">{t('columns.split')}</th>
-                <th className="py-2 pe-3 text-end font-medium">{t('columns.measured')}</th>
-                <th className="py-2 text-end font-medium">{t('columns.stuck')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {sorted.length === 0 && (
-                <tr>
-                  <td colSpan={9} className="py-8 text-center text-sm text-muted-foreground">
-                    {tPortfolio('filters.empty')}
-                  </td>
-                </tr>
-              )}
-              {sorted.map((brand) => (
-                <tr
-                  key={brand.id}
-                  data-brand={brand.id}
-                  tabIndex={0}
-                  aria-label={t('openBrand', { name: brand.name })}
-                  onClick={() => open(brand.id)}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter' || event.key === ' ') {
-                      event.preventDefault();
-                      open(brand.id);
-                    }
-                  }}
-                  className="cursor-pointer border-b last:border-0 hover:bg-muted/40 focus-visible:bg-muted/40 focus-visible:outline-none"
-                >
-                  <td className="py-3 pe-3">
-                    <div className="flex items-center gap-2.5">
-                      <BrandAvatar
-                        logoUrl={brand.logoUrl ?? undefined}
-                        name={brand.name}
-                        primaryDomain={brand.domain ?? undefined}
-                        className="h-7 w-7 shrink-0 rounded-md bg-zinc-50 dark:bg-zinc-100"
-                      />
-                      <div className="min-w-0">
-                        <p className="truncate font-medium">{brand.name}</p>
-                        <p className="truncate text-xs text-muted-foreground">
-                          {brand.failed ? t('rowFailed') : brand.domain}
-                        </p>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="max-w-40 truncate py-3 pe-3" data-col="owner">
-                    {(brand.ownerId && personName.get(brand.ownerId)) ?? (
-                      <span className="text-muted-foreground">—</span>
-                    )}
-                  </td>
-                  <td className="py-3 pe-3 text-end tabular-nums" data-col="suggested">
-                    {count(brand.suggested)}
-                  </td>
-                  <td className="py-3 pe-3 text-end tabular-nums" data-col="toDo">
-                    {count(brand.toDo)}
-                  </td>
-                  <td className="py-3 pe-3 text-end tabular-nums" data-col="inProgress">
-                    {count(brand.inProgress)}
-                    {(brand.inReview ?? 0) > 0 && (
-                      <span className="ms-1.5 rounded bg-amber-500/15 px-1 py-px text-[10px] font-medium text-amber-700 dark:text-amber-400">
-                        {t('inReview', { count: brand.inReview ?? 0 })}
-                      </span>
-                    )}
-                  </td>
-                  <td className="py-3 pe-3 text-end font-semibold tabular-nums" data-col="done">
-                    {count(brand.done)}
-                  </td>
-                  <td className="py-3 pe-3" data-col="split">
-                    <Split brand={brand} />
-                  </td>
-                  <td className="py-3 pe-3 text-end tabular-nums" data-col="measured">
-                    {count(brand.measured)}
-                  </td>
-                  <td
+  return (
+    <CardImageScope range={imageRange} brandId={null}>
+      <div className="space-y-6">
+        <CardImageRow
+          card="portfolio-work-figures"
+          title={tPortfolio('title')}
+          className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+        >
+          <SummaryCard
+            title={t('cards.done', { month })}
+            value={format.number(summary.done)}
+            sub={t('cards.doneSub', {
+              agents: summary.byAgents,
+              team: summary.done - summary.byAgents,
+            })}
+          />
+          <SummaryCard
+            title={t('cards.suggested')}
+            value={format.number(summary.suggested)}
+            sub={t('cards.suggestedSub', { count: summary.suggestedBrands })}
+          />
+          <SummaryCard
+            title={t('cards.review')}
+            value={format.number(summary.inReview)}
+            sub={t('cards.reviewSub')}
+          />
+          <SummaryCard
+            title={t('cards.stuck')}
+            value={format.number(summary.stuck)}
+            sub={t('cards.stuckSub')}
+          />
+        </CardImageRow>
+
+        <Card>
+          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0">
+            <CardTitle className="text-base">{t('tableTitle')}</CardTitle>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <div role="group" aria-label={t('sortLabel')} className="flex flex-wrap gap-1.5">
+                {WORK_SORTS.map((key) => (
+                  <button
+                    key={key}
+                    type="button"
+                    data-sort={key}
+                    aria-pressed={sort === key}
+                    onClick={() => setSort(key)}
                     className={cn(
-                      'py-3 text-end tabular-nums',
-                      brand.stuck
-                        ? 'font-medium text-red-600 dark:text-red-400'
-                        : 'text-muted-foreground',
+                      'inline-flex h-8 items-center rounded-md border px-3 text-xs font-medium transition-colors',
+                      sort === key
+                        ? 'border-foreground bg-foreground text-background'
+                        : 'hover:bg-muted/50',
                     )}
-                    data-col="stuck"
                   >
-                    {brand.stuck === 0 ? '—' : count(brand.stuck)}
-                  </td>
+                    {t(`sorts.${key}`)}
+                  </button>
+                ))}
+              </div>
+              {sorted.length > 0 && <CardImage card="portfolio-work" />}
+            </div>
+            {filterable && (
+              <div
+                className="flex w-full flex-wrap items-center gap-2"
+                data-testid="portfolio-work-filters"
+              >
+                <FilterSelect
+                  label={tPortfolio('filters.client')}
+                  items={clientItems}
+                  value={activeFilter.client}
+                  onChange={(client) => setFilter({ ...activeFilter, client })}
+                />
+                <FilterSelect
+                  label={tPortfolio('filters.owner')}
+                  items={ownerItems}
+                  value={activeFilter.owner}
+                  onChange={(owner) => setFilter({ ...activeFilter, owner })}
+                />
+                {filteredOut && (
+                  <Button variant="ghost" size="sm" onClick={() => setFilter(NO_FILTER)}>
+                    {tPortfolio('filters.clear')}
+                  </Button>
+                )}
+              </div>
+            )}
+          </CardHeader>
+          <CardContent className="overflow-x-auto">
+            <table className="w-full min-w-[900px] text-sm">
+              <thead>
+                <tr className="border-b text-xs text-muted-foreground">
+                  <th className="py-2 pe-3 text-start font-medium">
+                    {tPortfolio('columns.brand')}
+                  </th>
+                  <th className="py-2 pe-3 text-start font-medium">
+                    {tPortfolio('columns.owner')}
+                  </th>
+                  <th className="py-2 pe-3 text-end font-medium">{t('columns.suggested')}</th>
+                  <th className="py-2 pe-3 text-end font-medium">{t('columns.toDo')}</th>
+                  <th className="py-2 pe-3 text-end font-medium">{t('columns.inProgress')}</th>
+                  <th className="py-2 pe-3 text-end font-medium">{t('columns.done', { month })}</th>
+                  <th className="py-2 pe-3 text-start font-medium">{t('columns.split')}</th>
+                  <th className="py-2 pe-3 text-end font-medium">{t('columns.measured')}</th>
+                  <th className="py-2 text-end font-medium">{t('columns.stuck')}</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-          <p className="mt-3 text-xs text-muted-foreground">{t('footer')}</p>
-        </CardContent>
-      </Card>
-    </div>
+              </thead>
+              <tbody>
+                {sorted.length === 0 && (
+                  <tr>
+                    <td colSpan={9} className="py-8 text-center text-sm text-muted-foreground">
+                      {tPortfolio('filters.empty')}
+                    </td>
+                  </tr>
+                )}
+                {sorted.map((brand) => (
+                  <tr
+                    key={brand.id}
+                    data-brand={brand.id}
+                    tabIndex={0}
+                    aria-label={t('openBrand', { name: brand.name })}
+                    onClick={() => open(brand.id)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        open(brand.id);
+                      }
+                    }}
+                    className="cursor-pointer border-b last:border-0 hover:bg-muted/40 focus-visible:bg-muted/40 focus-visible:outline-none"
+                  >
+                    <td className="py-3 pe-3">
+                      <div className="flex items-center gap-2.5">
+                        <BrandAvatar
+                          logoUrl={brand.logoUrl ?? undefined}
+                          name={brand.name}
+                          primaryDomain={brand.domain ?? undefined}
+                          className="h-7 w-7 shrink-0 rounded-md bg-zinc-50 dark:bg-zinc-100"
+                        />
+                        <div className="min-w-0">
+                          <p className="truncate font-medium">{brand.name}</p>
+                          <p className="truncate text-xs text-muted-foreground">
+                            {brand.failed ? t('rowFailed') : brand.domain}
+                          </p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="max-w-40 truncate py-3 pe-3" data-col="owner">
+                      {(brand.ownerId && personName.get(brand.ownerId)) ?? (
+                        <span className="text-muted-foreground">—</span>
+                      )}
+                    </td>
+                    <td className="py-3 pe-3 text-end tabular-nums" data-col="suggested">
+                      {count(brand.suggested)}
+                    </td>
+                    <td className="py-3 pe-3 text-end tabular-nums" data-col="toDo">
+                      {count(brand.toDo)}
+                    </td>
+                    <td className="py-3 pe-3 text-end tabular-nums" data-col="inProgress">
+                      {count(brand.inProgress)}
+                      {(brand.inReview ?? 0) > 0 && (
+                        <span className="ms-1.5 rounded bg-amber-500/15 px-1 py-px text-[10px] font-medium text-amber-700 dark:text-amber-400">
+                          {t('inReview', { count: brand.inReview ?? 0 })}
+                        </span>
+                      )}
+                    </td>
+                    <td className="py-3 pe-3 text-end font-semibold tabular-nums" data-col="done">
+                      {count(brand.done)}
+                    </td>
+                    <td className="py-3 pe-3" data-col="split">
+                      <Split brand={brand} />
+                    </td>
+                    <td className="py-3 pe-3 text-end tabular-nums" data-col="measured">
+                      {count(brand.measured)}
+                    </td>
+                    <td
+                      className={cn(
+                        'py-3 text-end tabular-nums',
+                        brand.stuck
+                          ? 'font-medium text-red-600 dark:text-red-400'
+                          : 'text-muted-foreground',
+                      )}
+                      data-col="stuck"
+                    >
+                      {brand.stuck === 0 ? '—' : count(brand.stuck)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="mt-3 text-xs text-muted-foreground">{t('footer')}</p>
+          </CardContent>
+        </Card>
+      </div>
+    </CardImageScope>
   );
 }
 

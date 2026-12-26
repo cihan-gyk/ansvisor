@@ -165,3 +165,37 @@ it('keeps the last figures in place, dimmed, while a new range is read', async (
   await show({ w0: { status: 'loading' } }, '7d', 'b2');
   expect(loading()).not.toBeNull();
 });
+
+// Issue #3892: a KPI has no header, so its picture is saved from the line.
+it('saves a KPI as a picture when viewed: not while edited, empty or on a public link', async () => {
+  const show = (props: Partial<Parameters<typeof DashboardGrid>[0]>) =>
+    act(async () =>
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <DashboardGrid
+            brandId="b1"
+            dashboardName="Weekly"
+            widgets={widgets.slice(0, 1)}
+            bar={bar}
+            reads={reads}
+            onRetry={onRetry}
+            {...props}
+          />
+        </NextIntlClientProvider>,
+      ),
+    );
+  const icons = () =>
+    container.querySelectorAll<HTMLButtonElement>(
+      `button[aria-label="${messages.cardImage.label}"]`,
+    );
+
+  await show({});
+  expect(icons()).toHaveLength(1);
+  expect(icons()[0].closest('[data-card]')?.getAttribute('data-widget')).toBe('kpi');
+  await show({ editing });
+  expect(icons()).toHaveLength(0);
+  await show({ shared: { allowCsv: true } });
+  expect(icons()).toHaveLength(0);
+  await show({ reads: { w0: { status: 'error' } } });
+  expect(icons()).toHaveLength(0);
+});
