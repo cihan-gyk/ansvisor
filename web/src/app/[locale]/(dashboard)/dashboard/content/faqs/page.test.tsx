@@ -165,7 +165,10 @@ describe('Content › FAQs', () => {
       ok({
         sets: [
           set('review', [
-            item('a', { needsInfo: true, sources: [{ type: 'google', volume: 1900 }] }),
+            item('a', {
+              needsInfo: true,
+              sources: [{ type: 'google', volume: 1900 }, { type: 'gsc' }],
+            }),
             item('b', { kind: 'spare' }),
           ]),
         ],
@@ -174,7 +177,8 @@ describe('Content › FAQs', () => {
     api.approveFaqs.mockResolvedValue(ok({ approved: 1 }));
     await open('?step=questions');
     expect(container.querySelector('h2')!.textContent).toBe('House Blend');
-    expect(container.textContent).toContain('1,900 a month');
+    // Search Console's chip has no number: impressions aren't a volume.
+    expect(container.textContent).toContain('1,900 a monthGoogle Search Console');
     expect(container.textContent).toContain(t.sources.page);
     expect(container.textContent).toContain(t.questions.needsInfo);
     expect(container.textContent).toContain('Uses 1 of your 16 content pieces left this month');

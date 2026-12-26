@@ -4,8 +4,8 @@ route: /dashboard/content/faqs
 keywords: [faq, faqs, faq page, frequently asked questions, bulk faq, product faq, category faq, faq draft, faq results, regenerate faq]
 synonyms: [questions and answers, add questions to pages, faq generator, faq limit]
 plan: all
-updated: 2026-12-25
-last_checked: 2026-12-25
+updated: 2026-12-26
+last_checked: 2026-12-26
 owner: Cihan
 app_version: 0.5.0
 approved: false
@@ -26,6 +26,7 @@ Up to 50 pages of a workspace can wait for approval at a time. Approve or discar
 Each question shows its source:
 
 - **Google**: a search already measured for your prompts, with its monthly searches.
+- **Google Search Console**: a search Google showed your site for, from the last 28 days it reported. It is about your whole site, not this one page. It needs Search Console connected.
 - **ChatGPT searched**: a search ChatGPT made while answering your prompts.
 - **ChatGPT's next question**: a follow-up ChatGPT offered.
 - **From your page**: written from the page's own text, with no search data behind it.

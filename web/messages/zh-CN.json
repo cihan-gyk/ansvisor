@@ -18079,6 +18079,7 @@
       },
       "sources": {
         "google": "Google",
+        "gsc": "Google Search Console",
         "fanout": "ChatGPT 搜索过",
         "followup": "ChatGPT 的下一个问题",
         "page": "来自您的页面",

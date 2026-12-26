@@ -37,7 +37,7 @@ export interface FaqPageRow {
 }
 
 export interface FaqSource {
-  type: 'google' | 'fanout' | 'followup' | 'page' | 'you';
+  type: 'google' | 'gsc' | 'fanout' | 'followup' | 'page' | 'you';
   /** Google's monthly searches, only when measured. */
   volume?: number;
 }

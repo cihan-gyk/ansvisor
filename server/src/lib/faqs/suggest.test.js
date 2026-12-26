@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../config/supabase.js', () => ({ default: {} }));
-const { keptQuestions, rankQuestions, relevantTo, sourcesOf, suggestPrompt } =
+vi.mock('../ai-provider.js', () => ({ resolveModel: (id) => id }));
+const { keptQuestions, rankQuestions, relevantTo, sourcesOf, suggestPrompt, suggestQuestions } =
   await import('./suggest.js');
 
 const searches = [
@@ -32,6 +33,16 @@ describe('sourcesOf', () => {
     expect(
       sourcesOf(['C2', 'C1'], 'How do I descale the Brewline One coffee machine?', { google }),
     ).toEqual([{ type: 'google', volume: 400, text: 'descale coffee machine' }]);
+  });
+
+  it('names Search Console for more than the brand’s name, and gives no number', () => {
+    const searchConsole = [
+      { query: 'brewline one noise', words: new Set(['one', 'noise']) },
+      { query: 'brewline one decaf', words: new Set(['one', 'decaf']) },
+    ];
+    expect(
+      sourcesOf(['D2', 'D1'], 'How much noise does the Brewline One make?', { searchConsole }),
+    ).toEqual([{ type: 'gsc', text: 'brewline one noise' }]);
   });
 
   it('drops a number that isn’t on the list, and a row with only the brand in common', () => {
@@ -120,5 +131,39 @@ describe('the prompt', () => {
     expect(prompt).toContain('A1. brewline one noise level db');
     expect(prompt).toContain('B1. Can the Brewline One');
     expect(prompt).toContain('Turkish');
+  });
+});
+
+describe('suggestQuestions', () => {
+  it('gives at most 20 Search Console searches, about this page and more than its name', async () => {
+    const row = (query, words) => ({ query, words: new Set(words) });
+    const searchConsole = [
+      row('brewline store hours', ['store', 'hours']),
+      row('brewline one', ['one']),
+      ...Array.from({ length: 30 }, (_, i) => row(`one descale ${i}`, ['one', 'desca', `${i}`])),
+    ];
+    const generate = vi.fn(async () => ({
+      object: {
+        questions: [{ question: 'How do I descale the One?', from: ['D1'], answered: true }],
+      },
+      usage: {},
+    }));
+    const reserve = async () => ({ charge: async () => {}, release: async () => {} });
+    const kept = await suggestQuestions(
+      {
+        page: { name: 'Brewline One', page_type: 'product', url: 'https://brewline.example/one' },
+        text: 'Words',
+        searchConsole,
+        language: 'en',
+      },
+      { orgId: 'o', generate, reserve },
+    );
+    const { prompt } = generate.mock.calls[0][0];
+    expect(generate).toHaveBeenCalledTimes(1);
+    expect(prompt).toContain('D20. one descale');
+    expect(prompt).not.toContain('D21.');
+    expect(prompt).not.toContain('store hours');
+    expect(prompt).not.toMatch(/D\d+\. brewline one$/m);
+    expect(kept[0].sources).toEqual([{ type: 'gsc', text: 'one descale 0' }]);
   });
 });

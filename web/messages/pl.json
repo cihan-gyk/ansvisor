@@ -18125,6 +18125,7 @@
       },
       "sources": {
         "google": "Google",
+        "gsc": "Google Search Console",
         "fanout": "Szukane przez ChatGPT",
         "followup": "Następne pytanie ChatGPT",
         "page": "Z Twojej strony",

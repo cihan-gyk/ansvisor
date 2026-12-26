@@ -85,6 +85,7 @@ export function NumberDot({ n }: { n: number }) {
 
 const SOURCE_ICON: Record<FaqSource['type'], LucideIcon> = {
   google: Search,
+  gsc: Search,
   fanout: Sparkles,
   followup: MessageCircle,
   page: FileText,
