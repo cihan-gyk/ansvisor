@@ -20585,8 +20585,6 @@
         "filter": "关键词导入",
         "badge": "关键词导入",
         "tooltip": "为你的关键词组“{group}”撰写：{keywords}。涵盖文件中的 {count, plural, other {# 个关键词}}。",
-        "menuItem": "你自己的关键词…",
-        "menuHint": "粘贴或上传",
         "emptyButton": "使用我的关键词",
         "stageAuto": "自动",
         "stagePick": "选择阶段",
@@ -20690,8 +20688,6 @@
         "edited": "已编辑"
       },
       "byTopic": {
-        "menuItem": "按主题…",
-        "menuHint": "选择主题",
         "buttonTitle": "选择主题并为每个主题获取 5、10 或 25 个 Prompt",
         "emptyButton": "按主题生成",
         "title": "按主题生成 Prompt",
@@ -20798,16 +20794,39 @@
         "waiting": "{names} 已关联，首次同步正在进行。同步完成后即可获得其建议，通常在几分钟内。"
       },
       "refreshed": "建议已刷新",
+      "start": {
+        "label": "起点",
+        "data": "数据",
+        "topics": "主题",
+        "pages": "页面",
+        "products": "产品",
+        "keywords": "关键词",
+        "hint": {
+          "data": "选择来源",
+          "topics": "选择主题",
+          "pages": "选择您的网址",
+          "products": "从目录中选择",
+          "keywords": "粘贴或上传"
+        },
+        "picked": "已选 {count} 项"
+      },
+      "gap": {
+        "badge": "差距",
+        "filter": "差距",
+        "score": "竞争对手 {rivals}/{answers} · 您 {you}/{answers}",
+        "tooltip": "在“{prompt}”上，过去 14 天的 {answers} 条 AI 回答中，{rivalAnswers} 条提到竞争对手（{rivals}），{you} 条提到您。此建议换一种方式询问相近的需求。",
+        "rising": "上升中",
+        "risingTip": "在 Google Trends 上升中：过去 12 个月“{keyword}”的热度上升了 {change}%。",
+        "risingTipNew": "在 Google Trends 上升中：过去 12 个月人们开始搜索“{keyword}”。"
+      },
       "from": {
+        "gap": "差距",
+        "gapAbout": "过去 14 天的 AI 回答中反复提到竞争对手、却很少提到您的提示词。建议会询问相近的需求，绝不重复同一提示词。",
         "label": "来源",
         "all": "所有来源",
         "allHint": "AI 回答、竞争对手、Search Console、GA 和目录",
         "catalog": "仅目录",
         "catalogHint": "来自您的类别和产品",
-        "picked": "已选项目…",
-        "pickedCount": "已选项目（{count}）",
-        "pickedHint": "选择类别或产品",
-        "pickedHintPages": "选择您网站的页面",
         "noCatalog": "您的目录中还没有可用于生成建议的内容。",
         "aboutLabel": "关于来源",
         "dataHint": "Search Console、Google Analytics、ChatGPT fan-out 或 ChatGPT 追问：仅来自该来源的列表。",
@@ -20817,6 +20836,8 @@
         "fanout": "ChatGPT fan-out",
         "follow_up": "ChatGPT 追问",
         "new": "新",
+        "dataSets": "Ansvisor Prompt Data Sets",
+        "soon": "即将推出",
         "notConnected": "未连接",
         "noneYet": "暂无",
         "whyNotConnected": {
@@ -20824,12 +20845,14 @@
           "ga": "在 设置 › 集成 中连接 Google Analytics 并映射一个媒体资源，即可从您的页面获得建议。"
         },
         "whyNone": {
+          "gap": "没有剩余的差距：AI 回答已足够多地提到您，或相关建议已在过去 30 天内写出。",
           "gsc": "所有 Search Console 查询都已被您的 Prompt 或待处理建议覆盖。",
           "ga": "暂时没有剩余的、带收入、转化或 AI 访问的页面可用于建议。",
           "fanout": "过去 30 天 ChatGPT 为您的 Prompt 进行的搜索已无剩余：其余的已跟踪、待处理或已忽略。",
           "follow_up": "过去 30 天 ChatGPT 在您至少两条回答后建议的问题已无剩余。"
         },
         "counts": {
+          "gap": "{count} 个待弥补",
           "gsc": "{count} 次新搜索",
           "ga": "{count} 个页面",
           "fanout": "{count} 次搜索",

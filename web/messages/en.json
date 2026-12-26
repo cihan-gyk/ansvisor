@@ -20616,8 +20616,6 @@
         "filter": "Keyword import",
         "badge": "Keyword import",
         "tooltip": "Written for your keyword group “{group}”: {keywords}. Covers {count, plural, one {# keyword} other {# keywords}} from your file.",
-        "menuItem": "Your own keywords…",
-        "menuHint": "Paste or upload",
         "emptyButton": "Use my keywords",
         "stageAuto": "Auto",
         "stagePick": "Pick stages",
@@ -20721,8 +20719,6 @@
         "edited": "Edited"
       },
       "byTopic": {
-        "menuItem": "By topic…",
-        "menuHint": "Pick topics",
         "buttonTitle": "Pick topics and get 5, 10 or 25 prompts for each",
         "emptyButton": "Generate by topic",
         "title": "Generate prompts by topic",
@@ -20829,16 +20825,39 @@
         "waiting": "{names} is connected and its first sync is in progress. Suggestions from it will be available once it finishes, usually within a few minutes."
       },
       "refreshed": "Suggestions refreshed",
+      "start": {
+        "label": "Start from",
+        "data": "Data",
+        "topics": "Topics",
+        "pages": "Pages",
+        "products": "Products",
+        "keywords": "Keywords",
+        "hint": {
+          "data": "Pick a source",
+          "topics": "Pick topics",
+          "pages": "Pick your URLs",
+          "products": "Pick from catalog",
+          "keywords": "Paste or upload"
+        },
+        "picked": "{count} picked"
+      },
+      "gap": {
+        "badge": "Gap",
+        "filter": "Gaps",
+        "score": "Rivals {rivals}/{answers} · You {you}/{answers}",
+        "tooltip": "On “{prompt}”, {rivalAnswers} of {answers} AI answers in the last 14 days named rivals ({rivals}), and {you} named you. This asks a nearby need another way.",
+        "rising": "Rising",
+        "risingTip": "Rising on Google Trends: interest in “{keyword}” is up {change}% over the last 12 months.",
+        "risingTipNew": "Rising on Google Trends: people started searching “{keyword}” in the last 12 months."
+      },
       "from": {
+        "gap": "Gaps",
+        "gapAbout": "prompts whose AI answers in the last 14 days keep naming your rivals and rarely you. Suggestions ask a nearby need, never the same prompt.",
         "label": "Source",
         "all": "All sources",
         "allHint": "AI answers, rivals, Search Console, GA and catalog",
         "catalog": "Catalog only",
         "catalogHint": "From your categories and products",
-        "picked": "Picked items…",
-        "pickedCount": "Picked items ({count})",
-        "pickedHint": "Pick categories or products",
-        "pickedHintPages": "Pick pages of your site",
         "noCatalog": "Your catalog has nothing to write suggestions from yet.",
         "aboutLabel": "About sources",
         "dataHint": "Search Console, Google Analytics, ChatGPT fan-outs or ChatGPT follow-ups: a list from that source alone.",
@@ -20848,6 +20867,8 @@
         "fanout": "ChatGPT fan-outs",
         "follow_up": "ChatGPT follow-ups",
         "new": "New",
+        "dataSets": "Ansvisor Prompt Data Sets",
+        "soon": "Soon",
         "notConnected": "Not connected",
         "noneYet": "None yet",
         "whyNotConnected": {
@@ -20855,12 +20876,14 @@
           "ga": "Connect Google Analytics and map a property in Settings › Integrations to get suggestions from your pages."
         },
         "whyNone": {
+          "gap": "No gap is left: AI answers name you often enough, or its suggestions were written in the last 30 days.",
           "gsc": "Every Search Console query is already covered by your prompts or waiting suggestions.",
           "ga": "No page with revenue, conversions or AI visits is left to suggest from yet.",
           "fanout": "No search ChatGPT ran for your prompts in the last 30 days is left: the rest are tracked, waiting or dismissed.",
           "follow_up": "No question ChatGPT suggested after at least two of your answers in the last 30 days is left."
         },
         "counts": {
+          "gap": "{count} to close",
           "gsc": "{count, plural, one {# new search} other {# new searches}}",
           "ga": "{count, plural, one {# page} other {# pages}}",
           "fanout": "{count, plural, one {# search} other {# searches}}",

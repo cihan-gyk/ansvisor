@@ -20637,8 +20637,6 @@
         "filter": "Zoekwoordenimport",
         "badge": "Zoekwoordenimport",
         "tooltip": "Geschreven voor je zoekwoordgroep „{group}”: {keywords}. Dekt {count, plural, one {# zoekwoord} other {# zoekwoorden}} uit je bestand.",
-        "menuItem": "Uw eigen zoekwoorden…",
-        "menuHint": "Plakken of uploaden",
         "emptyButton": "Mijn zoekwoorden gebruiken",
         "stageAuto": "Automatisch",
         "stagePick": "Fases kiezen",
@@ -20742,8 +20740,6 @@
         "edited": "Bewerkt"
       },
       "byTopic": {
-        "menuItem": "Op onderwerp…",
-        "menuHint": "Onderwerpen kiezen",
         "buttonTitle": "Kies onderwerpen en ontvang voor elk 5, 10 of 25 prompts",
         "emptyButton": "Genereren op onderwerp",
         "title": "Prompts genereren op onderwerp",
@@ -20850,16 +20846,39 @@
         "waiting": "{names} is gekoppeld en de eerste synchronisatie loopt. Suggesties ervan zijn beschikbaar zodra die klaar is, meestal binnen enkele minuten."
       },
       "refreshed": "Suggesties vernieuwd",
+      "start": {
+        "label": "Beginnen met",
+        "data": "Gegevens",
+        "topics": "Onderwerpen",
+        "pages": "Pagina's",
+        "products": "Producten",
+        "keywords": "Zoekwoorden",
+        "hint": {
+          "data": "Bron kiezen",
+          "topics": "Onderwerpen kiezen",
+          "pages": "Uw URL's kiezen",
+          "products": "Uit catalogus kiezen",
+          "keywords": "Plakken of uploaden"
+        },
+        "picked": "{count} gekozen"
+      },
+      "gap": {
+        "badge": "Hiaat",
+        "filter": "Hiaten",
+        "score": "Concurrenten {rivals}/{answers} · U {you}/{answers}",
+        "tooltip": "Bij ‘{prompt}’ noemden {rivalAnswers} van {answers} AI-antwoorden in de afgelopen 14 dagen concurrenten ({rivals}) en {you} noemden u. Deze vraagt op een andere manier naar een verwante behoefte.",
+        "rising": "Stijgend",
+        "risingTip": "Stijgend op Google Trends: de interesse in ‘{keyword}’ is in de afgelopen 12 maanden met {change}% gestegen.",
+        "risingTipNew": "Stijgend op Google Trends: in de afgelopen 12 maanden begon men te zoeken naar ‘{keyword}’."
+      },
       "from": {
+        "gap": "Hiaten",
+        "gapAbout": "prompts waarvan de AI-antwoorden in de afgelopen 14 dagen steeds uw concurrenten noemen en zelden u. Suggesties vragen naar een verwante behoefte, nooit dezelfde prompt.",
         "label": "Bron",
         "all": "Alle bronnen",
         "allHint": "AI-antwoorden, concurrenten, Search Console, GA en catalogus",
         "catalog": "Alleen catalogus",
         "catalogHint": "Uit je categorieën en producten",
-        "picked": "Gekozen items…",
-        "pickedCount": "Gekozen items ({count})",
-        "pickedHint": "Kies categorieën of producten",
-        "pickedHintPages": "Kies pagina's van je site",
         "noCatalog": "Je catalogus heeft nog niets om suggesties uit te schrijven.",
         "aboutLabel": "Over bronnen",
         "dataHint": "Search Console, Google Analytics, ChatGPT-fan-outs of ChatGPT-vervolgvragen: een lijst uit alleen die bron.",
@@ -20869,6 +20888,8 @@
         "fanout": "ChatGPT-fan-outs",
         "follow_up": "ChatGPT-vervolgvragen",
         "new": "Nieuw",
+        "dataSets": "Ansvisor Prompt Data Sets",
+        "soon": "Binnenkort",
         "notConnected": "Niet verbonden",
         "noneYet": "Nog geen",
         "whyNotConnected": {
@@ -20876,12 +20897,14 @@
           "ga": "Verbind Google Analytics en koppel een property in Instellingen › Integraties om suggesties uit je pagina's te krijgen."
         },
         "whyNone": {
+          "gap": "Er is geen hiaat over: AI-antwoorden noemen u vaak genoeg, of de suggesties ervoor zijn in de afgelopen 30 dagen geschreven.",
           "gsc": "Elke Search Console-zoekopdracht wordt al gedekt door je prompts of wachtende suggesties.",
           "ga": "Er is nog geen pagina met omzet, conversies of AI-bezoeken over om uit te suggereren.",
           "fanout": "Er is geen zoekopdracht over die ChatGPT de afgelopen 30 dagen voor je prompts uitvoerde: de rest wordt gevolgd, wacht of is verworpen.",
           "follow_up": "Er is geen vraag over die ChatGPT de afgelopen 30 dagen na minstens twee van je antwoorden voorstelde."
         },
         "counts": {
+          "gap": "{count} te dichten",
           "gsc": "{count, plural, one {# nieuwe zoekopdracht} other {# nieuwe zoekopdrachten}}",
           "ga": "{count, plural, one {# pagina} other {# pagina's}}",
           "fanout": "{count, plural, one {# zoekopdracht} other {# zoekopdrachten}}",

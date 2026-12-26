@@ -20612,8 +20612,6 @@
         "filter": "키워드 가져오기",
         "badge": "키워드 가져오기",
         "tooltip": "키워드 그룹 “{group}”용으로 작성됨: {keywords}. 파일의 {count, plural, other {# 개 키워드}}를 포함합니다.",
-        "menuItem": "내 키워드…",
-        "menuHint": "붙여넣기 또는 업로드",
         "emptyButton": "내 키워드 사용",
         "stageAuto": "자동",
         "stagePick": "단계 선택",
@@ -20717,8 +20715,6 @@
         "edited": "수정됨"
       },
       "byTopic": {
-        "menuItem": "토픽별…",
-        "menuHint": "토픽 선택",
         "buttonTitle": "토픽을 선택하고 각 토픽당 5개, 10개 또는 25개의 Prompt를 받으세요",
         "emptyButton": "토픽별 생성",
         "title": "토픽별 Prompt 생성",
@@ -20825,16 +20821,39 @@
         "waiting": "{names}이(가) 연결되었고 첫 동기화가 진행 중입니다. 완료되면 해당 추천을 사용할 수 있으며, 보통 몇 분 안에 끝납니다."
       },
       "refreshed": "추천을 새로 고쳤습니다",
+      "start": {
+        "label": "시작 기준",
+        "data": "데이터",
+        "topics": "토픽",
+        "pages": "페이지",
+        "products": "제품",
+        "keywords": "키워드",
+        "hint": {
+          "data": "소스 선택",
+          "topics": "토픽 선택",
+          "pages": "URL 선택",
+          "products": "카탈로그에서 선택",
+          "keywords": "붙여넣기 또는 업로드"
+        },
+        "picked": "{count}개 선택됨"
+      },
+      "gap": {
+        "badge": "격차",
+        "filter": "격차",
+        "score": "경쟁사 {rivals}/{answers} · 귀사 {you}/{answers}",
+        "tooltip": "“{prompt}”에 대한 지난 14일간의 AI 답변 {answers}개 중 {rivalAnswers}개가 경쟁사({rivals})를, {you}개가 귀사를 언급했습니다. 이 제안은 비슷한 필요를 다르게 묻습니다.",
+        "rising": "상승 중",
+        "risingTip": "Google 트렌드에서 상승 중: “{keyword}”에 대한 관심이 지난 12개월 동안 {change}% 늘었습니다.",
+        "risingTipNew": "Google 트렌드에서 상승 중: 지난 12개월 사이에 “{keyword}” 검색이 시작되었습니다."
+      },
       "from": {
+        "gap": "격차",
+        "gapAbout": "지난 14일 동안 AI 답변이 경쟁사는 계속 언급하고 귀사는 거의 언급하지 않은 프롬프트입니다. 제안은 비슷한 필요를 묻고 같은 프롬프트를 반복하지 않습니다.",
         "label": "소스",
         "all": "모든 소스",
         "allHint": "AI 답변, 경쟁사, Search Console, GA, 카탈로그",
         "catalog": "카탈로그만",
         "catalogHint": "카테고리와 제품에서",
-        "picked": "선택한 항목…",
-        "pickedCount": "선택한 항목 ({count})",
-        "pickedHint": "카테고리나 제품 선택",
-        "pickedHintPages": "사이트 페이지 선택",
         "noCatalog": "카탈로그에 아직 제안을 작성할 항목이 없습니다.",
         "aboutLabel": "소스 정보",
         "dataHint": "Search Console, Google Analytics, ChatGPT fan-out 또는 ChatGPT 후속 질문: 해당 소스에서만 만든 목록입니다.",
@@ -20844,6 +20863,8 @@
         "fanout": "ChatGPT fan-out",
         "follow_up": "ChatGPT 후속 질문",
         "new": "새로움",
+        "dataSets": "Ansvisor Prompt Data Sets",
+        "soon": "출시 예정",
         "notConnected": "연결 안 됨",
         "noneYet": "아직 없음",
         "whyNotConnected": {
@@ -20851,12 +20872,14 @@
           "ga": "페이지에서 제안을 받으려면 설정 › 통합에서 Google Analytics를 연결하고 속성을 지정하세요."
         },
         "whyNone": {
+          "gap": "남은 격차가 없습니다. AI 답변이 귀사를 충분히 언급하거나, 지난 30일 동안 제안이 이미 작성되었습니다.",
           "gsc": "모든 Search Console 쿼리가 이미 추적 중인 Prompt나 대기 중인 제안에 포함되어 있습니다.",
           "ga": "제안할 수 있는 매출, 전환 또는 AI 방문이 있는 페이지가 아직 남아 있지 않습니다.",
           "fanout": "지난 30일 동안 ChatGPT가 Prompt를 위해 실행한 검색 중 남은 것이 없습니다. 나머지는 추적 중, 대기 중 또는 제외되었습니다.",
           "follow_up": "지난 30일 동안 답변 2개 이상 뒤에 ChatGPT가 제안한 질문 중 남은 것이 없습니다."
         },
         "counts": {
+          "gap": "{count}개",
           "gsc": "새 검색 {count}개",
           "ga": "페이지 {count}개",
           "fanout": "검색 {count}개",
