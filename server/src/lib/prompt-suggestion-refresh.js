@@ -805,7 +805,7 @@ ${
   }${
     gapCandidates.length
       ? `
-- VISIBILITY GAPS: tracked prompts whose AI answers name this brand's competitors and rarely or never the brand are provided, each keyed G1, G2…. Derive at least ${Math.min(MIN_FROM_GAPS, gapCandidates.length)} suggestions from those gaps: never the tracked prompt again nor a rephrasing of it, but a neighbouring question the same buyer asks, such as for another use, budget or kind of person, or one option against another. Stay on what the brand itself offers, as its description says: skip a gap that has drifted from its business. For each such suggestion set sourceGap to the gap's key, verbatim. Never set sourceGap on suggestions that did not come from that list, and never set it together with another source field.`
+- VISIBILITY GAPS: tracked prompts whose AI answers name this brand's competitors and rarely or never the brand are provided, each keyed G1, G2…. Derive at least ${Math.min(MIN_FROM_GAPS, gapCandidates.length)} suggestions from those gaps: never the tracked prompt again nor a rephrasing of it, but a neighbouring question the same buyer asks, such as for another use, budget or kind of person, or one option against another. Stay on what the brand itself offers, as its description says: skip a gap that has drifted from its business. For each such suggestion set sourceGap to the gap's key, verbatim, and never write the key in its reason. Never set sourceGap on suggestions that did not come from that list, and never set it together with another source field.`
       : ''
   }${
     only
@@ -1343,7 +1343,7 @@ export async function refreshBrandSuggestions(
       suggested_text: s.text,
       topic_name: s.topic,
       topic_id: topicId,
-      reason: s.reason,
+      reason: withoutGapKey(s.reason, gapCandidate),
       // Sanity clamp replacing the removed schema ceiling — one absurd
       // estimate must cap out, not reject the whole generated batch.
       est_volume: Math.min(s.estVolume, 10_000_000),
