@@ -11,6 +11,8 @@ vi.mock('../config/supabase.js', () => ({ default: {} }));
  */
 
 import {
+  withAiNames,
+  keywordLabel,
   GROUPS_PER_CALL,
   MAX_GROUP_SIZE,
   OTHER_GROUP,
@@ -237,5 +239,32 @@ describe('a short list', () => {
     const groups = run(1000, { maxGroups: 10, promptsPerGroup: 5 });
     expect(groups.filter((g) => !g.other)).toHaveLength(10);
     expect(groups.at(-1)).toEqual(expect.objectContaining({ other: true, size: 950 }));
+  });
+});
+
+describe('AI assistants’ names', () => {
+  it.each([
+    ['Chatgpt ads', 'ChatGPT ads'],
+    ['Chat gpt login', 'ChatGPT login'],
+    ['Seo openai deepseek', 'Seo OpenAI DeepSeek'],
+    ['Google ai mode', 'Google AI Mode'],
+    ['Google ai overviews', 'Google AI Overviews'],
+    ['Claude, gemini, grok', 'Claude, Gemini, Grok'],
+    ['Perplexity vs copilot', 'Perplexity vs Copilot'],
+    ['Meta ai · gpt 5', 'Meta AI · GPT 5'],
+  ])('%s → %s', (typed, name) => {
+    expect(withAiNames(typed)).toBe(name);
+  });
+
+  it('leaves words that only hold one, and "ai" alone, as they are', () => {
+    for (const name of ['Scarpe ai saldi', 'Mistralian wind', 'Geminis tent'])
+      expect(withAiNames(name)).toBe(name);
+  });
+
+  it('spells them in a group’s name and a single keyword’s', () => {
+    const texts = ['chatgpt ads cost', 'chatgpt ads examples', 'chatgpt ads manager'];
+    const { groups } = groupKeywords(texts.map((text) => ({ text, volume: null })));
+    expect(groups[0].label).toBe('ChatGPT ads');
+    expect(keywordLabel({ text: 'chatgpt plugins' })).toBe('ChatGPT plugins');
   });
 });
