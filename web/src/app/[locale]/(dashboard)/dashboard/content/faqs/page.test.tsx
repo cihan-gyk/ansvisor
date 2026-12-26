@@ -268,6 +268,19 @@ describe('Content › FAQs', () => {
     );
   });
 
+  it('stays on the next page when it is opened right away', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    api.listFaqPages.mockResolvedValue(ok(pagesList(rowsOf(50), { total: 120 })));
+    await open();
+    await click(button(messages.common.pager.next));
+    await act(async () => void (await vi.advanceTimersByTimeAsync(400)));
+    vi.useRealTimers();
+    expect(api.listFaqPages).toHaveBeenLastCalledWith(
+      'b1',
+      expect.objectContaining({ offset: 50 }),
+    );
+  });
+
   it('says the most that can be picked when it is reached, before anything is sent', async () => {
     api.listFaqPages.mockResolvedValue(ok(pagesList(rowsOf(60))));
     await open();
@@ -329,12 +342,75 @@ describe('Content › FAQs', () => {
       await open();
       await click(button(`${t.types.category}0`));
       await click(button(messages.common.pager.next));
+      await vi.waitFor(() => expect(container.textContent).toContain('Blend 50'));
       await pick();
       expect(api.listFaqPages).toHaveBeenCalledWith(
         'b1',
         expect.objectContaining({ view: 'category', offset: 0, pageSize: 1000 }),
       );
+      await vi.waitFor(() => expect(container.textContent).toContain('10 pages selected'));
       expect(ticked()).toEqual(rows.slice(0, 10).map((r) => r.name));
+    });
+
+    describe('before the list it asks for is there', () => {
+      const products = rowsOf(12);
+      const services = Array.from({ length: 12 }, (_, i) =>
+        row({ id: null, url: `https://brewline.example/services/${i}`, name: `Repair ${i}` }),
+      );
+      type Asked = { view: string; search: string; pageSize: number };
+      const isService = (o: Asked) => o.view === 'service' || o.search === 'repair';
+      /** The list on screen never catches up; the button's own request is answered by `release`. */
+      let release: () => void;
+      beforeEach(() => {
+        const answered = new Promise<void>((resolve) => (release = resolve));
+        api.listFaqPages.mockImplementation(async (_brand: string, asked: Asked) => {
+          if (asked.pageSize === 1000) await answered;
+          else if (isService(asked)) await new Promise(() => {});
+          return ok(pagesList(isService(asked) ? services : products));
+        });
+      });
+      const suggested = async () => {
+        api.listFaqSets.mockResolvedValue(ok({ sets: [] }));
+        api.suggestFaqs.mockResolvedValue(ok({ started: 10, reopened: 0, busy: 0 }));
+        await click(button(t.pages.suggest));
+        return (api.suggestFaqs.mock.calls[0][1] as { url: string }[]).map((p) => p.url);
+      };
+      const type = (value: string) =>
+        act(async () => {
+          const input = container.querySelector<HTMLInputElement>('input[type="search"]')!;
+          Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(
+            input,
+            value,
+          );
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+      const first = services.slice(0, 10).map((r) => r.url);
+
+      it('picks from the filter just chosen, not from the old list', async () => {
+        await open();
+        await click(button(`${t.types.service}0`));
+        await pick();
+        expect(container.textContent).toContain('0 pages selected');
+        await act(async () => release());
+        expect(await suggested()).toEqual(first);
+      });
+
+      it('picks from the words just typed', async () => {
+        await open();
+        await type('repair');
+        await pick();
+        await act(async () => release());
+        expect(await suggested()).toEqual(first);
+      });
+
+      it('ticks nothing when the filter changed since the click', async () => {
+        await open();
+        await click(button(`${t.types.service}0`));
+        await pick();
+        await click(button(`${t.types.all}12`));
+        await act(async () => release());
+        expect(container.textContent).toContain('0 pages selected');
+      });
     });
 
     it('takes the few there are, and says so when there is none', async () => {

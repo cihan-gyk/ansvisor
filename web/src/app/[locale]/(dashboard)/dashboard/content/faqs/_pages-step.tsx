@@ -42,6 +42,10 @@ const PICK_FROM = 1000;
 
 const VIEWS: readonly FaqPageView[] = ['all', 'noFaq', ...FAQ_PAGE_TYPES];
 
+/** Names a list: whose pages, which filter and which search. */
+const listKey = (brandId: string, view: FaqPageView, words: string) =>
+  JSON.stringify([brandId, view, words]);
+
 /** Step 1: the brand's product, category and service pages, to ask questions for. */
 export function PagesStep({ brandId, canManage, go, onChange }: StepProps) {
   const t = useTranslations('content.faqs');
@@ -55,7 +59,7 @@ export function PagesStep({ brandId, canManage, go, onChange }: StepProps) {
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = usePageSize('ansvisor.faqs.pageSize', PAGE_SIZE_OPTIONS[0]);
   const [turn, setTurn] = useState(0);
-  const [list, setList] = useState<(FaqPageList & { page: number }) | null>(null);
+  const [list, setList] = useState<(FaqPageList & { page: number; of: string }) | null>(null);
   const [failed, setFailed] = useState(false);
   const [picked, setPicked] = useState<Map<string, Picked>>(new Map());
   const [starting, setStarting] = useState(false);
@@ -64,13 +68,22 @@ export function PagesStep({ brandId, canManage, go, onChange }: StepProps) {
   const cardRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
 
+  /** What the person asked to see; the list is of it once it is loaded (`list.of`). */
+  const words = search.trim();
+  const wanted = listKey(brandId, view, words);
+  const wantedNow = useRef(wanted);
   useEffect(() => {
+    wantedNow.current = wanted;
+  }, [wanted]);
+
+  useEffect(() => {
+    if (words === query) return;
     const timer = setTimeout(() => {
-      setQuery(search.trim());
+      setQuery(words);
       setPage(0);
     }, 300);
     return () => clearTimeout(timer);
-  }, [search]);
+  }, [words, query]);
 
   useEffect(() => {
     let live = true;
@@ -78,7 +91,7 @@ export function PagesStep({ brandId, canManage, go, onChange }: StepProps) {
     void listFaqPages(brandId, { view, search: query, offset, pageSize }).then((result) => {
       if (!live) return;
       setFailed(!result.ok);
-      if (result.ok) setList({ ...result.value, page });
+      if (result.ok) setList({ ...result.value, page, of: listKey(brandId, view, query) });
     });
     return () => {
       live = false;
@@ -119,22 +132,26 @@ export function PagesStep({ brandId, canManage, go, onChange }: StepProps) {
     if (!list) return;
     const first = (rows: FaqPageRow[]) =>
       rows.filter((r) => pickable(r) && !((read[r.url] ?? r.existing) || 0)).slice(0, PICK);
-    let rows = list.page === 0 ? first(list.rows) : [];
-    if (rows.length < PICK && (list.page > 0 || list.total > list.rows.length)) {
+    // Right after a filter or a search the list on screen is still the old one.
+    const onScreen = list.of === wanted && list.page === 0;
+    let rows = onScreen ? first(list.rows) : [];
+    if (!onScreen || (rows.length < PICK && list.total > list.rows.length)) {
       setPicking(true);
       const result = await listFaqPages(brandId, {
         view,
-        search: query,
+        search: words,
         offset: 0,
         pageSize: PICK_FROM,
       });
       setPicking(false);
+      // Another filter or search since the click: these aren't its pages.
+      if (wantedNow.current !== wanted) return;
       if (!result.ok) return fail(result);
       rows = first(result.value.rows);
     }
     if (!rows.length) return void toast.info(t('pages.pickNone'));
     toggle(rows, true);
-    if (list.page > 0) {
+    if (page > 0) {
       setPage(0);
       cardRef.current?.scrollIntoView?.({ block: 'start' });
     }
