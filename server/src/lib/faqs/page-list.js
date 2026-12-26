@@ -142,7 +142,7 @@ const signals = new Map();
 const signalKey = (url) => urlKey(url).toLowerCase();
 
 /**
- * What is measured for the brand's pages (faq_page_signals, 00734): `pages`,
+ * What is measured for the brand's pages (faq_page_signals, 00735): `pages`,
  * by address, each { citations, visits, views }; `products`, the catalog's
  * whose page is one of them. AI citations and visits are of the last 30 days,
  * Google's views of the last 28 it reported. A failed read orders nothing.

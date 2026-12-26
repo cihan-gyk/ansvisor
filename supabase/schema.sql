@@ -101572,9 +101572,9 @@ grant execute on function public.faq_catalog_pages(uuid, text, integer, integer)
 notify pgrst, 'reload schema';
 
 -- ─────────────────────────────────────────────────────────────────────────
--- migrations/00734_faq_page_order.sql
+-- migrations/00735_faq_page_order.sql
 -- ─────────────────────────────────────────────────────────────────────────
--- 00734: which pages come first in Content › FAQs (#3867)
+-- 00735: which pages come first in Content › FAQs (#3867)
 --
 -- The list puts the pages with no FAQ first; within them it now goes by what
 -- is measured for each: AI citations and visits (site_pages, the last 30
@@ -101663,7 +101663,7 @@ revoke all on function public.faq_page_signals(uuid, integer) from public, anon,
 grant execute on function public.faq_page_signals(uuid, integer) to service_role;
 
 comment on function public.faq_page_signals(uuid, integer) is
-  'Content › FAQs (00734): a brand''s pages with AI citations or visits in the last 30 days (site_pages) or Google impressions in the last 28 days reported (gsc_page_stats), the most cited, visited and seen first, each with its catalog product. Service role only.';
+  'Content › FAQs (00735): a brand''s pages with AI citations or visits in the last 30 days (site_pages) or Google impressions in the last 28 days reported (gsc_page_stats), the most cited, visited and seen first, each with its catalog product. Service role only.';
 
 -- A new parameter is a new function: the old one goes, so that a call naming
 -- its four parameters has one to go to.
@@ -101722,7 +101722,7 @@ grant execute on function public.faq_catalog_pages(uuid, text, integer, integer,
   to service_role;
 
 comment on function public.faq_catalog_pages(uuid, text, integer, integer, uuid[]) is
-  'Content › FAQs (00733, 00734): a page of the catalog''s products that have no faq_pages row and aren''t in p_except, by title, with how many there are and how many the search finds. Service role only.';
+  'Content › FAQs (00733, 00735): a page of the catalog''s products that have no faq_pages row and aren''t in p_except, by title, with how many there are and how many the search finds. Service role only.';
 
 notify pgrst, 'reload schema';
 

@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 /**
  * An in-memory stand-in for the tables Content › FAQs reads and writes, with
  * the PostgREST calls lib/faqs makes, the parent row embedded as the queries
- * ask, and claim_faq_sets (00709) and faq_catalog_pages (00734). Tests only.
+ * ask, and claim_faq_sets (00709) and faq_catalog_pages (00735). Tests only.
  */
 
 const PARENTS = {
