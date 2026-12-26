@@ -5724,7 +5724,7 @@
         },
         {
           "heading": "Add from suggestions",
-          "text": "Switch the list to **Suggestions**, beside **Tracked**. Add one suggestion with its **+** button, or every listed one with **Track All**. Click the pencil beside a suggestion to edit its words first.\n\nTo get prompts for chosen topics, click **By topic**, pick topics, and Ansvisor writes 5 prompts for each. Review and edit them at the top of the list, then click **Add selected**."
+          "text": "Switch the list to **Suggestions**, beside **Tracked**. Add one suggestion with its **+** button, or every listed one with **Track All**. Click the pencil beside a suggestion to edit its words first.\n\nTo get prompts for chosen topics, open **Find New Prompts** and click **By topic…**, pick topics, and Ansvisor writes 5 prompts for each. Review and edit them at the top of the list, then click **Add selected**."
         },
         {
           "heading": "You pick the platforms every time",
@@ -6081,7 +6081,9 @@
         "searches chatgpt ran",
         "suggestions from search console only",
         "suggestions from analytics only",
-        "source counts"
+        "source counts",
+        "your own keywords",
+        "use my keywords"
       ],
       "synonyms": [
         "prompt ideas",
@@ -6104,7 +6106,7 @@
         "chatgpt web searches as prompts"
       ],
       "plan": "all",
-      "updated": "2026-12-25",
+      "updated": "2026-12-26",
       "sections": [
         {
           "heading": null,
@@ -6167,6 +6169,10 @@
           "text": "**Source** in the **Find New Prompts** menu picks where the next list comes from:\n\n- **All sources**: your AI answers, rivals, Search Console, GA and the catalog, as before.\n- **Catalog only** (online shops): every suggestion from your catalog's categories and products.\n- **Search Console**, **Google Analytics**, **ChatGPT fan-outs** or **ChatGPT follow-ups**: that source alone, with how many items it has. One not connected or with nothing new is faded; its **i** says why.\n- **Picked items…** opens a window with **Categories** and **Products** tabs. Tick up to 25 in all, then **Find** writes the list from those only. A site's **Pages** tab lists its pages from Analytics, most visited first: the list asks the questions they answer, marked **Picked page**.\n\nThe choice lasts while the page is open. It uses as much AI as any list, except **ChatGPT fan-outs**, which use none: pick it, then **As ChatGPT searched them**."
         },
         {
+          "heading": "Start from your own keywords",
+          "text": "**Your own keywords…** in the **Find New Prompts** menu, or **Use my keywords** when the list is empty, turns your keyword list into prompts. Ansvisor groups the keywords, shows you the groups with a topic and a funnel stage each, and writes prompts only for the ones you keep. See **Prompts from your own keywords**."
+        },
+        {
           "heading": "New lists add up",
           "text": "Suggestions stay until you add, dismiss or clear them. **Find New Prompts** puts its new list on top, under a **New** heading, and your earlier suggestions stay below under **Earlier**, so two lists of 100 make 200. A list keeps up to 500 suggestions waiting; past that, track, dismiss or clear some before finding more. New suggestions don't repeat ones already waiting."
         },
@@ -6196,15 +6202,15 @@
         },
         {
           "heading": "Generate prompts by topic",
-          "text": "**By topic** (or **Generate by topic** when the list is empty) lets admins and managers pick some of the brand's topics, each showing how many prompts it already tracks. Under the list, **Prompts per topic** picks 5, 10 or 25, and a line says how many of your prompt locations left they would use.\n\nThe prompts are listed at the top of the suggestions, grouped by topic. Untick the ones you don't want now and edit any text, then click **Add selected**: each is added under its topic, with the platforms and models your plan allows and the brand's location. The ones left unticked join your suggestions, so you can add them later. **Regenerate** writes them again; **Dismiss** drops them all. Nothing is saved until you click **Add selected**."
+          "text": "**By topic…**, at the end of the **Find New Prompts** menu (or **Generate by topic** when the list is empty), lets admins and managers pick some of the brand's topics, each showing how many prompts it already tracks. Under the list, **Prompts per topic** picks 5, 10 or 25, and a line says how many of your prompt locations left they would use.\n\nThe prompts are listed at the top of the suggestions, grouped by topic. Untick the ones you don't want now and edit any text, then click **Add selected**: each is added under its topic, with the platforms and models your plan allows and the brand's location. The ones left unticked join your suggestions, so you can add them later. **Regenerate** writes them again; **Dismiss** drops them all. Nothing is saved until you click **Add selected**."
         },
         {
           "heading": "More prompts for a large topic",
-          "text": "A topic can grow to hundreds of prompts, so you never need a new topic to add more. **By topic** reads the prompts each topic already tracks and writes new angles: comparisons and alternatives, the best options for a use or a budget, how-tos and problems, buying decisions. A prompt that repeats one you track, even with other capitals or punctuation, is left out, so a topic may get fewer than you picked."
+          "text": "A topic can grow to hundreds of prompts, so you never need a new topic to add more. **By topic…** reads the prompts each topic already tracks and writes new angles: comparisons and alternatives, the best options for a use or a budget, how-tos and problems, buying decisions. A prompt that repeats one you track, even with other capitals or punctuation, is left out, so a topic may get fewer than you picked."
         },
         {
           "heading": "Suggestions for a funnel stage",
-          "text": "Every new list is written for the stages of the buyer's funnel, the ones the **Funnel stage** filter on **Visibility** uses: **Learn · TOFU**, people learning about a need; **Compare · MOFU**, people comparing options; and **Choose · BOFU**, people ready to pick one.\n\n- **Find New Prompts** asks which prompts to find. **Mixed**, the recommended choice, writes an equal share of each stage. Or pick one stage, shown with an example question. The choice isn't kept.\n- **Generate Suggestions**, and the first list a brand gets, write **Mixed**.\n- In **By topic**, **Funnel stage** starts on **Mixed**. On an online shop, **Learn** has no buying questions and **Choose** has more.\n\nEach new suggestion wears its stage; **All stages**, beside the sources filter, narrows the list to one. The stage only shapes how each question is asked, not the data sources used."
+          "text": "Every new list is written for the stages of the buyer's funnel, the ones the **Funnel stage** filter on **Visibility** uses: **Learn · TOFU**, people learning about a need; **Compare · MOFU**, people comparing options; and **Choose · BOFU**, people ready to pick one.\n\n- **Find New Prompts** asks which prompts to find. **Mixed**, the recommended choice, writes an equal share of each stage. Or pick **TOFU**, **MOFU** or **BOFU**: a line under the row says what it means, with an example question. **Find prompts** then starts the search.\n- **Generate Suggestions**, and the first list a brand gets, write **Mixed**.\n- In **By topic…**, **Funnel stage** starts on **Mixed**. On an online shop, **Learn** has no buying questions and **Choose** has more.\n\nEach new suggestion wears its stage; **All stages**, beside the sources filter, narrows the list to one. The stage only shapes how each question is asked, not the data sources used."
         },
         {
           "heading": "Add every suggestion at once",

@@ -1,10 +1,10 @@
 ---
 title: Prompt Suggestions and Track All
 route: /dashboard/prompts/suggestions
-keywords: [locked suggestions, 0 left on your plan, plan limit reached, more questions your buyers ask, upgrade to see suggestions, not now, track on, pick platforms for suggestions, add all platforms, track all progress, pick pages, site pages, catalog only, picked items, pick products, pick categories, suggestion source, how many suggestions, suggestion count, 25 50 100, 250 suggestions, bigger list, keep suggestions, earlier suggestions, 200 suggestions, list full, model comparison, product comparison, x vs y, from ai searches, prompt suggestions, data sources, suggestions ready, connect gsc and ga4, first suggestions, add all, clear all, suggested prompts, source filter, product prompts, catalog suggestions, budget prompts, price tiers, where to buy, store questions, generate by topic, edit suggestion, regenerate prompts, suggestion language, discover new areas, new topics, find new topics, new prompts, get prompt ideas, funnel stage, tofu, mofu, bofu, balanced, mixed, find new prompts, list runs low, fill up suggestions, chatgpt follow-up, follow-up questions, export csv, download suggestions, chatgpt fan-outs, fan-out searches, searches chatgpt ran, suggestions from search console only, suggestions from analytics only, source counts]
+keywords: [locked suggestions, 0 left on your plan, plan limit reached, more questions your buyers ask, upgrade to see suggestions, not now, track on, pick platforms for suggestions, add all platforms, track all progress, pick pages, site pages, catalog only, picked items, pick products, pick categories, suggestion source, how many suggestions, suggestion count, 25 50 100, 250 suggestions, bigger list, keep suggestions, earlier suggestions, 200 suggestions, list full, model comparison, product comparison, x vs y, from ai searches, prompt suggestions, data sources, suggestions ready, connect gsc and ga4, first suggestions, add all, clear all, suggested prompts, source filter, product prompts, catalog suggestions, budget prompts, price tiers, where to buy, store questions, generate by topic, edit suggestion, regenerate prompts, suggestion language, discover new areas, new topics, find new topics, new prompts, get prompt ideas, funnel stage, tofu, mofu, bofu, balanced, mixed, find new prompts, list runs low, fill up suggestions, chatgpt follow-up, follow-up questions, export csv, download suggestions, chatgpt fan-outs, fan-out searches, searches chatgpt ran, suggestions from search console only, suggestions from analytics only, source counts, your own keywords, use my keywords]
 synonyms: [prompt ideas, recommended prompts, new prompt ideas, suggest queries, ai generate prompts, prompts for a topic, suggestions in the wrong language, prompts in turkish, empty topics from suggestions, top of funnel prompts, bottom of funnel prompts, prompts by buyer stage, more suggestions, suggestions ran out, questions chatgpt suggests, chatgpt next questions, what chatgpt searched, chatgpt web searches as prompts]
 plan: all
-updated: 2026-12-25
+updated: 2026-12-26
 last_checked: 2026-12-23
 owner: Cihan
 app_version: 0.3.0
@@ -107,6 +107,10 @@ A prompt added from suggestions gets its first results with the next daily run.
 
 The choice lasts while the page is open. It uses as much AI as any list, except **ChatGPT fan-outs**, which use none: pick it, then **As ChatGPT searched them**.
 
+## Start from your own keywords
+
+**Your own keywords…** in the **Find New Prompts** menu, or **Use my keywords** when the list is empty, turns your keyword list into prompts. Ansvisor groups the keywords, shows you the groups with a topic and a funnel stage each, and writes prompts only for the ones you keep. See **Prompts from your own keywords**.
+
 ## New lists add up
 
 Suggestions stay until you add, dismiss or clear them. **Find New Prompts** puts its new list on top, under a **New** heading, and your earlier suggestions stay below under **Earlier**, so two lists of 100 make 200. A list keeps up to 500 suggestions waiting; past that, track, dismiss or clear some before finding more. New suggestions don't repeat ones already waiting.
@@ -150,21 +154,21 @@ Admins and managers can change a suggestion's words before adding it. Click the 
 
 ## Generate prompts by topic
 
-**By topic** (or **Generate by topic** when the list is empty) lets admins and managers pick some of the brand's topics, each showing how many prompts it already tracks. Under the list, **Prompts per topic** picks 5, 10 or 25, and a line says how many of your prompt locations left they would use.
+**By topic…**, at the end of the **Find New Prompts** menu (or **Generate by topic** when the list is empty), lets admins and managers pick some of the brand's topics, each showing how many prompts it already tracks. Under the list, **Prompts per topic** picks 5, 10 or 25, and a line says how many of your prompt locations left they would use.
 
 The prompts are listed at the top of the suggestions, grouped by topic. Untick the ones you don't want now and edit any text, then click **Add selected**: each is added under its topic, with the platforms and models your plan allows and the brand's location. The ones left unticked join your suggestions, so you can add them later. **Regenerate** writes them again; **Dismiss** drops them all. Nothing is saved until you click **Add selected**.
 
 ## More prompts for a large topic
 
-A topic can grow to hundreds of prompts, so you never need a new topic to add more. **By topic** reads the prompts each topic already tracks and writes new angles: comparisons and alternatives, the best options for a use or a budget, how-tos and problems, buying decisions. A prompt that repeats one you track, even with other capitals or punctuation, is left out, so a topic may get fewer than you picked.
+A topic can grow to hundreds of prompts, so you never need a new topic to add more. **By topic…** reads the prompts each topic already tracks and writes new angles: comparisons and alternatives, the best options for a use or a budget, how-tos and problems, buying decisions. A prompt that repeats one you track, even with other capitals or punctuation, is left out, so a topic may get fewer than you picked.
 
 ## Suggestions for a funnel stage
 
 Every new list is written for the stages of the buyer's funnel, the ones the **Funnel stage** filter on **Visibility** uses: **Learn · TOFU**, people learning about a need; **Compare · MOFU**, people comparing options; and **Choose · BOFU**, people ready to pick one.
 
-- **Find New Prompts** asks which prompts to find. **Mixed**, the recommended choice, writes an equal share of each stage. Or pick one stage, shown with an example question. The choice isn't kept.
+- **Find New Prompts** asks which prompts to find. **Mixed**, the recommended choice, writes an equal share of each stage. Or pick **TOFU**, **MOFU** or **BOFU**: a line under the row says what it means, with an example question. **Find prompts** then starts the search.
 - **Generate Suggestions**, and the first list a brand gets, write **Mixed**.
-- In **By topic**, **Funnel stage** starts on **Mixed**. On an online shop, **Learn** has no buying questions and **Choose** has more.
+- In **By topic…**, **Funnel stage** starts on **Mixed**. On an online shop, **Learn** has no buying questions and **Choose** has more.
 
 Each new suggestion wears its stage; **All stages**, beside the sources filter, narrows the list to one. The stage only shapes how each question is asked, not the data sources used.
 

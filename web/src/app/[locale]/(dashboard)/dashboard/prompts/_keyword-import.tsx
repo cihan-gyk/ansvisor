@@ -1,9 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
-import { Check, FileUp, Loader2, Square, Upload, X } from 'lucide-react';
+import { Check, FileUp, Layers, ListChecks, Loader2, Square, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -13,18 +13,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { SEGMENT_OFF, SEGMENT_ON } from '@/components/ui/segmented';
 import { InfoTip } from '@/components/settings/info-tip';
 import { cn } from '@/lib/utils';
 import { formatNumber } from '@/lib/format';
-import { FUNNEL_STAGES, type SuggestionStage } from '@/lib/funnel-stages';
+import { FUNNEL_STAGES, type FunnelStage } from '@/lib/funnel-stages';
+import { STAGE_TONE } from '@/lib/label-tones';
 import {
   decodeKeywordBytes,
   keywordCells,
@@ -38,46 +32,25 @@ import {
   sendKeywordImportChunk,
   startKeywordImport,
   stopKeywordImport,
-  writeNextKeywordGroups,
   type KeywordImport,
-  type KeywordImportResult,
 } from '@/lib/actions/keyword-imports';
+import { NO_ANSWER } from '@/lib/api-failure';
 import { getLatestKeywordImport } from '@/lib/prompt-tab-reads';
-import { ROUNDS_PER_DAY, ROUNDS_PER_DAY_USED } from '@/lib/prompts/keyword-import-rounds';
-import { useFailureToast } from '@/hooks/use-failure-toast';
-import { useAiUsage } from '@/components/providers/ai-usage-provider';
-import { percentLabel } from '@/lib/billing/ai-usage';
+import { ROUNDS_PER_DAY } from '@/lib/prompts/keyword-import-rounds';
+import { KeywordGroupsStep, POLL_MS, useImportFailure } from './_keyword-groups';
 
 /**
- * Prompts › Suggestions › Import (#3645): a keyword file, or a pasted list,
- * turned into prompt suggestions. The file is read here, in the browser, and
- * its keywords sent in parts; the API groups them with no model and writes a
- * few prompts for each of the top groups in the background. The card above
- * the list follows the import until it is done.
+ * Prompts › Suggestions › Find New Prompts › Your own keywords (#3645,
+ * 00731): a pasted list, or a keyword file, turned into prompt suggestions.
+ * The list is read here, in the browser, and its keywords sent in parts; the
+ * API groups them with no model, the window shows the groups
+ * (_keyword-groups.tsx), and only the ones kept are written, in the
+ * background. The card above the list follows the import until it is done.
  */
 
 /** Keywords a part sends: small enough for a server action's 1 MB body. */
 const SEND_SIZE = 2_500;
-/** How often the card reads a running import. */
-const POLL_MS = 3_000;
-
 type Mode = 'file' | 'paste';
-
-/** The failure of an import's call, as a toast; the rounds refusal its own. */
-function useImportFailure() {
-  const t = useTranslations('prompts.suggestions.keywordImport');
-  const failureToast = useFailureToast();
-  return useCallback(
-    (result: Exclude<KeywordImportResult<object>, { ok: true }>) => {
-      if (result.failure === ROUNDS_PER_DAY_USED) {
-        toast.error(t('roundsUsed', { count: ROUNDS_PER_DAY }));
-      } else {
-        failureToast(result.failure);
-      }
-    },
-    [t, failureToast],
-  );
-}
 
 async function readFile(file: File): Promise<KeywordFile> {
   if (/\.xlsx$/i.test(file.name)) {
@@ -92,6 +65,7 @@ async function readFile(file: File): Promise<KeywordFile> {
 export function KeywordImportDialog({
   brandId,
   language,
+  importId = null,
   open,
   onOpenChange,
   onStarted,
@@ -99,26 +73,34 @@ export function KeywordImportDialog({
   brandId: string;
   /** The page's language when it isn't the brand's; the brand's otherwise. */
   language?: string;
+  /** An import whose groups wait: the window opens on them. */
+  importId?: string | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Grouping or writing began: the card reads the import anew. */
   onStarted: () => void;
 }) {
   const t = useTranslations('prompts.suggestions.keywordImport');
   const tFunnel = useTranslations('insights.funnel');
   const failed = useImportFailure();
-  const { usage } = useAiUsage();
-  const [mode, setMode] = useState<Mode>('file');
+  const stagesId = useId();
+  // The list sent from this window, while its groups show.
+  const [sentId, setSentId] = useState<string | null>(null);
+  const [mode, setMode] = useState<Mode>('paste');
   const [fileName, setFileName] = useState<string | null>(null);
   const [pasted, setPasted] = useState('');
   const [read, setRead] = useState<KeywordFile | null>(null);
   const [reading, setReading] = useState(false);
   const [unreadable, setUnreadable] = useState(false);
   const [perGroup, setPerGroup] = useState<3 | 5>(5);
-  const [stage, setStage] = useState<SuggestionStage>('balanced');
+  // Auto takes a group's stage from its keywords; ticked ones hold it to those.
+  const [auto, setAuto] = useState(true);
+  const [ticked, setTicked] = useState<FunnelStage[]>([...FUNNEL_STAGES]);
   const [sending, setSending] = useState<{ sent: number; total: number } | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const reset = () => {
+    setSentId(null);
     setFileName(null);
     setPasted('');
     setRead(null);
@@ -147,14 +129,14 @@ export function KeywordImportDialog({
   };
 
   const keywords = read?.keywords ?? [];
-  // What a round takes of the month's AI usage, as Write this says it (customer
-  // priorities item 9): the plan's cap per import, at the count picked.
-  const estimate =
-    usage && !usage.unlimited
-      ? usage.estimates?.[perGroup === 3 ? 'keywordImport3' : 'keywordImport5']
-      : undefined;
+  // One stage stays ticked: prompts are written for something.
+  const toggleStage = (stage: FunnelStage) =>
+    setTicked((prev) => {
+      const next = FUNNEL_STAGES.filter((s) => (s === stage) !== prev.includes(s));
+      return next.length > 0 ? next : prev;
+    });
 
-  const handleImport = async () => {
+  const handleGroup = async () => {
     if (keywords.length === 0) return;
     const parts = Math.ceil(keywords.length / SEND_SIZE);
     setSending({ sent: 0, total: parts });
@@ -162,9 +144,9 @@ export function KeywordImportDialog({
       brandId,
       fileName: mode === 'file' ? (fileName ?? undefined) : undefined,
       language,
-      stage,
+      stages: auto ? [...FUNNEL_STAGES] : ticked,
       promptsPerGroup: perGroup,
-    });
+    }).catch(() => NO_ANSWER);
     if (!created.ok) {
       setSending(null);
       failed(created);
@@ -172,7 +154,7 @@ export function KeywordImportDialog({
     }
     for (let seq = 0; seq < parts; seq++) {
       const part = keywords.slice(seq * SEND_SIZE, (seq + 1) * SEND_SIZE);
-      const sent = await sendKeywordImportChunk(created.id, seq, part);
+      const sent = await sendKeywordImportChunk(created.id, seq, part).catch(() => NO_ANSWER);
       if (!sent.ok) {
         setSending(null);
         failed(sent);
@@ -180,26 +162,44 @@ export function KeywordImportDialog({
       }
       setSending({ sent: seq + 1, total: parts });
     }
-    const started = await startKeywordImport(created.id);
+    const started = await startKeywordImport(created.id).catch(() => NO_ANSWER);
     setSending(null);
     if (!started.ok) {
       failed(started);
       return;
     }
-    reset();
-    onOpenChange(false);
+    setSentId(created.id);
     onStarted();
   };
 
+  const close = () => {
+    if (sending) return;
+    reset();
+    onOpenChange(false);
+  };
+  const shownId = sentId ?? importId;
+
+  if (shownId) {
+    return (
+      <Dialog open={open} onOpenChange={(next) => !next && close()}>
+        <DialogContent className="sm:max-w-3xl" data-slot="keyword-import-dialog">
+          <KeywordGroupsStep
+            key={shownId}
+            importId={shownId}
+            onBack={sentId ? () => setSentId(null) : undefined}
+            onClose={close}
+            onWriting={() => {
+              close();
+              onStarted();
+            }}
+          />
+        </DialogContent>
+      </Dialog>
+    );
+  }
+
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(next) => {
-        if (sending) return;
-        if (!next) reset();
-        onOpenChange(next);
-      }}
-    >
+    <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
       <DialogContent className="sm:max-w-xl" data-slot="keyword-import-dialog">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-1.5">
@@ -214,7 +214,7 @@ export function KeywordImportDialog({
           aria-label={t('title')}
           className="inline-flex h-8 w-fit rounded-lg border bg-transparent p-0.5 text-sm dark:bg-muted/40"
         >
-          {(['file', 'paste'] as const).map((m) => (
+          {(['paste', 'file'] as const).map((m) => (
             <button
               key={m}
               type="button"
@@ -304,6 +304,68 @@ export function KeywordImportDialog({
           </div>
         )}
 
+        <div className="space-y-2 text-sm">
+          <div className="flex flex-wrap items-center gap-2">
+            <span id={stagesId} className="text-muted-foreground">
+              {t('stage')}
+            </span>
+            <div
+              role="group"
+              aria-labelledby={stagesId}
+              className="inline-flex h-8 rounded-lg border bg-transparent p-0.5 dark:bg-muted/40"
+            >
+              {([true, false] as const).map((value) => (
+                <button
+                  key={String(value)}
+                  type="button"
+                  aria-pressed={auto === value}
+                  onClick={() => setAuto(value)}
+                  className={cn(
+                    'rounded-md px-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    auto === value ? SEGMENT_ON + ' font-medium' : SEGMENT_OFF,
+                  )}
+                >
+                  {t(value ? 'stageAuto' : 'stagePick')}
+                </button>
+              ))}
+            </div>
+          </div>
+          {auto ? (
+            <p className="text-xs text-muted-foreground">{t('stageAutoHint')}</p>
+          ) : (
+            <div
+              role="group"
+              aria-labelledby={stagesId}
+              className="flex flex-wrap items-center gap-1.5"
+              data-slot="keyword-stage-picks"
+            >
+              {FUNNEL_STAGES.map((stage) => {
+                const on = ticked.includes(stage);
+                return (
+                  <button
+                    key={stage}
+                    type="button"
+                    data-stage={stage}
+                    aria-pressed={on}
+                    title={tFunnel(`stage.${stage}.hint`)}
+                    onClick={() => toggleStage(stage)}
+                    className={cn(
+                      'inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                      on ? STAGE_TONE[stage] : 'text-muted-foreground hover:text-foreground',
+                    )}
+                  >
+                    {on && <Check aria-hidden className="h-3 w-3" />}
+                    {tFunnel('stageLabel', {
+                      name: tFunnel(`stage.${stage}.name`),
+                      code: tFunnel(`stage.${stage}.code`),
+                    })}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
           <div className="flex items-center gap-2">
             <span className="text-muted-foreground">{t('perGroup')}</span>
@@ -328,61 +390,24 @@ export function KeywordImportDialog({
               ))}
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="text-muted-foreground">{t('stage')}</span>
-            <Select value={stage} onValueChange={(v) => setStage(v as SuggestionStage)}>
-              <SelectTrigger size="sm" className="w-44" aria-label={t('stage')}>
-                <SelectValue>
-                  {(value) =>
-                    value === 'balanced' || !value
-                      ? t('stageMixed')
-                      : tFunnel(`stage.${value as (typeof FUNNEL_STAGES)[number]}.name`)
-                  }
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="balanced">{t('stageMixed')}</SelectItem>
-                {FUNNEL_STAGES.map((s) => (
-                  <SelectItem key={s} value={s}>
-                    {tFunnel(`stage.${s}.name`)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
         </div>
 
-        <p className="text-xs text-muted-foreground">{t('usageNote')}</p>
-        {estimate !== undefined && usage && (
-          <p
-            className="rounded-lg border bg-muted/40 px-3 py-2 text-xs text-muted-foreground"
-            data-slot="keyword-import-usage"
-          >
-            {t.rich(estimate >= 1 ? 'usage' : 'usageSmall', {
-              estimate: `${Math.round(estimate)}%`,
-              used: percentLabel(usage.percentUsed ?? 0),
-              trial: usage.trial ? 'yes' : 'no',
-              b: (chunks) => <span className="font-medium text-foreground">{chunks}</span>,
-            })}
-          </p>
-        )}
-
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={!!sending}>
+          <Button variant="outline" onClick={close} disabled={!!sending}>
             {t('cancel')}
           </Button>
           <Button
-            onClick={() => void handleImport()}
+            onClick={() => void handleGroup()}
             disabled={keywords.length === 0 || !!sending || reading}
             className="gap-2"
-            data-action="suggestions.importKeywords"
+            data-action="suggestions.groupKeywords"
           >
             {sending ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
             ) : (
-              <Upload className="h-3.5 w-3.5" />
+              <Layers className="h-3.5 w-3.5" />
             )}
-            {sending ? t('sending', { sent: sending.sent, total: sending.total }) : t('import')}
+            {sending ? t('sending', { sent: sending.sent, total: sending.total }) : t('group')}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -395,9 +420,11 @@ const dismissedKey = (brandId: string) => `ansvisor.keywordImport.dismissed.${br
 
 /**
  * The brand's latest import, above the Suggestions list: grouping and writing
- * as they run, with Stop; once done, what was written, Review to see its prompts
- * under their groups, and Write next for the next groups. `reloadKey` changes when an
- * import starts here. `onWritten` reloads the list as a round ends.
+ * as they run, with Stop; its groups while they wait to be checked; once
+ * written, Review to see its prompts under their groups, and Write next for
+ * the next groups. Check and Write next open the groups' step (`onGroups`).
+ * `reloadKey` changes when work starts here. `onWritten` reloads the list as
+ * a round ends.
  */
 export function KeywordImportCard({
   brandId,
@@ -405,12 +432,14 @@ export function KeywordImportCard({
   canManage,
   onWritten,
   onReview,
+  onGroups,
 }: {
   brandId: string;
   reloadKey: number;
   canManage: boolean;
   onWritten: () => void;
   onReview: (importId: string) => void;
+  onGroups: (importId: string) => void;
 }) {
   const t = useTranslations('prompts.suggestions.keywordImport');
   const failed = useImportFailure();
@@ -455,8 +484,8 @@ export function KeywordImportCard({
     }
     if (!wasRunning.current) return;
     wasRunning.current = false;
-    onWritten();
     if (current.promptsWritten > 0) {
+      onWritten();
       toast.success(t('doneToast', { count: current.promptsWritten }), {
         action: { label: t('reviewButton'), onClick: () => onReview(current.id) },
       });
@@ -464,25 +493,21 @@ export function KeywordImportCard({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [current?.running, current?.id]);
 
-  if (!current) return null;
+  // A list whose sending broke off has nothing to show.
+  if (!current || (current.status === 'uploading' && !current.running)) return null;
 
-  const left = Math.max(0, current.groups - current.groupsWritten);
+  const left = current.status === 'ready' ? current.groupsWaiting : 0;
+  // Grouped and not written yet: its groups wait to be checked.
+  const toCheck = !current.running && left > 0 && current.groupsWritten === 0;
+  if (toCheck && !canManage) return null;
+  // Every keyword is in a tracked prompt already: no group was made.
+  const allCovered =
+    current.status === 'ready' && current.groups + current.groupsWritten + left === 0;
   const stop = async () => {
     setBusy(true);
     const result = await stopKeywordImport(current.id);
     setBusy(false);
     if (!result.ok) failed(result);
-  };
-  const next = async () => {
-    setBusy(true);
-    const result = await writeNextKeywordGroups(current.id);
-    setBusy(false);
-    if (!result.ok) {
-      failed(result);
-      return;
-    }
-    const read = await getKeywordImport(current.id);
-    if (read.ok) setCurrent(read.import);
   };
   const dismiss = () => {
     window.localStorage.setItem(dismissedKey(brandId), current.id);
@@ -491,7 +516,7 @@ export function KeywordImportCard({
 
   const step =
     current.status === 'uploading' || current.status === 'grouping'
-      ? t('stepGrouping', { count: current.keywords })
+      ? t('groupingTitle')
       : t('stepWriting', { written: current.groupsWritten, groups: current.groups });
 
   return (
@@ -499,27 +524,38 @@ export function KeywordImportCard({
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         {current.running ? (
           <Loader2 className="h-4 w-4 shrink-0 animate-spin text-muted-foreground" />
+        ) : toCheck ? (
+          <ListChecks className="h-4 w-4 shrink-0 text-muted-foreground" />
         ) : (
           <Check className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
         )}
         <div className="min-w-0 flex-1">
-          <p className="truncate font-medium">
+          <p className="font-medium">
             {current.running
               ? t('runningTitle', { file: current.fileName ?? t('pastedList') })
-              : t('doneTitle', { count: current.promptsWritten, groups: current.groupsWritten })}
+              : toCheck
+                ? t('groupsTitle', { groups: left, keywords: current.keywords })
+                : allCovered
+                  ? t('allCovered')
+                  : t('doneTitle', {
+                      count: current.promptsWritten,
+                      groups: current.groupsWritten,
+                    })}
           </p>
           <p className="text-xs text-muted-foreground">
             {current.running
               ? step
-              : t('doneDetail', {
-                  keywords: current.keywords,
-                  covered: current.covered,
-                  groups: current.groups,
-                })}
+              : toCheck
+                ? t('checkHint')
+                : t('doneDetail', {
+                    keywords: current.keywords,
+                    covered: current.covered,
+                    groups: current.groups,
+                  })}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {current.running && canManage && (
+          {current.running && current.status === 'writing' && canManage && (
             <Button size="sm" variant="outline" className="gap-1.5" onClick={stop} disabled={busy}>
               <Square className="h-3 w-3" />
               {t('stop')}
@@ -530,10 +566,9 @@ export function KeywordImportCard({
               {t('reviewButton')}
             </Button>
           )}
-          {!current.running && canManage && current.status === 'ready' && left > 0 && (
-            <Button size="sm" onClick={next} disabled={busy} className="gap-1.5">
-              {busy && <Loader2 className="h-3 w-3 animate-spin" />}
-              {t('writeNext')}
+          {canManage && left > 0 && !current.running && (
+            <Button size="sm" onClick={() => onGroups(current.id)}>
+              {toCheck ? t('check') : t('writeNext')}
             </Button>
           )}
           {!current.running && (
@@ -556,9 +591,11 @@ export function KeywordImportCard({
         <p className="mt-2 text-xs text-muted-foreground">{t('stopped')}</p>
       )}
       {!current.running && (current.status === 'failed' || current.stopReason === 'failed') && (
-        <p className="mt-2 text-xs text-destructive">{t('failed')}</p>
+        <p className="mt-2 text-xs text-destructive">
+          {current.status === 'failed' ? t('groupsFailed') : t('failed')}
+        </p>
       )}
-      {!current.running && current.status === 'ready' && left > 0 && (
+      {!current.running && !toCheck && left > 0 && (
         <p className="mt-2 text-xs text-muted-foreground">
           {t('groupsLeft', { count: left, rounds: ROUNDS_PER_DAY })}
         </p>

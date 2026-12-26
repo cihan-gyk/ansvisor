@@ -87,8 +87,11 @@ vi.mock('./_catalog-focus', () => ({ CatalogFocus: () => null }));
 // The keyword import's window, card and review read the API on their own
 // (_keyword-import.test.tsx, _keyword-import-review.test.tsx).
 vi.mock('./_keyword-import', () => ({
-  KeywordImportDialog: () => null,
-  KeywordImportCard: () => null,
+  KeywordImportDialog: ({ open, importId }: { open: boolean; importId?: string | null }) =>
+    open ? <div data-slot="keyword-window">{importId ?? 'new list'}</div> : null,
+  KeywordImportCard: ({ onGroups }: { onGroups: (id: string) => void }) => (
+    <button type="button" data-slot="keyword-card" onClick={() => onGroups('imp1')} />
+  ),
 }));
 vi.mock('./_keyword-import-review', () => ({ KeywordImportReview: () => null }));
 
@@ -106,6 +109,18 @@ vi.mock('@/hooks/use-user-role', () => ({
     canAdmin: viewer.role === 'admin',
   }),
 }));
+
+/** Picks a stage in Find New Prompts' open menu, and starts the search. */
+async function findFor(stage: string) {
+  await act(async () =>
+    document.body
+      .querySelector<HTMLElement>(`[data-slot="find-prompts-menu"] [data-stage="${stage}"]`)!
+      .click(),
+  );
+  await act(async () =>
+    document.body.querySelector<HTMLElement>('[data-action="suggestions.startFind"]')!.click(),
+  );
+}
 
 const suggestion = (n: number): PromptSuggestion => ({
   id: `s${n}`,
@@ -740,9 +755,7 @@ describe('SuggestionsCard on a brand without topics', () => {
     actions.refreshPromptSuggestions.mockResolvedValue({ ok: false, failure: 'no_topics' });
     await render(2);
     await act(async () => button('Find New Prompts').click());
-    await act(async () =>
-      document.body.querySelector<HTMLElement>('[role="menuitem"][data-stage="balanced"]')!.click(),
-    );
+    await findFor('balanced');
     expect(askedForTopic()).toBe(true);
     expect(rows()).toHaveLength(2);
   });
@@ -1063,7 +1076,7 @@ describe('SuggestionsCard — shopping questions from the catalog (ECOM-003)', (
     expect(source.textContent).toContain('Picked items…');
     await act(async () => item('[data-source="catalog"]').click());
     // Picking where from leaves the menu open, for the stage.
-    await act(async () => item('[data-stage="balanced"]').click());
+    await findFor('balanced');
     expect(actions.refreshPromptSuggestions).toHaveBeenLastCalledWith(
       'b1',
       undefined,
@@ -1212,9 +1225,7 @@ describe('SuggestionsCard — shopping questions from the catalog (ECOM-003)', (
         .querySelector<HTMLButtonElement>('[data-action="suggestions.findPrompts"]')!
         .click(),
     );
-    await act(async () =>
-      document.body.querySelector<HTMLElement>('[role="menuitem"][data-stage="balanced"]')!.click(),
-    );
+    await findFor('balanced');
     expect(toast.error).toHaveBeenLastCalledWith(
       'Your catalog has nothing to write suggestions from yet.',
     );
@@ -1642,15 +1653,22 @@ describe('SuggestionsCard — editing before adding', () => {
     viewer.role = 'analyst';
     await render(2);
     expect(button('Edit “Prompt 1” before adding')).toBeUndefined();
-    expect(button('By topic')).toBeUndefined();
+    expect(button('Find New Prompts')).toBeUndefined();
     viewer.role = 'member';
     await render(2);
     expect(button('Edit “Prompt 1” before adding')).toBeUndefined();
   });
 
-  it('opens Generate by topic from the card and from an empty list', async () => {
+  const topicRow = () =>
+    document.body.querySelector<HTMLElement>('[data-action="suggestions.openByTopic"]');
+
+  it('opens Generate by topic from Find New Prompts and from an empty list', async () => {
     await render(2);
-    await act(async () => button('By topic')!.click());
+    expect(button('By topic')).toBeUndefined();
+    await act(async () => button('Find New Prompts')!.click());
+    expect(topicRow()!.textContent).toBe('By topic…Pick topics');
+    await act(async () => topicRow()!.click());
+    expect(document.body.querySelector('[data-slot="find-prompts-stage"]')).toBeNull();
     expect(document.querySelector('[role="dialog"]')?.textContent).toContain(
       'Generate prompts by topic',
     );
@@ -1662,10 +1680,10 @@ describe('SuggestionsCard — editing before adding', () => {
     expect(button('Generate by topic')).toBeDefined();
   });
 
-  it('opens the upgrade dialog from By topic on a read-only workspace', async () => {
+  it('opens the upgrade dialog from Generate by topic on a read-only workspace', async () => {
     isLocked = true;
-    await render(2);
-    await act(async () => button('By topic')!.click());
+    await render(0, undefined, { everGenerated: true });
+    await act(async () => button('Generate by topic')!.click());
     expect(openUpgrade).toHaveBeenCalledWith('Generating prompts needs a plan');
     expect(topicActions.getTopics).not.toHaveBeenCalled();
   });
@@ -1798,9 +1816,7 @@ describe('SuggestionsCard — the list filled up as it runs low', () => {
         .querySelector<HTMLButtonElement>('[data-action="suggestions.findPrompts"]')!
         .click(),
     );
-    await act(async () =>
-      document.body.querySelector<HTMLElement>('[role="menuitem"][data-stage="choose"]')!.click(),
-    );
+    await findFor('choose');
     expect(actions.refreshPromptSuggestions).toHaveBeenCalledWith(
       'b1',
       undefined,
@@ -1902,12 +1918,76 @@ describe('SuggestionsCard — the language suggestions are written in', () => {
  * says what TOFU, MOFU and BOFU are. Every other way to a new list asks for
  * Mixed too, so each new suggestion wears its stage.
  */
+describe('SuggestionsCard — your own keywords (00731)', () => {
+  const entries = () => [
+    ...document.body.querySelectorAll<HTMLElement>('[data-action="suggestions.openKeywords"]'),
+  ];
+  const shown = () => document.body.querySelector('[data-slot="keyword-window"]')?.textContent;
+  const openMenu = () =>
+    act(async () =>
+      container
+        .querySelector<HTMLButtonElement>('[data-action="suggestions.findPrompts"]')!
+        .click(),
+    );
+
+  it('opens from Find New Prompts’ menu, and closes the menu', async () => {
+    await render(2);
+    // The one way in: no button of its own.
+    expect(entries()).toHaveLength(0);
+    await openMenu();
+    const [row] = entries();
+    expect(row.textContent).toContain('Your own keywords…');
+    expect(row.textContent).toContain('Paste or upload');
+    // Last, with By topic, after the part that starts a search.
+    const topic = row.previousElementSibling!;
+    expect(topic.getAttribute('data-action')).toBe('suggestions.openByTopic');
+    expect(topic.previousElementSibling?.getAttribute('data-slot')).toBe('dropdown-menu-separator');
+    expect(row.nextElementSibling).toBeNull();
+    await act(async () => row.click());
+    expect(shown()).toBe('new list');
+    expect(document.body.querySelector('[data-action="suggestions.startFind"]')).toBeNull();
+    expect(actions.refreshPromptSuggestions).not.toHaveBeenCalled();
+  });
+
+  it('opens from an empty list', async () => {
+    await render(0, undefined, { everGenerated: true });
+    const [button] = entries();
+    expect(button.textContent).toBe('Use my keywords');
+    await act(async () => button.click());
+    expect(shown()).toBe('new list');
+  });
+
+  it('opens on an import’s waiting groups from its card', async () => {
+    await render(2);
+    await act(async () =>
+      container.querySelector<HTMLElement>('[data-slot="keyword-card"]')!.click(),
+    );
+    expect(shown()).toBe('imp1');
+  });
+
+  it('opens the upgrade dialog instead on a read-only workspace', async () => {
+    isLocked = true;
+    await render(0, undefined, { everGenerated: true });
+    await act(async () => entries()[0].click());
+    await act(async () =>
+      container.querySelector<HTMLElement>('[data-slot="keyword-card"]')!.click(),
+    );
+    expect(openUpgrade).toHaveBeenCalledTimes(2);
+    expect(shown()).toBeUndefined();
+  });
+
+  it('is not offered to an analyst', async () => {
+    viewer.role = 'analyst';
+    await render(0, undefined, { everGenerated: true });
+    expect(entries()).toHaveLength(0);
+  });
+});
+
 describe('SuggestionsCard — prompts for a funnel stage', () => {
   const staged = (n: number, funnelStage: PromptSuggestion['funnelStage']): PromptSuggestion => ({
     ...suggestion(n),
     funnelStage,
   });
-  const menuItems = () => [...document.body.querySelectorAll<HTMLElement>('[role="menuitem"]')];
   const findPrompts = () =>
     [...container.querySelectorAll('button')].find((b) => b.textContent === 'Find New Prompts')!;
   const stageFilter = () => container.querySelector('[data-slot="suggestion-stage-filter"]');
@@ -1918,26 +1998,24 @@ describe('SuggestionsCard — prompts for a funnel stage', () => {
     });
   };
 
-  it('asks which prompts to find: Mixed first, then each stage with who asks it and an example', async () => {
+  it('asks which prompts to find in one row, Mixed first, with the picked one’s meaning', async () => {
     await render(2);
     await act(async () => findPrompts().click());
-    expect(actions.refreshPromptSuggestions).not.toHaveBeenCalled();
-    // The sources come first (owner, 2026-12-24), then the stages.
-    const stages = menuItems().filter((item) => item.dataset.stage);
-    expect(stages.map((item) => item.dataset.stage)).toEqual([
-      'balanced',
-      'learn',
-      'compare',
-      'choose',
-    ]);
-    expect(stages[0].textContent).toContain('Mixed');
-    expect(stages[0].textContent).toContain('Recommended');
-    expect(stages[1].textContent).toContain('Learn · TOFU');
-    expect(stages[1].textContent).toContain('People learning about a need.');
-    expect(stages[3].textContent).toContain('Best … for small teams');
     const menu = document.body.querySelector('[data-slot="find-prompts-menu"]')!;
-    expect(menu.textContent).not.toContain('No stage');
+    const stages = [...menu.querySelectorAll<HTMLElement>('[role="menuitemradio"][data-stage]')];
+    expect(stages.map((item) => item.textContent)).toEqual(['Mixed', 'TOFU', 'MOFU', 'BOFU']);
+    const meaning = () => menu.querySelector('[data-slot="find-stage-meaning"]')!.textContent;
+    expect(stages[0].getAttribute('aria-checked')).toBe('true');
+    expect(meaning()).toContain('An equal share of each stage');
+    expect(meaning()).toContain('Recommended');
+    await act(async () => stages[3].click());
+    // The menu stays open, and nothing is written until the button.
+    expect(stages[3].getAttribute('aria-checked')).toBe('true');
+    expect(meaning()).toContain('People ready to pick one.');
+    expect(meaning()).toContain('Best … for small teams');
+    expect(actions.refreshPromptSuggestions).not.toHaveBeenCalled();
     expect(menu.querySelector('[aria-label="What are TOFU, MOFU and BOFU?"]')).not.toBeNull();
+    expect(menu.textContent).toContain('Find prompts');
   });
 
   it('writes the list for the stage picked, and a third of each for Mixed', async () => {
@@ -1947,11 +2025,7 @@ describe('SuggestionsCard — prompts for a funnel stage', () => {
     });
     await render(2);
     await act(async () => findPrompts().click());
-    await act(async () =>
-      menuItems()
-        .find((item) => item.dataset.stage === 'learn')!
-        .click(),
-    );
+    await findFor('learn');
     expect(actions.refreshPromptSuggestions).toHaveBeenLastCalledWith(
       'b1',
       undefined,
@@ -1962,11 +2036,7 @@ describe('SuggestionsCard — prompts for a funnel stage', () => {
     expect(toast.success).toHaveBeenLastCalledWith('New suggestions for Learn · TOFU');
 
     await act(async () => findPrompts().click());
-    await act(async () =>
-      menuItems()
-        .find((item) => item.dataset.stage === 'balanced')!
-        .click(),
-    );
+    await findFor('balanced');
     expect(actions.refreshPromptSuggestions).toHaveBeenLastCalledWith(
       'b1',
       undefined,
@@ -1986,11 +2056,7 @@ describe('SuggestionsCard — prompts for a funnel stage', () => {
     await render(2);
     expect(container.querySelector('[data-slot="suggestion-batch"]')).toBeNull();
     await act(async () => findPrompts().click());
-    await act(async () =>
-      menuItems()
-        .find((item) => item.dataset.stage === 'balanced')!
-        .click(),
-    );
+    await findFor('balanced');
     expect(toast.success).toHaveBeenLastCalledWith('Suggestions refreshed', {
       description: '1 new suggestion is at the top. Your earlier 2 stay below.',
     });
@@ -2020,11 +2086,7 @@ describe('SuggestionsCard — prompts for a funnel stage', () => {
     await act(async () => counts()[0].click());
     // Picking a count leaves the menu open, for the stage.
     expect(counts()[0].getAttribute('aria-pressed')).toBe('true');
-    await act(async () =>
-      menuItems()
-        .find((item) => item.dataset.stage === 'choose')!
-        .click(),
-    );
+    await findFor('choose');
     expect(actions.refreshPromptSuggestions).toHaveBeenLastCalledWith(
       'b1',
       undefined,
@@ -2038,11 +2100,7 @@ describe('SuggestionsCard — prompts for a funnel stage', () => {
     actions.refreshPromptSuggestions.mockResolvedValue({ ok: false, failure: 'list_full' });
     await render(2);
     await act(async () => findPrompts().click());
-    await act(async () =>
-      menuItems()
-        .find((item) => item.dataset.stage === 'balanced')!
-        .click(),
-    );
+    await findFor('balanced');
     expect(toast.error).toHaveBeenLastCalledWith(
       'Your list holds 500 suggestions. Track or dismiss some, or use Clear All, then find new ones.',
     );

@@ -42,7 +42,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { StageBadge } from '@/components/prompts/stage-badge';
 import { InfoTip } from '@/components/settings/info-tip';
 import { CatalogFocus } from './_catalog-focus';
 import { FUNNEL_STAGES, type FunnelStage, type SuggestionStage } from '@/lib/funnel-stages';
@@ -128,6 +127,7 @@ import {
 import type { ExportTable } from '@/components/google-sheets-export';
 import { BusinessHubTopicsDialog } from './_business-hub-topics-dialog';
 import { GenerateByTopic } from './_topic-prompts';
+import { FindStage } from './_find-stage';
 import { KeywordImportCard, KeywordImportDialog } from './_keyword-import';
 import { KeywordImportReview } from './_keyword-import-review';
 import { SuggestionRow } from './_suggestion-row';
@@ -321,6 +321,8 @@ export function SuggestionsCard({
     pages: [],
   });
   const [picking, setPicking] = useState(false);
+  // Which prompts it writes: Mixed until another stage is picked in its menu.
+  const [listStage, setListStage] = useState<SuggestionStage>('balanced');
   // How many candidates each data source has, read when the menu first opens
   // for the brand and again after a new list (owner, 2026-12-24).
   const [sourceCounts, setSourceCounts] = useState<DataSourceCounts | null>(null);
@@ -370,8 +372,18 @@ export function SuggestionsCard({
   const [hubOpen, setHubOpen] = useState(false);
   // Generate by topic's picker (moved from the brand's Manage prompts page).
   const [byTopicOpen, setByTopicOpen] = useState(false);
-  // Import (#3645): the keyword file dialog, and a count that has the card read the new import.
+  // Your own keywords (#3645): the window, on a new list or on an import's
+  // waiting groups, and a count that has the card read the import anew.
   const [importOpen, setImportOpen] = useState(false);
+  const [importId, setImportId] = useState<string | null>(null);
+  const openKeywords = (id: string | null) =>
+    guard(
+      () => {
+        setImportId(id);
+        setImportOpen(true);
+      },
+      { action: tActions('generatePrompts') },
+    )();
   const [importStarted, setImportStarted] = useState(0);
   // The import whose prompts are reviewed by group, in place of the list.
   const [reviewing, setReviewing] = useState<string | null>(null);
@@ -1120,36 +1132,6 @@ export function SuggestionsCard({
                   </Button>
                 )}
 
-                {canManage && (
-                  <Button
-                    onClick={guard(() => setByTopicOpen(true), {
-                      action: tActions('generatePrompts'),
-                    })}
-                    size="sm"
-                    variant="outline"
-                    className="gap-2"
-                    title={t('byTopic.buttonTitle')}
-                  >
-                    <Tags className="h-3.5 w-3.5" />
-                    {t('byTopic.button')}
-                  </Button>
-                )}
-
-                {canManage && (
-                  <Button
-                    onClick={guard(() => setImportOpen(true), {
-                      action: tActions('generatePrompts'),
-                    })}
-                    size="sm"
-                    variant="outline"
-                    className="gap-2"
-                    data-action="suggestions.openKeywordImport"
-                  >
-                    <FileUp className="h-3.5 w-3.5" />
-                    {t('keywordImport.button')}
-                  </Button>
-                )}
-
                 {canManage && isLocked && (
                   // A read-only workspace gets the upgrade dialog, not the menu.
                   <Button
@@ -1165,11 +1147,11 @@ export function SuggestionsCard({
                   </Button>
                 )}
                 {canManage && !isLocked && (
-                  // Find New Prompts (owner, 11 Dec 2026): a click asks which
-                  // prompts to find, Mixed first (a third of each stage, each
-                  // suggestion tagged with its stage), then one stage alone, each
-                  // with who asks it and an example. The (i) says what the
-                  // stages are.
+                  // Find New Prompts (owner, 11 Dec 2026): a click asks how many
+                  // prompts, where from and which ones, Mixed first (a third of
+                  // each stage, each suggestion tagged with its stage). By topic
+                  // and the person's own keywords open their windows from here too
+                  // (owner, 2026-12-26).
                   <DropdownMenu onOpenChange={(open) => open && readSourceCounts()}>
                     <DropdownMenuTrigger
                       disabled={refreshing}
@@ -1377,59 +1359,46 @@ export function SuggestionsCard({
                           </p>
                         </DropdownMenuGroup>
                       ) : (
-                        <>
-                          <DropdownMenuGroup>
-                            <DropdownMenuLabel className="flex items-center justify-between gap-2">
-                              {tStage('menuTitle')}
-                              <InfoTip label={tStage('aboutLabel')} text={tStage('about')} />
-                            </DropdownMenuLabel>
-                            <DropdownMenuItem
-                              data-stage="balanced"
-                              className="items-start py-1.5"
-                              onClick={guard(() => void runRefresh(false, 'balanced'), {
-                                action: tActions('suggestPrompts'),
-                              })}
-                            >
-                              <span className="grid min-w-0 gap-0.5">
-                                <span className="flex items-center gap-2 text-[13px] font-medium">
-                                  {tStage('balanced')}
-                                  <Badge variant="secondary" className="text-[11px] font-medium">
-                                    {tStage('recommended')}
-                                  </Badge>
-                                </span>
-                                <span className="text-xs text-muted-foreground">
-                                  {tStage('balancedHint')}
-                                </span>
-                              </span>
-                            </DropdownMenuItem>
-                          </DropdownMenuGroup>
-                          <DropdownMenuSeparator />
-                          {FUNNEL_STAGES.map((stage) => (
-                            <DropdownMenuItem
-                              key={stage}
-                              data-stage={stage}
-                              className="items-start py-1.5"
-                              onClick={guard(() => void runRefresh(false, stage), {
-                                action: tActions('suggestPrompts'),
-                              })}
-                            >
-                              <span className="grid min-w-0 justify-items-start gap-1">
-                                <StageBadge stage={stage} />
-                                <span className="text-xs text-muted-foreground">
-                                  {tStage(`who.${stage}`)}
-                                </span>
-                                <span className="text-xs italic text-foreground/80">
-                                  {tStage(`example.${stage}`)}
-                                </span>
-                              </span>
-                            </DropdownMenuItem>
-                          ))}
-                          <DropdownMenuSeparator />
-                          <p className="px-2 py-1.5 text-xs text-muted-foreground">
-                            {tStage('sources')}
-                          </p>
-                        </>
+                        <FindStage
+                          stage={listStage}
+                          onStage={setListStage}
+                          onFind={guard(() => void runRefresh(false, listStage), {
+                            action: tActions('suggestPrompts'),
+                          })}
+                        />
                       )}
+                      <DropdownMenuSeparator />
+                      {/* These two open a window of their own, so they come after the
+                          part that starts a search: its count and stage aren't theirs
+                          (owner, 2026-12-26). */}
+                      <DropdownMenuItem
+                        data-action="suggestions.openByTopic"
+                        className="py-1.5"
+                        onClick={guard(() => setByTopicOpen(true), {
+                          action: tActions('generatePrompts'),
+                        })}
+                      >
+                        <Tags className="h-3.5 w-3.5" />
+                        <span className="min-w-0 flex-1 truncate text-[13px] font-medium">
+                          {t('byTopic.menuItem')}
+                        </span>
+                        <span className="ms-auto whitespace-nowrap ps-2 text-xs text-muted-foreground">
+                          {t('byTopic.menuHint')}
+                        </span>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        data-action="suggestions.openKeywords"
+                        className="py-1.5"
+                        onClick={() => openKeywords(null)}
+                      >
+                        <FileUp className="h-3.5 w-3.5" />
+                        <span className="min-w-0 flex-1 truncate text-[13px] font-medium">
+                          {t('keywordImport.menuItem')}
+                        </span>
+                        <span className="ms-auto whitespace-nowrap ps-2 text-xs text-muted-foreground">
+                          {t('keywordImport.menuHint')}
+                        </span>
+                      </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 )}
@@ -1540,6 +1509,7 @@ export function SuggestionsCard({
         <KeywordImportDialog
           brandId={brandId}
           language={language === brandLanguage ? undefined : language}
+          importId={importId}
           open={importOpen}
           onOpenChange={setImportOpen}
           onStarted={() => setImportStarted((n) => n + 1)}
@@ -1550,6 +1520,7 @@ export function SuggestionsCard({
           canManage={canManage}
           onWritten={() => void load({ quiet: true })}
           onReview={setReviewing}
+          onGroups={openKeywords}
         />
         {/* A store's focus categories and the next in turn (scale PR 24). */}
         <CatalogFocus brandId={brandId} canManage={canManage} />
@@ -1684,7 +1655,7 @@ export function SuggestionsCard({
             </p>
             {canManage ? (
               <>
-                <p className="text-xs text-muted-foreground mb-3 max-w-sm">
+                <p className="text-xs text-muted-foreground mb-3 max-w-sm text-balance">
                   {refreshing && !everGenerated ? t('firstListBody') : t('emptyBody')}
                 </p>
                 {languagePicker && <div className="mb-3">{languagePicker}</div>}
@@ -1712,6 +1683,16 @@ export function SuggestionsCard({
                 >
                   <Tags className="h-3.5 w-3.5" />
                   {t('byTopic.emptyButton')}
+                </Button>
+                <Button
+                  onClick={() => openKeywords(null)}
+                  size="sm"
+                  variant="outline"
+                  className="mt-2 gap-2"
+                  data-action="suggestions.openKeywords"
+                >
+                  <FileUp className="h-3.5 w-3.5" />
+                  {t('keywordImport.emptyButton')}
                 </Button>
                 {canUseHub && (
                   <Button

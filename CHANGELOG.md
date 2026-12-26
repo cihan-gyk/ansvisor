@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Your own keywords, checked before anything is written.** The keyword import is now **Your own keywords…** in Find New Prompts, and **Use my keywords** on an empty Suggestions list. It groups the list without AI, shows each group with its topic (at most 10 new ones a list) and the funnel stage its searches point to, and writes prompts only for the groups kept. **By topic…** is in the same menu now. Find New Prompts picks its stage in one row and fits a laptop's screen
 - **A smaller server image that runs as a non-root user.** The server image is built on `node:24-slim` with production dependencies only and runs as `node`; `.dockerignore` files keep `.env` files, `node_modules` and tests out of both images (#3453)
 
 ### Added
