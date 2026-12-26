@@ -17,7 +17,7 @@ The **Data sources** strip at the top of **AI Traffic & Revenue**' **Overview** 
 
 - **Tracking snippet**: AI-referred visits, page by page, as they happen.
 - **Google Analytics**: AI visits on days the snippet has none, plus engaged visits, key events, revenue and the AI share of all traffic.
-- **Google Search Console**: Google clicks, the pages where AI may be taking them, and the Google queries you don't track yet.
+- **Google Search Console**: Google clicks, the pages where AI may be taking them, and the Google searches you don't track yet.
 - **AI bots**: which AI bots read your pages, from your own Cloudflare, Vercel, Fastly or any server's logs, on the Growth plan and above.
 
 ## Add the tracking snippet

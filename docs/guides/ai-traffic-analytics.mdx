@@ -15,7 +15,7 @@ The **AI Traffic & Revenue** page (`/dashboard/traffic`; called AI Referral Traf
 |---|---|
 | **Tracking snippet** | AI-referred visits, page by page, as they happen. Reads **Active · last visit …** once it has sent a visit in the last week, otherwise **Not detected**. |
 | **Google Analytics** | AI visits on days the snippet has none, plus engaged visits, key events, revenue and the AI share of all traffic. |
-| **Google Search Console** | Google clicks, the pages where AI may be taking them, and the Google queries you don't track yet. |
+| **Google Search Console** | Google clicks, the pages where AI may be taking them, and the Google searches you don't track yet. |
 | **AI bots** | Which AI bots read your pages, from your own Cloudflare, Vercel, Fastly or any server's logs. Growth plan and above. |
 
 A section whose source isn't connected stays on the page with a **Needs …** tag and a **Connect** button, rather than hiding. Only admins and managers can connect a source.
@@ -47,7 +47,7 @@ On Ansvisor Cloud, while the workspace's plan has ended ([read-only](/faq)), the
 
 ## Date range, changes and export
 
-- **Range** — 24h, 7d, 30d, 90d, All or Custom. The page opens on the last 24 hours, then on the range you last picked in this browser. Every section follows it.
+- **Range** — 24h, 7d, 30d, 90d, All or Custom. The page opens on the last 30 days, then on the range you last picked in this browser. Every tab follows it, except that **Google Search** never shows less than 28 days, because Google reports about two days late.
 - **Change** — each figure is compared with the period of the same length just before. Below 30 visits in either period the change reads **Low sample** instead of a percentage, and a platform or page with no visits before reads **new**. All time has no previous period.
 - **Export** — the **Export** button gives the whole page as **Excel (.xlsx)**, one sheet per section, or **CSV (.zip)**, one CSV per section. Each table also has its own Excel and CSV buttons. A range with more than 100,000 visits is too large to export at once.
 
@@ -63,9 +63,9 @@ The sections run top to bottom in this order.
 
 ### Summary line
 
-One or two sentences above the KPI cards, for example: *"Last 7 days: 120 AI-referred visits, 3.2% of all traffic, up 18% on the previous period. ChatGPT sent the most (64), and its visitors convert best (6% of their visits had a key event). 4 pages are cited in AI answers but get no clicks. 12 Google queries with clicks aren't tracked as prompts."*
+One or two sentences above the KPI cards, for example: *"Last 7 days: 120 AI-referred visits, 3.2% of all traffic, up 18% on the previous period. ChatGPT sent the most (64), and its visitors convert best (6% of their visits had a key event). 4 pages are cited in AI answers but get no clicks. 12 Google searches with clicks in the last 28 days aren't tracked as prompts."*
 
-Each fact appears only when the page can back it: the change needs 30 visits in both periods; the share of traffic and the best-converting platform need Google Analytics (and two platforms with 30 visits and 5 key events each); the untracked queries need Search Console.
+Each fact appears only when the page can back it: the change needs 30 visits in both periods; the share of traffic and the best-converting platform need Google Analytics (and two platforms with 30 visits and 5 key events each); the untracked searches need Search Console.
 
 ### KPI cards
 
@@ -159,7 +159,7 @@ The suggested redirect is a working page: a **Similar page**, **The page above i
 **Is AI changing your Google traffic?** Two tables, from Search Console's own data:
 
 - **Is AI taking Google clicks?** — pages whose impressions rose 15% or more while their CTR fell 20% or more, among pages with at least 100 impressions in the period before. An AI Overview may be answering in place of the click. **Positions** shows whether you're cited for a tracked prompt about the page; **Add prompts** appears when none is about it yet.
-- **Untracked Google queries** — queries with clicks that no tracked prompt covers, most clicked first. **Track** adds one as a prompt; **Track all** adds the listed ones that your plan's prompt slots allow. Admins and managers can track queries. Up to the 5,000 most clicked queries are checked.
+- **Untracked Google searches** — searches with clicks that no tracked prompt covers, most clicked first, without the ones that are only the brand's own name. **Track** adds one as a prompt; **Track these** adds the listed ones, and those past your plan's prompt locations wait for a spot. Admins and managers can track searches. Up to the 5,000 most clicked searches are checked.
 
 ### AI bots reading your site
 

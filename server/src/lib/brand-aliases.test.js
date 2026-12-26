@@ -3,6 +3,7 @@ import {
   MAX_BRAND_ALIASES,
   cleanBrandAliases,
   ownBrandNames,
+  ownNameSearchMatcher,
   withoutBracketNote,
 } from './brand-aliases.js';
 
@@ -38,5 +39,36 @@ describe('ownBrandNames', () => {
     ).toEqual(['Lacoste (Eren)', 'Lacoste', 'Lacoste Türkiye']);
     expect(ownBrandNames({ brandName: 'Acme' })).toEqual(['Acme']);
     expect(ownBrandNames({ brandName: '' })).toEqual([]);
+  });
+});
+
+describe('ownNameSearchMatcher', () => {
+  const own = ownNameSearchMatcher({
+    brandName: "Bélla's (EU)",
+    aliases: ['BİM Market', '무신사'],
+    domains: ['https://www.bellas-shop.example/en'],
+  });
+
+  it('matches a search that is only a name or the web address, however it is typed', () => {
+    for (const search of [
+      'bellas',
+      "BELLA'S",
+      'bella’s',
+      'bim market',
+      '무신사',
+      'bellas-shop.example',
+      'www.bellas-shop.example',
+      'bellas shop example',
+    ]) {
+      expect([search, own(search)]).toEqual([search, true]);
+    }
+  });
+
+  it('keeps longer searches, part of a name, misspellings and an empty name', () => {
+    for (const search of ['bellas returns', 'market', 'belas', '무신사 신발', '']) {
+      expect([search, own(search)]).toEqual([search, false]);
+    }
+    expect(ownNameSearchMatcher({ brandName: '', domains: [''] })('')).toBe(false);
+    expect(ownNameSearchMatcher({})('anything')).toBe(false);
   });
 });

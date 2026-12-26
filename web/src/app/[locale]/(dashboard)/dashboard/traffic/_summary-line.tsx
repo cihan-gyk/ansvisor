@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatNumber } from '@/lib/format';
+import { googleSearchWindow } from '@/lib/traffic-google-pages';
 import { getPlatformName } from '@/lib/traffic-platforms';
 import { summaryLine } from '@/lib/traffic-summary-line';
 import {
@@ -19,7 +20,7 @@ import { useRangeReady } from './_range-ready';
  * The summary line above the KPI cards (AT-007, spec §3.1): the range's
  * visits, their share of all traffic and change, the top and best-converting
  * platforms, the pages answers cite that nobody clicks, and the Google
- * queries no prompt tracks (AT-009), in one or two sentences with a fixed
+ * searches no prompt tracks (AT-009), in one or two sentences with a fixed
  * template. Analytics' and Search Console's facts appear only while they are
  * connected (§3.8b rule 5); the line waits for every number it states, so it
  * never changes under the reader.
@@ -62,7 +63,12 @@ export function SummaryLine({
     })),
   );
 
-  // Google queries no prompt tracks (AT-009), when Search Console is connected.
+  // Google searches no prompt tracks (AT-009), when Search Console is connected:
+  // over the Google Search tab's days, so the count is the one its list gives.
+  const { window: googleWindow, widened } = useMemo(
+    () => googleSearchWindow(dateWindow),
+    [dateWindow],
+  );
   const untrackedKey = `${key}|${queriesRevision}`;
   const [untracked, setUntracked] = useState<{
     key: string;
@@ -71,7 +77,7 @@ export function SummaryLine({
   } | null>(() =>
     fromKeptRead(
       'untrackedCount',
-      [brandId, dateWindow],
+      [brandId, googleWindow],
       (queries: { count: number; capped: boolean }) => ({ key: untrackedKey, ...queries }),
     ),
   );
@@ -80,7 +86,7 @@ export function SummaryLine({
     if (!gscReady) return;
     let cancelled = false;
     // The count the Google section's list read carries, when it's on the page.
-    getUntrackedQueryCount(brandId, dateWindow)
+    getUntrackedQueryCount(brandId, googleWindow)
       .then((queries) => {
         if (!cancelled) {
           setUntracked({ key: untrackedKey, count: queries.count, capped: queries.capped });
@@ -93,7 +99,7 @@ export function SummaryLine({
     return () => {
       cancelled = true;
     };
-  }, [brandId, dateWindow, untrackedKey, gscReady]);
+  }, [brandId, googleWindow, untrackedKey, gscReady]);
 
   useEffect(() => {
     let cancelled = false;
@@ -178,7 +184,7 @@ export function SummaryLine({
   if (line.citedNotClicked > 0) sentences.push(t('cited', { count: line.citedNotClicked }));
   if (line.untrackedQueries > 0) {
     sentences.push(
-      t('untracked', {
+      t(widened ? 'untrackedLast28Days' : 'untracked', {
         count: line.untrackedQueries,
         shown: `${formatNumber(line.untrackedQueries)}${untrackedNow?.capped ? '+' : ''}`,
       }),

@@ -18359,7 +18359,7 @@
         "pageStatus": "Pages by status",
         "brokenLinks": "Broken AI links",
         "googlePages": "Is AI taking Google clicks",
-        "googleQueries": "Untracked Google queries",
+        "googleQueries": "Untracked Google searches",
         "bots": "AI bots",
         "botPages": "Pages AI bots read",
         "uncrawledPages": "Cited pages no search bot read",
@@ -18415,7 +18415,7 @@
         "previousClicks": "Clicks, previous period",
         "days": "Days",
         "previousDays": "Days, previous period",
-        "query": "Query",
+        "query": "Search",
         "bot": "Bot",
         "botType": "Bot type",
         "bots": "Bots",
@@ -18463,9 +18463,10 @@
         "noGooglePages": "No page data from Google Search Console yet",
         "noGoogleClicksLost": "No page's impressions rose 15% while its CTR fell 20% in this range",
         "googleHistoryShort": "Google Search Console's page history doesn't reach back to the period before this range",
-        "noGoogleQueries": "No query data from Google Search Console yet",
-        "noUntrackedQueries": "Every Google query with clicks in this range is tracked",
-        "queriesCapped": "Only the 5,000 most clicked queries were checked",
+        "noGoogleQueries": "No search data from Google Search Console yet",
+        "noUntrackedQueries": "Every Google search with clicks in this range is tracked, or is only the brand's own name",
+        "queriesCapped": "Only the 5,000 most clicked searches were checked",
+        "googleWidened": "Last 28 days: Google reports about two days late",
         "noBots": "No AI-bot requests in this range",
         "uncrawledWaiting": "Listed once the AI bots have sent 30 days of data",
         "uncrawledStale": "Paused: the bot data doesn't cover the last 30 days, or the month's cap was reached, so the pages search bots read aren't complete",
@@ -18503,6 +18504,7 @@
         "range": "Range",
         "from": "From",
         "to": "To",
+        "googleRange": "Google Search sheets",
         "start": "Start",
         "platform": "Platform",
         "allPlatforms": "All platforms",
@@ -19070,6 +19072,12 @@
       "title": "Google Search Console",
       "subtitle": "Is AI changing your Google traffic?",
       "dataUntil": "data until {day} (Google reports about two days late)",
+      "widened": {
+        "title": "Showing the last 28 days",
+        "why": "Google reports about two days late, so a shorter range would be nearly empty.",
+        "range": "last 28 days",
+        "image": "Last 28 days"
+      },
       "taking": {
         "title": "Is AI taking Google clicks?",
         "legend": "Impressions up 15% or more while CTR fell 20% or more, on pages with at least {min} impressions before: an AI Overview may be answering in place of the click. Open Positions to see whether you're cited in it.",
@@ -19133,25 +19141,27 @@
         }
       },
       "untracked": {
-        "title": "Untracked Google queries",
+        "title": "Untracked Google searches",
         "untilDay": "until {day}",
-        "legend": "Google queries with clicks that no tracked prompt covers. Track one to see whether AI answers name you for it; each uses a prompt location.",
+        "ownNameLeftOut": "your brand's own name left out",
+        "legend": "Google searches with clicks that no tracked prompt covers. Track one to see whether AI answers name you for it; each uses a prompt location.",
         "locationsLeft": "{count, plural, =0 {No prompt locations left on your plan.} one {# prompt location left on your plan.} other {# prompt locations left on your plan.}}",
         "columns": {
-          "query": "Query",
+          "query": "Search",
           "clicks": "Clicks",
           "impressions": "Impr."
         },
         "track": "Track",
-        "trackThese": "Track these {count}",
-        "count": "{shown} of {count} queries · the export has them all",
-        "tracked": "{count, plural, one {Tracking # query as a prompt} other {Tracking # queries as prompts}}",
-        "planLimit": "{count, plural, one {# query needs another prompt location} other {# queries need more prompt locations}}: your plan's are used up.",
+        "trackThese": "{count, plural, =2 {Track both} other {Track these {count}}}",
+        "count": "{shown} of {count} searches · the export has them all",
+        "countAll": "{count, plural, one {# search} other {# searches}}",
+        "tracked": "{count, plural, one {Tracking # search as a prompt} other {Tracking # searches as prompts}}",
+        "planLimit": "{count, plural, one {# search needs another prompt location} other {# searches need more prompt locations}}: your plan's are used up.",
         "trackNotAllowed": "Only admins and managers can add prompts.",
-        "failed": "Couldn't load these queries.",
-        "noData": "Google Search Console has no queries for this brand yet.",
-        "empty": "Every Google query with clicks in this range is tracked.",
-        "trackFailed": "Couldn't track these queries. Try again."
+        "failed": "Couldn't load these searches.",
+        "noData": "Google Search Console has no searches for this brand yet.",
+        "empty": "Nothing left to track here: every other Google search with clicks in these days is tracked.",
+        "trackFailed": "Couldn't track these searches. Try again."
       }
     },
     "summaryLine": {
@@ -19164,7 +19174,8 @@
       "best": "{platform} visitors convert best ({rate} of their visits had a key event)",
       "topAndBest": "{platform} sent the most ({count}), and its visitors convert best ({rate} of their visits had a key event).",
       "cited": "{count, plural, one {# page is cited in AI answers but gets no clicks.} other {# pages are cited in AI answers but get no clicks.}}",
-      "untracked": "{shown} Google {count, plural, one {query} other {queries}} with clicks {count, plural, one {isn't} other {aren't}} tracked as prompts."
+      "untracked": "{shown} Google {count, plural, one {search} other {searches}} with clicks {count, plural, one {isn't} other {aren't}} tracked as prompts.",
+      "untrackedLast28Days": "{shown} Google {count, plural, one {search} other {searches}} with clicks in the last 28 days {count, plural, one {isn't} other {aren't}} tracked as prompts."
     },
     "aiPipeline": {
       "title": "AI-sourced pipeline",
