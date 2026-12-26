@@ -31,9 +31,28 @@ export interface FaqPageRow {
   type: FaqPageType;
   /** Questions the live page answers; null until it was read. */
   existing: number | null;
+  /** The count is old: read again when the page is on screen. */
+  recheck?: boolean;
   status: FaqSetStatus | null;
   setId: string | null;
   publishedSetId: string | null;
+}
+
+/** The Pages step's filters: every page, the ones known to have no FAQ, or one type. */
+export type FaqPageView = 'all' | 'noFaq' | FaqPageType;
+
+export interface FaqPageList {
+  rows: FaqPageRow[];
+  /** Pages that fit the filter and the search. */
+  total: number;
+  pageSize: number;
+  /** The brand's main domain; null when none is stored. */
+  site: string | null;
+  hasCatalog: boolean;
+  /** Its sitemap holds more than the addresses kept; `listed` in all, when known. */
+  sitemap: { kept: number; listed: number | null } | null;
+  /** The whole list's; `unread`: pages whose questions weren't counted yet. */
+  counts: Record<FaqPageView | 'unread', number>;
 }
 
 export interface FaqSource {
@@ -172,17 +191,26 @@ const of = (id: string) => encodeURIComponent(id);
 
 export const listFaqPages = (
   brandId: string,
-  { type, search, offset }: { type: FaqPageType | null; search: string; offset: number },
+  {
+    view,
+    search,
+    offset,
+    pageSize,
+  }: { view: FaqPageView; search: string; offset: number; pageSize: number },
 ) =>
-  get<{ rows: FaqPageRow[]; total: number; pageSize: number }>('/pages', {
+  get<FaqPageList>('/pages', {
     brandId,
     search,
     offset: String(offset),
-    ...(type ? { type } : {}),
+    pageSize: String(pageSize),
+    ...(view === 'noFaq' ? { faq: 'none' } : view === 'all' ? {} : { type: view }),
   });
 
 export const addFaqPage = (brandId: string, url: string, type: FaqPageType) =>
   post<{ page: Pick<FaqPageRow, 'url' | 'name' | 'type'> }>('/pages', { brandId, url, type });
+
+/** Pages one count reads (the server's CHECK_SIZE). */
+export const FAQ_CHECK_SIZE = 25;
 
 /** How many questions these pages answer already, read live. */
 export const countFaqQuestions = (brandId: string, urls: string[]) =>

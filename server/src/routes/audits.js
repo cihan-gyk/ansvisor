@@ -38,6 +38,7 @@ import {
   findPreviousCompletedAudit,
   pageKey,
   pageTrendUpTo,
+  AUDIT_PAGES_MAX_LIMIT,
   parseListPage,
 } from '../lib/audit/history.js';
 import { pagesSince, parseSince, runningSummary } from '../lib/audit/batch.js';
@@ -948,7 +949,7 @@ router.get('/trend', async (req, res) => {
 router.get('/pages', async (req, res) => {
   const userId = req.user?.id;
   const { brandId, workStatus } = req.query;
-  const { limit, offset } = parseListPage(req.query);
+  const { limit, offset } = parseListPage(req.query, AUDIT_PAGES_MAX_LIMIT);
   if (!brandId) {
     return res.status(400).json({ success: false, message: 'brandId is required' });
   }

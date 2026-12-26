@@ -105,7 +105,7 @@ After you revoke the connection, delete the subscription too.
 
 ## Connect a WordPress site's AI bot requests
 
-On **AI Traffic & Revenue**, open **Connect** on the **AI bots** card and choose **Any server (webhook)**. Create the connection and copy its endpoint and secret. The secret is shown once.
+On **AI Traffic & Revenue**, open the **AI bots** tab and pick **WordPress**. With another connection already there, choose **Any server (webhook)** under **Manage** instead. Create the connection and copy its endpoint and secret. The secret is shown once.
 
 Install the **Ansvisor AI Bots** plugin from Ansvisor's GitHub repository and activate it. In WordPress, open **Settings › Ansvisor AI bots** and paste the endpoint and the secret. If the site is behind a proxy or CDN, pick the header that carries the visitor's IP.
 

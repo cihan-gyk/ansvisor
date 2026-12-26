@@ -218,9 +218,24 @@ export const botUploadLimiter = rateLimit({
   },
 });
 
-// Content › FAQs (#3867): questions asked for, up to 50 pages at a time, and
-// the pages' own ones counted. The workspace's AI budget bounds the cost.
+// Content › FAQs (#3867): questions asked for, up to 50 pages at a time. The
+// workspace's AI budget bounds the cost.
 export const contentFaqRunLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 60,
+  keyGenerator: apiLimiterKey,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'Too many requests, please try again later.',
+  },
+});
+
+// Content › FAQs' pages on screen, 25 at a time, read for the questions they
+// answer already: no AI. Apart from the runs, so scrolling a long list never
+// uses up the requests that suggest and approve.
+export const contentFaqCheckLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 60,
   keyGenerator: apiLimiterKey,

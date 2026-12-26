@@ -3,7 +3,12 @@
  * tested on its own.
  */
 
-import type { BotConnection, BotConnections, BotUsage } from '@/lib/actions/ai-bots';
+import type {
+  BotConnection,
+  BotConnectionKind,
+  BotConnections,
+  BotUsage,
+} from '@/lib/actions/ai-bots';
 import type { TrafficBotErrors, TrafficBots } from '@/lib/actions/traffic';
 import { isNoPlan } from '@/lib/billing/no-plan';
 import { PLANS, type PlanId } from '@/config/plans';
@@ -207,4 +212,38 @@ export function sampleBotErrors(now = Date.now()): TrafficBotErrors {
     counts: { blocked: 2, missing: 3, server: 1 },
     rows,
   };
+}
+
+/**
+ * Where a site runs, as the report asks it before anything is connected, and
+ * the connection kinds that fit. WordPress sends through its own plugin,
+ * which posts to a generic webhook connection.
+ */
+export const BOT_SITES = {
+  cloudflare: ['cloudflare_worker', 'cloudflare_logpush'],
+  vercel: ['vercel_drain'],
+  wordpress: ['log_webhook'],
+  cloudfront: ['cloudfront_firehose'],
+  googleCloud: ['google_cloud_pubsub'],
+  fastly: ['fastly_log_stream'],
+  netlify: ['netlify_log_drain'],
+  akamai: ['akamai_datastream'],
+  server: ['log_webhook'],
+} as const satisfies Record<string, readonly BotConnectionKind[]>;
+
+export type BotSite = keyof typeof BOT_SITES;
+
+/**
+ * The newest connection no AI bot has come through, the one the waiting report
+ * walks through; null when each has had one. A connection's last event is a
+ * verified bot's, so null says none was counted, not that nothing was sent.
+ */
+export function newestWaiting(connections: BotConnection[]): BotConnection | null {
+  return connections.reduce<BotConnection | null>(
+    (newest, c) =>
+      !c.lastEventAt && (!newest || Date.parse(c.createdAt) > Date.parse(newest.createdAt))
+        ? c
+        : newest,
+    null,
+  );
 }

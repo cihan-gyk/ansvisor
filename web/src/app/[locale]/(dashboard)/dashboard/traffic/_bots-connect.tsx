@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
-import { Bot, Check, Copy, Loader2, TriangleAlert, Upload } from 'lucide-react';
+import { Bot, Check, Copy, ExternalLink, Loader2, TriangleAlert, Upload } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
 import { buttonVariants } from '@/components/ui/button-variants';
@@ -15,19 +15,23 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { siteConfig } from '@/config/site';
 import { cn } from '@/lib/utils';
 import { formatNumber, intlLocaleOf } from '@/lib/format';
 import { formatRelative } from '@/lib/format-relative';
 import {
+  BOT_SITES,
   botsCardState,
   hasLogSender,
   lastBotEvent,
   logsPausedUntil,
   rowsPausedUntil,
+  type BotSite,
 } from '@/lib/ai-bots';
 import {
   createBotConnection,
   revokeBotConnection,
+  type BotConnection,
   type BotConnectionKind,
   type BotConnections,
   type NewBotConnection,
@@ -67,6 +71,16 @@ const WEBHOOK_EXAMPLE = JSON.stringify({
   country: 'US',
 });
 
+/** The WordPress plugin that sends to a generic webhook connection. */
+const WORDPRESS_PLUGIN_URL = `${siteConfig.links.github}/tree/main/integrations/wordpress`;
+
+/**
+ * What the dialog opens on: every way and the brand's connections without
+ * one; the ways that fit where the site runs; the upload alone; or new
+ * settings for a connection.
+ */
+export type BotsDialogStart = { site: BotSite } | { upload: true } | { replace: BotConnection };
+
 /** Where Upgrade goes, as on the Prompts page's usage cards. */
 const PLAN_PAGE = '/dashboard/settings?tab=billing';
 
@@ -74,14 +88,17 @@ const PLAN_PAGE = '/dashboard/settings?tab=billing';
  * A value to copy, in a box that scrolls rather than overflowing the dialog.
  * Each holds the connection's secret or settings with it: left out of replays.
  */
-function CopyBlock({
+export function CopyBlock({
   label,
   value,
   code = false,
+  prose = false,
 }: {
   label: string;
   value: string;
   code?: boolean;
+  /** Words to read, not a value: lines break between them. */
+  prose?: boolean;
 }) {
   const t = useTranslations('traffic.bots');
   const [copied, setCopied] = useState(false);
@@ -102,7 +119,8 @@ function CopyBlock({
       <pre
         className={cn(
           'ph-no-capture max-h-56 overflow-auto rounded-md bg-muted/50 px-3 py-2 font-mono text-[11px]',
-          code ? 'whitespace-pre' : 'whitespace-pre-wrap break-all',
+          code ? 'whitespace-pre' : 'whitespace-pre-wrap',
+          !code && (prose ? 'font-sans text-xs break-words' : 'break-all'),
         )}
       >
         {value}
@@ -112,7 +130,14 @@ function CopyBlock({
 }
 
 /** What to do in Cloudflare, Vercel or Fastly with the new connection's secret, shown once. */
-function SetupSteps({ created }: { created: NewBotConnection }) {
+function SetupSteps({
+  created,
+  wordpress = false,
+}: {
+  created: NewBotConnection;
+  /** A webhook made for the WordPress plugin: its steps, and the two values it asks for. */
+  wordpress?: boolean;
+}) {
   const t = useTranslations('traffic.bots');
   const kind = created.connection.kind;
   return (
@@ -122,7 +147,7 @@ function SetupSteps({ created }: { created: NewBotConnection }) {
         {t('secretOnce')}
       </p>
       <ol className="list-decimal space-y-1 ps-5 text-xs text-muted-foreground">
-        {(t.raw(`steps.${kind}`) as string[]).map((step) => (
+        {(t.raw(wordpress ? 'wordpress.steps' : `steps.${kind}`) as string[]).map((step) => (
           <li key={step}>{step}</li>
         ))}
       </ol>
@@ -149,7 +174,22 @@ function SetupSteps({ created }: { created: NewBotConnection }) {
           />
         </>
       )}
-      {kind === 'log_webhook' && (
+      {wordpress && (
+        <>
+          <a
+            href={WORDPRESS_PLUGIN_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1 text-xs font-medium underline-offset-4 hover:underline"
+          >
+            {t('wordpress.link')}
+            <ExternalLink className="size-3" aria-hidden />
+          </a>
+          <CopyBlock label={t('copyEndpoint')} value={created.endpoint} />
+          <CopyBlock label={t('wordpress.secret')} value={created.secret} />
+        </>
+      )}
+      {kind === 'log_webhook' && !wordpress && (
         <>
           <CopyBlock label={t('copyEndpoint')} value={created.endpoint} />
           <CopyBlock label={t('copyHeader')} value={`Authorization: Bearer ${created.secret}`} />
@@ -230,10 +270,13 @@ type UploadState =
 function UploadLog({
   brandId,
   canUpload,
+  alone = false,
   onChanged,
 }: {
   brandId: string;
   canUpload: boolean;
+  /** The dialog opened on the upload: nothing above it to set it apart from. */
+  alone?: boolean;
   /** A file was read: the report and this month's use read again. */
   onChanged: () => void;
 }) {
@@ -286,8 +329,8 @@ function UploadLog({
   })();
 
   return (
-    <section className="space-y-2 border-t pt-4">
-      <h3 className="text-xs font-semibold">{t('title')}</h3>
+    <section className={cn('space-y-2', !alone && 'border-t pt-4')}>
+      <h3 className="text-xs font-semibold">{t(alone ? 'button' : 'title')}</h3>
       <p className="text-xs text-muted-foreground">{t('what', limits)}</p>
       <input
         ref={input}
@@ -330,6 +373,7 @@ export function BotsDialog({
   brandId,
   open,
   info,
+  start,
   canConnect,
   onOpenChange,
   onChanged,
@@ -337,6 +381,8 @@ export function BotsDialog({
   brandId: string;
   open: boolean;
   info: BotConnections;
+  /** What it opens on, read as it mounts: a new start needs a new `key`. */
+  start?: BotsDialogStart;
   canConnect: boolean;
   onOpenChange: (open: boolean) => void;
   /** A connection was made or revoked: read them again. */
@@ -345,7 +391,19 @@ export function BotsDialog({
   const t = useTranslations('traffic.bots');
   const tCommon = useTranslations('common');
   const locale = intlLocaleOf(useLocale());
-  const [kind, setKind] = useState<BotConnectionKind>('cloudflare_worker');
+  const [kind, setKind] = useState<BotConnectionKind>(
+    start && 'site' in start ? BOT_SITES[start.site][0] : 'cloudflare_worker',
+  );
+  // Past "Show all ways", it is the whole dialog.
+  const [whole, setWhole] = useState(false);
+  const site = !whole && start && 'site' in start ? start.site : null;
+  const wordpress = site === 'wordpress';
+  const kinds: readonly BotConnectionKind[] = site ? BOT_SITES[site] : KINDS;
+  const uploadOnly = start !== undefined && 'upload' in start;
+  const old = start && 'replace' in start ? start.replace : null;
+  const [replacing, setReplacing] = useState(false);
+  // The new settings came, but the old connection couldn't be closed.
+  const [oldKept, setOldKept] = useState(false);
   const [creating, setCreating] = useState(false);
   const [created, setCreated] = useState<NewBotConnection | null>(null);
   const [revoking, setRevoking] = useState<string | null>(null);
@@ -358,6 +416,8 @@ export function BotsDialog({
   const serverError = useServerErrorText();
 
   const close = (next: boolean) => {
+    // Closed halfway, it would lose the only sight of the new secret.
+    if (!next && replacing) return;
     if (!next) {
       setCreated(null);
       setConfirming(null);
@@ -380,6 +440,50 @@ export function BotsDialog({
       }
       setCreated(result);
       onChanged();
+    },
+    { action: tActions('connectBotLogs') },
+  );
+
+  /**
+   * New settings for a connection whose secret was lost: a new connection of
+   * its kind, then the old one revoked. In that order, so a failure leaves
+   * the old one working. Read again first: a bot may have come through it
+   * since the page loaded, and then it isn't replaced.
+   */
+  const replace = guard(
+    async () => {
+      if (!old) return;
+      setReplacing(true);
+      try {
+        const now = await getBotConnections(brandId);
+        if ('error' in now) throw new Error(now.error);
+        const current = now.connections.find((c) => c.id === old.id);
+        if (!current || current.lastEventAt) {
+          toast.info(t(current ? 'replace.arrived' : 'replace.gone'));
+          onChanged();
+          onOpenChange(false);
+          return;
+        }
+        const result = await createBotConnection(brandId, old.kind);
+        if ('error' in result) {
+          toast.error(
+            result.code === 'plan_limit'
+              ? t('planLimit')
+              : serverError(result, result.error, result.status),
+          );
+          return;
+        }
+        setCreated(result);
+        const closed = await revokeBotConnection(brandId, old.id).catch(() => ({
+          error: 'failed',
+        }));
+        setOldKept('error' in closed);
+        onChanged();
+      } catch {
+        toast.error(t('replace.failed'));
+      } finally {
+        setReplacing(false);
+      }
     },
     { action: tActions('connectBotLogs') },
   );
@@ -418,16 +522,47 @@ export function BotsDialog({
         {/* min-w-0: the dialog is a grid, and a long code line would widen its cell. */}
         {created ? (
           <div className="min-w-0 space-y-4">
-            <SetupSteps created={created} />
+            {oldKept && <p className="text-xs text-destructive">{t('replace.oldKept')}</p>}
+            <SetupSteps created={created} wordpress={wordpress} />
             <div className="flex justify-end">
-              <Button size="sm" onClick={() => close(false)}>
+              <Button size="sm" disabled={replacing} onClick={() => close(false)}>
                 {t('done')}
+              </Button>
+            </div>
+          </div>
+        ) : uploadOnly ? (
+          <div className="min-w-0">
+            <UploadLog brandId={brandId} canUpload={canConnect} alone onChanged={onChanged} />
+          </div>
+        ) : old ? (
+          <div className="min-w-0 space-y-4">
+            <h3 className="text-sm font-medium">
+              {t('replace.title', { kind: t(`kinds.${old.kind}.name`) })}
+            </h3>
+            <p className="text-xs text-muted-foreground">{t('replace.what')}</p>
+            <p className="flex items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-300">
+              <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              {t('replace.warning')}
+            </p>
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              {!canConnect && <p className="text-xs text-muted-foreground">{t('notAllowed')}</p>}
+              <Button size="sm" variant="ghost" disabled={replacing} onClick={() => close(false)}>
+                {t('cancel')}
+              </Button>
+              <Button
+                size="sm"
+                className="gap-1.5"
+                disabled={!canConnect || replacing}
+                onClick={() => void replace()}
+              >
+                {replacing && <Loader2 className="h-3 w-3 animate-spin" />}
+                {t('replace.confirm')}
               </Button>
             </div>
           </div>
         ) : (
           <div className="min-w-0 space-y-4">
-            {connections.length > 0 && (
+            {connections.length > 0 && !site && (
               <section className="space-y-2">
                 <h3 className="text-xs font-semibold">{t('connected')}</h3>
                 <ul className="divide-y rounded-md border">
@@ -505,7 +640,7 @@ export function BotsDialog({
                 {connections.length > 0 ? t('addAnother') : t('choose')}
               </h3>
               <div role="radiogroup" aria-label={t('choose')} className="grid gap-2">
-                {KINDS.map((k) => (
+                {kinds.map((k) => (
                   <button
                     key={k}
                     type="button"
@@ -518,21 +653,36 @@ export function BotsDialog({
                     )}
                   >
                     <p className="flex items-center gap-2 text-sm font-medium">
-                      {t(`kinds.${k}.name`)}
+                      {t(wordpress ? 'wordpress.name' : `kinds.${k}.name`)}
                       {k === 'cloudflare_worker' && (
                         <span className="rounded border px-1.5 text-[10px] font-medium text-muted-foreground">
                           {t('recommended')}
                         </span>
                       )}
                     </p>
-                    <p className="text-xs text-muted-foreground">{t(`kinds.${k}.what`)}</p>
-                    <p className="mt-1 text-xs text-muted-foreground">{t(`kinds.${k}.cost`)}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {t(wordpress ? 'wordpress.what' : `kinds.${k}.what`)}
+                    </p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {t(wordpress ? 'wordpress.cost' : `kinds.${k}.cost`)}
+                    </p>
                   </button>
                 ))}
               </div>
             </section>
 
-            <div className="flex items-center justify-end gap-2">
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              {site && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="me-auto"
+                  disabled={creating}
+                  onClick={() => setWhole(true)}
+                >
+                  {t('showAll')}
+                </Button>
+              )}
               {!canConnect && <p className="text-xs text-muted-foreground">{t('notAllowed')}</p>}
               <Button
                 size="sm"
@@ -545,7 +695,7 @@ export function BotsDialog({
               </Button>
             </div>
 
-            <UploadLog brandId={brandId} canUpload={canConnect} onChanged={onChanged} />
+            {!site && <UploadLog brandId={brandId} canUpload={canConnect} onChanged={onChanged} />}
           </div>
         )}
       </DialogContent>

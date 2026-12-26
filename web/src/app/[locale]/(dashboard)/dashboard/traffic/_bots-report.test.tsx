@@ -3,23 +3,24 @@ import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../messages/en.json';
-import type { BotConnections } from '@/lib/actions/ai-bots';
+import type { BotConnectionKind, BotConnections } from '@/lib/actions/ai-bots';
 import type { TrafficBots, TrafficDateWindow } from '@/lib/actions/traffic';
-import { sampleBotErrors } from '@/lib/ai-bots';
+import { BOT_SITES, sampleBotErrors } from '@/lib/ai-bots';
 import { PlanProvider } from '@/components/providers/plan-provider';
 import type { PlanId } from '@/config/plans';
 
 /**
  * AI bots reading your site (AT-011, spec §3.7, §7): Starter locked with
- * sample data and Upgrade; sample data under Connect with a preview; waiting
- * for the first request; then bot types, pages and the search-bot alert.
+ * sample data and Upgrade; where the site runs while nothing is connected;
+ * the steps left until the first AI bot; then bot types, pages and the search-bot alert.
  */
 
 const getBotConnections = vi.fn();
 const createBotConnection = vi.fn();
+const revokeBotConnection = vi.fn();
 vi.mock('@/lib/actions/ai-bots', () => ({
   createBotConnection: (...a: unknown[]) => createBotConnection(...a),
-  revokeBotConnection: vi.fn(),
+  revokeBotConnection: (...a: unknown[]) => revokeBotConnection(...a),
 }));
 const getTrafficBots = vi.fn();
 const getTrafficBotErrors = vi.fn();
@@ -33,7 +34,8 @@ vi.mock('@/i18n/navigation', () => ({
   Link: ({ href, ...props }: { href: string }) => <a href={href} {...props} />,
   useRouter: () => ({ push: vi.fn() }),
 }));
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn(), info: vi.fn() }));
+vi.mock('sonner', () => ({ toast }));
 
 const { BotsReportSection } = await import('./_bots-report');
 
@@ -106,6 +108,9 @@ let container: HTMLDivElement;
 let root: Root;
 
 beforeEach(() => {
+  createBotConnection.mockReset();
+  revokeBotConnection.mockReset().mockResolvedValue({ ok: true });
+  Object.values(toast).forEach((fn) => fn.mockReset());
   getBotConnections.mockReset().mockResolvedValue(info());
   getTrafficBots.mockReset().mockResolvedValue(report());
   getTrafficBotErrors.mockReset().mockResolvedValue(sampleBotErrors());
@@ -160,6 +165,25 @@ async function remount(canConnect = true) {
 }
 
 const text = () => container.textContent ?? '';
+const button = (label: string) =>
+  [...document.querySelectorAll('button')].find((b) => b.textContent === label)!;
+const dialogEl = () => document.querySelector('[role="dialog"]');
+const dialog = () => dialogEl()?.textContent ?? '';
+/** The dialog's own Get new settings, under its warning. */
+const confirm = () =>
+  [...dialogEl()!.querySelectorAll('button')].find((b) => b.textContent === 'Get new settings')!;
+/** The names of the ways the dialog offers. */
+const options = () =>
+  [...document.querySelectorAll('[role="radio"] p:first-child')].map((p) =>
+    p.textContent?.replace('Recommended', ''),
+  );
+const made = (kind: BotConnectionKind) => ({
+  connection: { id: 'c9', kind, createdAt: '2026-12-26T10:00:00Z', lastEventAt: null },
+  secret: 'abot_new_secret',
+  endpoint: 'https://api.example/bots/ingest',
+  workerScript: 'code',
+  workerSecretName: 'ANSVISOR_BOT_SECRET',
+});
 const rows = () =>
   [...container.querySelectorAll('tbody tr')].map((r) =>
     [...r.querySelectorAll('td')].map((td) => td.textContent),
@@ -167,7 +191,7 @@ const rows = () =>
 
 describe('BotsReportSection', () => {
   it("keeps the new connection's settings up while the page reads the section again", async () => {
-    // Not connected yet: the sample with Connect.
+    // Not connected yet: where the site runs.
     getBotConnections.mockResolvedValue(info({ connections: [] }));
     getTrafficBots.mockResolvedValue(report({ lastSeen: null }));
     createBotConnection.mockResolvedValue({
@@ -187,7 +211,7 @@ describe('BotsReportSection', () => {
     await render(true, 0, onChanged);
     const button = (label: string) =>
       [...document.querySelectorAll('button')].find((b) => b.textContent === label)!;
-    await act(async () => button('Connect').click());
+    await act(async () => button('Cloudflare').click());
     await act(async () => button('Create connection').click());
     expect(onChanged).toHaveBeenCalled();
     // The page bumps the section's revision: it reads again, and the dialog
@@ -344,30 +368,58 @@ describe('BotsReportSection', () => {
     expect(container.querySelector('a[href="/dashboard/settings?tab=billing"]')).not.toBeNull();
   });
 
-  it('offers Connect over sample data, and a preview of it', async () => {
-    getBotConnections.mockResolvedValue(info({ connections: [] }));
-    getTrafficBots.mockResolvedValue(report({ lastSeen: null, types: [], pages: [] }));
-    await render();
-    expect(text()).toContain('Connect Cloudflare, Vercel or Fastly in 2 minutes, or upload');
-    const preview = [...container.querySelectorAll('button')].find(
-      (b) => b.textContent === 'Preview with sample data',
-    )!;
-    // Only the stuck sample, under the overlay; the rest comes with the preview.
-    expect(text()).toContain('/products/ridge-2-tent');
-    expect(text()).not.toContain('8,420');
-    await act(async () => preview.click());
-    expect(text()).toContain('/products/ridge-2-tent');
-    expect(text()).toContain('8,420');
-    expect(text()).not.toContain('Connect Cloudflare, Vercel or Fastly in 2 minutes, or upload');
-    expect(text()).toContain(
-      'Sample data: connect Cloudflare, Vercel or Fastly, or upload a log file, to see yours.',
-    );
+  describe('with nothing connected', () => {
+    beforeEach(() => {
+      getBotConnections.mockResolvedValue(info({ connections: [] }));
+      getTrafficBots.mockResolvedValue(report({ lastSeen: null, types: [], pages: [] }));
+    });
 
-    await remount(false);
-    const connect = [...container.querySelectorAll('button')].find(
-      (b) => b.textContent === 'Connect',
-    )!;
-    expect(connect.disabled).toBe(true);
+    it('asks where the site runs, and previews sample data', async () => {
+      await render();
+      expect(text()).toContain('Which AI bots read your site?');
+      expect(text()).not.toContain('/products/ridge-2-tent');
+      await act(async () => button('Preview with sample data').click());
+      expect(text()).toContain('/products/ridge-2-tent');
+      expect(text()).toContain('8,420');
+      expect(text()).toContain('Sample data: connect Cloudflare');
+      expect(text()).toContain('Which AI bots read your site?');
+    });
+
+    it('opens only the ways that fit the site, and all of them on request', async () => {
+      await render();
+      await act(async () => button('Cloudflare').click());
+      expect(options()).toEqual(['Cloudflare Worker', 'Cloudflare Logpush']);
+      await act(async () => button('Show all ways').click());
+      expect(options()).toHaveLength(9);
+
+      await remount();
+      await act(async () => button('Google Cloud').click());
+      expect(options()).toEqual(['Google Cloud CDN']);
+      createBotConnection.mockResolvedValue({ error: 'x' });
+      await act(async () => button('Create connection').click());
+      expect(createBotConnection).toHaveBeenCalledWith('b1', 'google_cloud_pubsub');
+    });
+
+    it("sets WordPress up with its plugin's own steps", async () => {
+      createBotConnection.mockResolvedValue(made('log_webhook'));
+      await render();
+      await act(async () => button('WordPress').click());
+      expect(options()).toEqual(['WordPress plugin']);
+      await act(async () => button('Create connection').click());
+      expect(createBotConnection).toHaveBeenCalledWith('b1', 'log_webhook');
+      expect(dialog()).toContain('Settings › Ansvisor AI bots');
+      expect(dialog()).toContain('abot_new_secret');
+      expect(dialog()).not.toContain('Fluent Bit');
+    });
+
+    it('gives a text to send when not sure, to members too', async () => {
+      await render(false);
+      expect(button('Cloudflare').disabled).toBe(true);
+      expect(text()).toContain('Only admins and managers can connect a source.');
+      await act(async () => button("I'm not sure").click());
+      expect(text()).toContain('Could you tell me where the site runs');
+      expect(text()).toContain('/guides/ai-traffic-analytics#connect-ai-bots');
+    });
   });
 
   it('shows where bots get stuck beside the report, each failing on its own', async () => {
@@ -384,15 +436,132 @@ describe('BotsReportSection', () => {
     quiet.mockRestore();
   });
 
-  it('waits for the first request once connected', async () => {
-    getBotConnections.mockResolvedValue(
-      info({
-        connections: [{ id: 'c1', kind: 'vercel_drain', createdAt: 't', lastEventAt: null }],
-      }),
-    );
-    getTrafficBots.mockResolvedValue(report({ lastSeen: null, types: [], pages: [] }));
-    await render();
-    expect(text()).toContain('Waiting for the first AI-bot request');
+  describe('while no AI bot has come through a connection', () => {
+    const waiting = (kind: BotConnectionKind, id = 'c1', createdAt = '2026-12-03T10:00:00Z') => ({
+      id,
+      kind,
+      createdAt,
+      lastEventAt: null,
+    });
+    beforeEach(() => {
+      getBotConnections.mockResolvedValue(info({ connections: [waiting('cloudflare_worker')] }));
+      getTrafficBots.mockResolvedValue(report({ lastSeen: null, types: [], pages: [] }));
+    });
+
+    it('walks through the newest connection, by its kind, and counts the others', async () => {
+      getBotConnections.mockResolvedValue(
+        info({
+          connections: [
+            waiting('cloudflare_worker', 'c1', '2026-12-01T10:00:00Z'),
+            waiting('vercel_drain', 'c3', '2026-12-05T10:00:00Z'),
+            waiting('cloudflare_logpush', 'c2'),
+          ],
+        }),
+      );
+      await render();
+      expect(text()).toContain('Vercel Drain · created Dec 5');
+      expect(text()).toContain('2 more connections are waiting too.');
+      expect(text()).toContain('Check the drain in Vercel');
+      expect(text()).not.toContain('Check the Worker in Cloudflare');
+      // What is known is that no bot came, not that the site isn't set up.
+      expect(text()).toContain('no AI bot has come through it yet');
+    });
+
+    it("has step 2's text for every kind of connection", async () => {
+      for (const kind of Object.values(BOT_SITES).flat()) {
+        getBotConnections.mockResolvedValue(info({ connections: [waiting(kind)] }));
+        await remount();
+        expect(text()).toContain(messages.traffic.botReport.setup.check[kind].title);
+      }
+    });
+
+    it('says so when log files are paused, as nothing can arrive until then', async () => {
+      const usage = { ...info().usage, raw: 5, rawCap: 5 };
+      getBotConnections.mockResolvedValue(info({ connections: [waiting('vercel_drain')], usage }));
+      await render();
+      expect(text()).toContain('Log files paused until');
+      getBotConnections.mockResolvedValue(
+        info({
+          connections: [waiting('vercel_drain'), waiting('cloudflare_worker', 'c2', '2026-12-09')],
+          usage,
+        }),
+      );
+      await remount();
+      expect(text()).not.toContain('Log files paused until');
+    });
+
+    it('opens the upload alone', async () => {
+      await render();
+      await act(async () => button('Upload log').click());
+      expect(dialog()).toContain('Upload a log file');
+      expect(dialog()).not.toContain('Or upload');
+      expect(options()).toEqual([]);
+    });
+
+    it('replaces the connection only after a warning, the new one first', async () => {
+      const order: string[] = [];
+      createBotConnection.mockImplementation(async () => {
+        order.push('create');
+        return made('cloudflare_worker');
+      });
+      revokeBotConnection.mockImplementation(async () => {
+        order.push('revoke');
+        return { ok: true };
+      });
+      const onChanged = vi.fn();
+      await render(true, 0, onChanged);
+      await act(async () => button('Get new settings').click());
+      expect(dialog()).toContain('they stop working');
+      expect(createBotConnection).not.toHaveBeenCalled();
+      await act(async () => confirm().click());
+      expect(createBotConnection).toHaveBeenCalledWith('b1', 'cloudflare_worker');
+      expect(revokeBotConnection).toHaveBeenCalledWith('b1', 'c1');
+      expect(order).toEqual(['create', 'revoke']);
+      expect(dialog()).toContain('abot_new_secret');
+      expect(onChanged).toHaveBeenCalled();
+      // The page reads again: the new settings stay up.
+      await render(true, 1, onChanged);
+      expect(dialog()).toContain('abot_new_secret');
+    });
+
+    it('leaves the old connection when a new one fails, and says when it stays open', async () => {
+      createBotConnection.mockResolvedValueOnce({ error: 'Server error: 500', status: 500 });
+      await render();
+      await act(async () => button('Get new settings').click());
+      await act(async () => confirm().click());
+      expect(revokeBotConnection).not.toHaveBeenCalled();
+      expect(toast.error).toHaveBeenCalled();
+
+      createBotConnection.mockResolvedValue(made('cloudflare_worker'));
+      revokeBotConnection.mockResolvedValue({ error: 'Server error: 500' });
+      await act(async () => confirm().click());
+      expect(dialog()).toContain("the old one couldn't be closed");
+      expect(dialog()).toContain('abot_new_secret');
+    });
+
+    it('replaces nothing once a bot has come through it, or when it is gone', async () => {
+      await render();
+      await act(async () => button('Get new settings').click());
+      getBotConnections.mockResolvedValue(info());
+      await act(async () => confirm().click());
+      expect(toast.info).toHaveBeenCalledWith(expect.stringContaining('so it works'));
+
+      getBotConnections.mockResolvedValue(info({ connections: [waiting('cloudflare_worker')] }));
+      await remount();
+      await act(async () => button('Get new settings').click());
+      getBotConnections.mockResolvedValue(info({ connections: [] }));
+      await act(async () => confirm().click());
+      expect(toast.info).toHaveBeenCalledWith(expect.stringContaining('already closed'));
+      expect(createBotConnection).not.toHaveBeenCalled();
+      expect(revokeBotConnection).not.toHaveBeenCalled();
+    });
+
+    it('keeps members from new settings and the upload, and says why', async () => {
+      await render(false);
+      expect(button('Get new settings').disabled).toBe(true);
+      expect(button('Upload log').disabled).toBe(true);
+      expect(text()).toContain('Only admins and managers can connect a source.');
+    });
   });
 
   it('leads back to the setup while it waits, for admins and managers', async () => {

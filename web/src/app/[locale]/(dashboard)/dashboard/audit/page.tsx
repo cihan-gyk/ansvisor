@@ -26,6 +26,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
+import { TablePager, usePageSize } from '@/components/table-pager';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { DateRangeFilter } from '@/components/filters/date-range-filter';
 import { qualityPhase } from '@/lib/content/quality';
@@ -151,8 +152,8 @@ function TabCount({ count, critical = 0 }: { count: number; critical?: number })
 /** While audits run, the Pages list and the quota are read again this often. */
 const RUNNING_POLL_MS = 10_000;
 
-/** The most pages one read returns (the server's limit). */
-const HUB_PAGES_MAX = 100;
+/** The most pages one read returns (the server's AUDIT_PAGES_MAX_LIMIT). */
+const HUB_PAGES_MAX = 250;
 
 // Score over time beside Category breakdown, as the mockup has them: the
 // chart wider. One column below 1,024px.
@@ -196,6 +197,11 @@ export default function SiteAuditPage() {
   const [pagesTotal, setPagesTotal] = useState(0);
   const [primaryHost, setPrimaryHost] = useState<string | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
+  // The Pages list a page at a time: `pages` holds the rows read so far, from the first.
+  const [pageSize, setPageSize] = usePageSize('ansvisor.audit.pageSize');
+  const [listPage, setListPage] = useState(0);
+  // A read that brought nothing new: the list isn't asked for more until it changes.
+  const [listStuck, setListStuck] = useState(false);
   const [quota, setQuota] = useState<AuditQuota | null>(null);
   const [trend, setTrend] = useState<AuditTrend | null>(null);
   const [overview, setOverview] = useState<AuditOverview | null>(null);
@@ -263,6 +269,12 @@ export default function SiteAuditPage() {
 
   const refetch = () => setRefreshKey((k: number) => k + 1);
 
+  // The rows per page for the reads that must not start over when it changes.
+  const sizeRef = useRef(pageSize);
+  useEffect(() => {
+    sizeRef.current = pageSize;
+  }, [pageSize]);
+
   // Issues is the Opportunities inbox: left out only once it couldn't be read,
   // and Overview shows in its place.
   const issuesShown = oppsLoading || opps !== null;
@@ -317,6 +329,12 @@ export default function SiteAuditPage() {
   // The run notice's View pages: the Pages list, latest audits first, so the
   // run's pages lead it (tagged Auto).
   const showPages = () => openTab('pages');
+  // Overview's Run audit: the Pages tab, with its address field ready to type in.
+  const focusField = useRef(false);
+  const openRunAudit = () => {
+    focusField.current = true;
+    showTab('pages');
+  };
   const showIssues = () => openTab('issues');
 
   // Another brand starts on Overview, with its own address in the field.
@@ -349,12 +367,14 @@ export default function SiteAuditPage() {
     setOppFilter('all');
     setBatch(null);
     setThisBatchOnly(false);
+    setListPage(0);
+    setListStuck(false);
     setOpps(null);
     setLatestRun(null);
     setOppsLoading(true);
     (async () => {
       try {
-        const hub = await getAuditHub(activeBrandId);
+        const hub = await getAuditHub(activeBrandId, Math.min(sizeRef.current, HUB_PAGES_MAX));
         if (cancelled) return;
         setPages(hub.pages.pages);
         setPagesTotal(hub.pages.total);
@@ -529,7 +549,9 @@ export default function SiteAuditPage() {
     setThisBatchOnly(on);
     setLoadingMore(true);
     try {
-      const res = await getAuditPages(activeBrandId, 0, 50, since);
+      const res = await getAuditPages(activeBrandId, 0, Math.min(pageSize, HUB_PAGES_MAX), since);
+      setListPage(0);
+      setListStuck(false);
       setPages(res.pages);
       setPagesTotal(res.total);
       setPrimaryHost(res.primaryHost);
@@ -545,23 +567,61 @@ export default function SiteAuditPage() {
     }
   };
 
-  // Append the next page of the Pages list. Dedupe by page: a page audited
-  // since the first read moves to the top and shifts offsets by one.
-  const handleLoadMore = async () => {
-    if (!activeBrandId) return;
+  // The list's page shown. A page past the last one (audits deleted) is the last.
+  const listPages = Math.max(1, Math.ceil(pagesTotal / pageSize));
+  const listPageShown = Math.min(listPage, listPages - 1);
+  const listStart = listPageShown * pageSize;
+  const listEnd = Math.min(listStart + pageSize, pagesTotal);
+  const pagesShown = useMemo(
+    () => pages.slice(listStart, listStart + pageSize),
+    [pages, listStart, pageSize],
+  );
+
+  // The rows the page shown still lacks are read once the list is open, after
+  // the ones held, and appended. Dedupe by page: a page audited since the first read moves to
+  // the top and shifts offsets by one. A read that adds none ends it, so a
+  // list that shrank meanwhile isn't asked for again and again.
+  const lacking =
+    shownTab === 'pages' && !loading && !error && !listStuck && pages.length < listEnd;
+  const readingRef = useRef(false);
+  useEffect(() => {
+    if (!lacking || !activeBrandId || loadingMore || readingRef.current) return;
+    readingRef.current = true;
+    const since = sinceRef.current;
+    const from = pages.length;
     setLoadingMore(true);
-    try {
-      const next = await getAuditPages(activeBrandId, pages.length, 50, sinceRef.current);
-      setPages((current) => {
-        const seen = new Set(current.map((p) => p.key));
-        return [...current, ...next.pages.filter((p) => !seen.has(p.key))];
+    getAuditPages(activeBrandId, from, Math.min(listEnd - from, HUB_PAGES_MAX), since)
+      .then((next) => {
+        // Another brand's list, or This batch, was opened meanwhile.
+        if (brandRef.current !== activeBrandId || sinceRef.current !== since) return;
+        const held = new Set(pages.map((p) => p.key));
+        const added = next.pages.filter((p) => !held.has(p.key));
+        if (added.length === 0) setListStuck(true);
+        setPages((current) => {
+          const seen = new Set(current.map((p) => p.key));
+          return [...current, ...next.pages.filter((p) => !seen.has(p.key))];
+        });
+        setPagesTotal(next.total);
+      })
+      .catch((err) => {
+        setListStuck(true);
+        toast.error(caughtError(err, t('failed')));
+      })
+      .finally(() => {
+        readingRef.current = false;
+        setLoadingMore(false);
       });
-      setPagesTotal(next.total);
-    } catch (err) {
-      toast.error(caughtError(err, t('failed')));
-    } finally {
-      setLoadingMore(false);
-    }
+  }, [lacking, activeBrandId, loadingMore, pages, listEnd, t, caughtError]);
+
+  const showListPage = (next: number) => {
+    setListStuck(false);
+    setListPage(next);
+    tabsRef.current?.scrollIntoView({ block: 'start' });
+  };
+  const changePageSize = (size: number) => {
+    setListStuck(false);
+    setPageSize(size);
+    setListPage(0);
   };
 
   // Read the pages shown, the quota and the trend again, in place: the table
@@ -574,7 +634,7 @@ export default function SiteAuditPage() {
     shownRef.current = pages.length;
   }, [pages.length]);
   const reloadInPlace = async (brandId: string) => {
-    const shown = Math.max(shownRef.current, 50);
+    const shown = Math.max(shownRef.current, sizeRef.current);
     const since = sinceRef.current;
     const hub = await getAuditHub(brandId, Math.min(shown, HUB_PAGES_MAX), since);
     const data = hub.pages;
@@ -895,7 +955,7 @@ export default function SiteAuditPage() {
             tab: shownTab,
             ...(shownTab === 'pages' && !loading
               ? {
-                  rows: viewRows(pages, (page) => ({
+                  rows: viewRows(pagesShown, (page) => ({
                     ref: page.auditId,
                     label: page.url,
                   })),
@@ -933,6 +993,10 @@ export default function SiteAuditPage() {
     pages.length === 0 &&
     issuesCount === 0 &&
     (opps?.excluded.length ?? 0) === 0;
+
+  // Nothing audited yet: the address field is on Overview too, as the first thing to do.
+  const neverAudited = !loading && !error && pagesTotal === 0 && !thisBatchOnly;
+  const fieldShown = shownTab === 'pages' || (shownTab === 'overview' && neverAudited);
 
   const errorCard = error && (
     <Card className="border-destructive/50 bg-destructive/5">
@@ -1039,6 +1103,16 @@ export default function SiteAuditPage() {
             <div data-slot="audit-actions" className="flex flex-wrap items-center gap-2">
               {shownTab === 'overview' && (
                 <>
+                  {!neverAudited && (
+                    <Button
+                      size="sm"
+                      data-action="audit.open_run"
+                      className="h-8 px-3"
+                      onClick={openRunAudit}
+                    >
+                      {t('runAudit')}
+                    </Button>
+                  )}
                   <DateRangeFilter
                     value={range}
                     presets={RANGE_PRESETS}
@@ -1066,8 +1140,8 @@ export default function SiteAuditPage() {
             </div>
           </div>
 
-          {/* Run audit, on every tab: the page's main action. */}
-          <div className="space-y-2">
+          {/* Run audit, on Pages; Overview has it until a page is audited, then a button to it. */}
+          {fieldShown && (
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
               <div className="relative min-w-0 flex-1">
                 <LinkIcon
@@ -1075,6 +1149,12 @@ export default function SiteAuditPage() {
                   className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
                 />
                 <Input
+                  ref={(field: HTMLInputElement | null) => {
+                    if (!field || !focusField.current) return;
+                    focusField.current = false;
+                    field.focus();
+                    field.select();
+                  }}
                   type="url"
                   inputMode="url"
                   placeholder="https://example.com/page"
@@ -1108,9 +1188,9 @@ export default function SiteAuditPage() {
                 )}
               </Button>
             </div>
-            {/* The user's share is used, the runs' isn't (spec §4.4). */}
-            <EmptyPoolMessage quota={quota} onOpenSettings={() => setSettingsOpen(true)} />
-          </div>
+          )}
+          {/* The user's share is used, the runs' isn't (spec §4.4). */}
+          <EmptyPoolMessage quota={quota} onOpenSettings={() => setSettingsOpen(true)} />
 
           {/* A bulk audit's progress, on every tab: N of M done, the time left, and This batch */}
           {batch && (
@@ -1326,7 +1406,10 @@ export default function SiteAuditPage() {
                 </Card>
               ) : pageView === 'board' && activeBrandId ? (
                 <div className="flex flex-col gap-3">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-sm text-muted-foreground tabular-nums">
+                      {t('pages.count', { count: pagesTotal })}
+                    </span>
                     <div className="ms-auto flex items-center gap-2">
                       {pageViewToggle}
                       <ExportMenu busy={exporting} onExport={exportAll} />
@@ -1344,11 +1427,22 @@ export default function SiteAuditPage() {
               ) : (
                 <AuditPagesTable
                   showTitle={false}
-                  pages={pages}
+                  pages={pagesShown}
                   total={pagesTotal}
                   primaryHost={primaryHost}
-                  loadingMore={loadingMore}
-                  onLoadMore={handleLoadMore}
+                  loading={loadingMore}
+                  pager={
+                    <TablePager
+                      page={listPageShown}
+                      totalPages={listPages}
+                      total={pagesTotal}
+                      start={listStart}
+                      end={listEnd}
+                      onPage={showListPage}
+                      pageSize={pageSize}
+                      onPageSize={changePageSize}
+                    />
+                  }
                   onDeleteRun={canManage ? handleDelete : undefined}
                   onWorkStatus={canManage ? handleWorkStatus : undefined}
                   selected={selected}

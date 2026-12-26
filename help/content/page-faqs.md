@@ -1,7 +1,7 @@
 ---
 title: Add FAQs to your pages
 route: /dashboard/content/faqs
-keywords: [faq, faqs, faq page, frequently asked questions, bulk faq, product faq, category faq, faq draft, faq results, regenerate faq]
+keywords: [faq, faqs, no faq, rows per page, large site, faq page, frequently asked questions, bulk faq, product faq, category faq, faq draft, faq results, regenerate faq]
 synonyms: [questions and answers, add questions to pages, faq generator, faq limit]
 plan: all
 updated: 2026-12-26
@@ -15,11 +15,23 @@ sources: [web/messages/en.json]
 
 ## Pick pages
 
-**Pages** lists the product, category and service pages Ansvisor knows from your site audit, your product catalog and your content. Each shows its type and how many questions it already has. Filter by type, or search. For a page that isn't listed, click **Add address** and paste its address; it must be on your brand's site.
+**Pages** lists your own product, category and service pages, from your sitemap, your product catalog and the pages AI answers cite. The top line says how many there are and how many have no FAQ. Pages known to have no FAQ come first; **No FAQ** shows only those. You can also filter by type, or search.
 
-Tick up to 50 pages and click **Suggest questions**. Ansvisor prepares 10 questions and 5 spares for each page in the background, so you can leave. Suggestions don't use your content allowance.
+Tick up to 50 pages and click **Suggest questions** in the bar at the bottom, which stays in view as you scroll. Ansvisor prepares 10 questions and 5 spares for each page in the background, so you can leave. Suggestions don't use your content allowance.
 
 Up to 50 pages of a workspace can wait for approval at a time. Approve or discard some to make room.
+
+## How pages are checked for a FAQ
+
+When a page comes on screen in the list, Ansvisor opens it and counts the questions it already answers. This uses no AI. A page not opened yet shows a dash and counts as not checked, so the number without a FAQ grows as you scroll. A count is read again after 30 days. Pages are checked only for admins and managers.
+
+## Large sites and missing pages
+
+Choose how many rows to see under the list, from 50 to 1,000; this browser remembers it.
+
+Ansvisor keeps up to 5,000 addresses from your sitemap. When your sitemap has more, a note above the list says so. Products from your catalog are all listed.
+
+For a page that isn't listed, click **Add address** and paste its address. It must be on your brand's site, and it goes to the top of the list.
 
 ## Where the questions come from
 
