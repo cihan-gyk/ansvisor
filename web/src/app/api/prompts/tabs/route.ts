@@ -6,6 +6,7 @@ import { getPromptSuggestions, getSuggestionSourceCounts } from '@/lib/actions/p
 import { getTopicsOverview } from '@/lib/actions/topic';
 import { getTopicMap } from '@/lib/actions/topic-map';
 import { getTopicSuggestions } from '@/lib/actions/topic-suggestions';
+import { createReadTiming, serverTiming, withReadTiming } from '@/lib/perf/read-timing';
 import { PROMPT_TAB_READS, type PromptTabRead } from '@/lib/prompt-tab-reads';
 
 /**
@@ -15,7 +16,8 @@ import { PROMPT_TAB_READS, type PromptTabRead } from '@/lib/prompt-tab-reads';
  * page's server actions one at a time.
  *
  * Reads through the signed-in member's session, as the actions do, so RLS
- * and the server's brand checks decide whose brand this is.
+ * and the server's brand checks decide whose brand this is. The answer's
+ * Server-Timing says how long the read took, and its slow parts.
  */
 
 export const runtime = 'nodejs';
@@ -61,8 +63,18 @@ export async function POST(req: Request) {
   // JSON has no undefined: an end left out arrives as null.
   const window = given ? { from: given.from, ...(given.to ? { to: given.to } : {}) } : undefined;
   try {
-    const data = await READS[read](brandId, window);
-    return Response.json({ data }, { headers: { 'Cache-Control': 'private, no-store' } });
+    const timing = createReadTiming();
+    const started = performance.now();
+    const data = await withReadTiming(timing, () => READS[read](brandId, window));
+    return Response.json(
+      { data },
+      {
+        headers: {
+          'Cache-Control': 'private, no-store',
+          'Server-Timing': serverTiming(performance.now() - started, timing),
+        },
+      },
+    );
   } catch (err) {
     // The tab shows its own failed state; the details stay in the log.
     console.error(`[prompts/tabs] ${read} failed:`, err);

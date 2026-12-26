@@ -51,6 +51,7 @@ describe('POST /api/prompts/tabs', () => {
     const res = await post({ read, args: [BRAND] });
     expect(res.status).toBe(200);
     expect(res.headers.get('Cache-Control')).toBe('private, no-store');
+    expect(res.headers.get('Server-Timing')).toMatch(/^total;dur=\d+/);
     expect(await res.json()).toEqual({ data: { from: action } });
     expect(reads[action]).toHaveBeenCalledWith(BRAND);
   });
