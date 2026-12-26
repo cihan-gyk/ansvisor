@@ -122,6 +122,7 @@ export function SendDialog({
     github,
     ghost,
     contentful,
+    strapi,
     target,
     pick,
     sent: keepTarget,
@@ -148,6 +149,8 @@ export function SendDialog({
   const ghostSite = ghost?.ready ? ghost.site : '';
   const contentfulSpace = contentful?.ready ? contentful.space : '';
   const contentfulType = contentful?.ready ? contentful.type : '';
+  const strapiSite = strapi?.ready ? strapi.site : '';
+  const strapiType = strapi?.ready ? strapi.type : '';
 
   useEffect(() => {
     let cancelled = false;
@@ -287,6 +290,17 @@ export function SendDialog({
       toast.success(delivery?.updated ? t('sentContentfulUpdated') : t('sentContentful'), {
         description: notes.length ? notes.join(' ') : undefined,
       });
+    } else if (target === 'strapi') {
+      // Strapi 5 keeps a published entry's draft apart; Strapi 4 doesn't, so
+      // the page went as a new draft. Images don't go to Blocks.
+      const images = delivery?.changed?.images ?? 0;
+      const notes = [
+        delivery?.live ? t(delivery.updated ? 'strapiLive' : 'strapiLiveNew') : null,
+        images ? t('strapiImages', { images }) : null,
+      ].filter((note) => note !== null);
+      toast.success(delivery?.updated ? t('sentStrapiUpdated') : t('sentStrapi'), {
+        description: notes.length ? notes.join(' ') : undefined,
+      });
     } else if (target === 'github') {
       // The pull request it opened, or the open one it added a commit to: merging is the person's.
       const link = delivery?.link;
@@ -320,6 +334,7 @@ export function SendDialog({
         github: 'errors.githubFailed',
         ghost: 'errors.ghostFailed',
         contentful: 'errors.contentfulFailed',
+        strapi: 'errors.strapiFailed',
         webhook: 'errors.webhookFailed',
       } as const;
       return t(failed[shown.target], { reason: shown.failed });
@@ -338,7 +353,8 @@ export function SendDialog({
       !hubspot?.ready &&
       !github?.ready &&
       !ghost?.ready &&
-      !contentful?.ready
+      !contentful?.ready &&
+      !strapi?.ready
     ) {
       if (webflow) return t('errors.no_webhookWebflow');
       if (wordpress) return t('errors.no_webhookWordPress');
@@ -348,6 +364,7 @@ export function SendDialog({
       if (github) return t('errors.no_webhookGitHub');
       if (ghost) return t('errors.no_webhookGhost');
       if (contentful) return t('errors.no_webhookContentful');
+      if (strapi) return t('errors.no_webhookStrapi');
     }
     if (code === 'in_progress' && shown.target === 'wordpress') {
       return t('errors.in_progressWordPress');
@@ -370,6 +387,9 @@ export function SendDialog({
 
     if (code === 'in_progress' && shown.target === 'contentful') {
       return t('errors.in_progressContentful');
+    }
+    if (code === 'in_progress' && shown.target === 'strapi') {
+      return t('errors.in_progressStrapi');
     }
     // The server names the path ("pages.0.slug"); the field is its last part.
     if (code === 'invalid' && field) {
@@ -411,11 +431,21 @@ export function SendDialog({
                                   space: contentfulSpace,
                                   type: contentfulType,
                                 })
-                              : t('description')}
+                              : target === 'strapi'
+                                ? t('descriptionStrapi', { site: strapiSite, type: strapiType })
+                                : t('description')}
           </DialogDescription>
         </DialogHeader>
 
-        {(webflow || wordpress || framer || wix || hubspot || github || ghost || contentful) &&
+        {(webflow ||
+          wordpress ||
+          framer ||
+          wix ||
+          hubspot ||
+          github ||
+          ghost ||
+          contentful ||
+          strapi) &&
           target && (
             <CmsTargetPicker
               value={target}
@@ -427,6 +457,7 @@ export function SendDialog({
               github={github}
               ghost={ghost}
               contentful={contentful}
+              strapi={strapi}
               disabled={sending}
               onChange={(next) => {
                 pick(next);
@@ -564,7 +595,9 @@ export function SendDialog({
                               ? `lastGhost.${last.status}`
                               : last.target === 'contentful'
                                 ? `lastContentful.${last.status}`
-                                : `last.${last.status}`,
+                                : last.target === 'strapi'
+                                  ? `lastStrapi.${last.status}`
+                                  : `last.${last.status}`,
                 {
                   when: format.dateTime(new Date(last.at), {
                     dateStyle: 'medium',

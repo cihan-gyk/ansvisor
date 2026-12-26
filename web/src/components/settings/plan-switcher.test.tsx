@@ -1082,6 +1082,7 @@ describe('the agency plan cards', () => {
       '12x AI usage',
       '125 content briefs a month',
       expect.stringMatching(/site audits a month$/),
+      'Activity log: who changed what, with CSV export',
     ]);
     expect(cardText()['Agency 10']).toContain('Everything in Growth, plus:');
     expect(agencyButton('agency_10')?.textContent).toBe('Upgrade to Agency 10');

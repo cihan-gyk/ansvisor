@@ -87,8 +87,8 @@ export function filtersOf(
  * Settings › Activity log (00602): who signed in and who changed what in
  * the workspace, and when, newest first, for its Admins. Filters by person,
  * by type and by days, pages of 50, and a CSV of what the filters pick.
- * Enterprise (and self-host): on another plan it is locked, with the way to
- * sales; anyone but an Admin is told it is theirs.
+ * Enterprise, the agency plans and self-host: on another plan it is locked,
+ * with the way to sales; anyone but an Admin is told it is theirs.
  */
 export function ActivityLogSection() {
   return (
@@ -218,7 +218,7 @@ function ActivityLogCard() {
           <div className="flex items-start gap-3">
             <Crown aria-hidden className="mt-0.5 h-5 w-5 text-amber-600 dark:text-amber-400" />
             <div>
-              <p className="font-medium">{t('lockedTitle', { plan: planName })}</p>
+              <p className="font-medium">{t('lockedTitle')}</p>
               <p className="mt-1 text-sm text-muted-foreground">{t('lockedDescription')}</p>
             </div>
           </div>

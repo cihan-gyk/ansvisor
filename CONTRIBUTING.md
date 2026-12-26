@@ -203,6 +203,18 @@ We follow [GitHub Flow](https://docs.github.com/en/get-started/using-github/gith
 
 Dependabot opens one grouped pull request a month for GitHub Actions updates (see `.github/dependabot.yml`); review it like any other PR and check CI before merging.
 
+### Checking links
+
+CI checks the links in this file, the README, `docs/` and `help/`:
+
+```bash
+node scripts/links/check.mjs              # files, docs routes and #anchors, offline
+node scripts/links/check.mjs --external   # opens the outside links too
+```
+
+An outside link fails only on a 404, a 410 or a domain that doesn't exist. A
+page that needs a sign-in goes in `.linkcheckignore`.
+
 ### Checking for schema drift
 
 A migration that was committed but never applied leaves the database missing

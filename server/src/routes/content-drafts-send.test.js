@@ -53,6 +53,10 @@ const checkContentfulPublished = vi.fn();
 vi.mock('../lib/cms/contentful-status.js', () => ({
   checkContentfulPublished: (...args) => checkContentfulPublished(...args),
 }));
+const checkStrapiPublished = vi.fn();
+vi.mock('../lib/cms/strapi-status.js', () => ({
+  checkStrapiPublished: (...args) => checkStrapiPublished(...args),
+}));
 vi.mock('../lib/content-delivery.js', async (importOriginal) => ({
   ...(await importOriginal()),
   sendContentPages: (...args) => sendContentPages(...args),
@@ -455,5 +459,40 @@ describe('POST /api/content-drafts/contentful-status (00699)', () => {
     const failed = await check({ brandId: '99999999-9999-9999-9999-999999999994' });
     expect(failed.status).toBe(502);
     expect(await failed.json()).toEqual({ error: 'Contentful could not be read', code: 'failed' });
+  });
+});
+
+describe('POST /api/content-drafts/strapi-status (00730)', () => {
+  const check = (body) =>
+    fetch(`${baseUrl}/strapi-status`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+
+  it('reads the brand’s Strapi entries for any member, a brand at most every two minutes', async () => {
+    role = 'member';
+    const brand = '99999999-9999-9999-9999-999999999993';
+    checkStrapiPublished.mockReset().mockResolvedValue({
+      checked: 1,
+      published: [{ draftId: DRAFT, url: 'https://acme.example/blog/cold-brew' }],
+    });
+    expect(await (await check({ brandId: brand })).json()).toEqual({
+      checked: 1,
+      published: [{ draftId: DRAFT, url: 'https://acme.example/blog/cold-brew' }],
+    });
+    expect(await (await check({ brandId: brand })).json()).toEqual({
+      checked: 0,
+      published: [],
+      recent: true,
+    });
+    expect(checkStrapiPublished).toHaveBeenCalledTimes(1);
+  });
+
+  it('names a failure in our words', async () => {
+    checkStrapiPublished.mockReset().mockRejectedValue(new Error('down'));
+    const failed = await check({ brandId: '99999999-9999-9999-9999-999999999994' });
+    expect(failed.status).toBe(502);
+    expect(await failed.json()).toEqual({ error: 'Strapi could not be read', code: 'failed' });
   });
 });

@@ -57,7 +57,8 @@ export type CmsTarget =
   | 'hubspot'
   | 'github'
   | 'ghost'
-  | 'contentful';
+  | 'contentful'
+  | 'strapi';
 
 /**
  * Why a wall stood in the way: the plan lacks the feature ('plan') or is at

@@ -28,6 +28,23 @@ jobs:
             exit 1
           fi
 
+  # Offline: only the links inside the repo, on every change, since any change
+  # can remove a file or heading the docs link to. links.yml opens the rest.
+  links:
+    name: links — inside the repo
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: node --test scripts/links/links.test.mjs
+      - run: node scripts/links/check.mjs
+
   web:
     name: web — format, lint & typecheck
     runs-on: ubuntu-latest

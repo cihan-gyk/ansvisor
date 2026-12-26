@@ -24,7 +24,8 @@ export type CmsTarget =
   | 'hubspot'
   | 'github'
   | 'ghost'
-  | 'contentful';
+  | 'contentful'
+  | 'strapi';
 
 /** Why a send didn't go, as the server names it. */
 export type CmsSendError =
@@ -71,6 +72,11 @@ export type CmsSendError =
   | 'no_contentful'
   | 'contentful_refused'
   | 'contentful_not_ready'
+  // Strapi (#2159, 00730): not on this server, not connected, its token refused, or no collection type.
+  | 'strapi_not_configured'
+  | 'no_strapi'
+  | 'strapi_refused'
+  | 'strapi_not_ready'
   | 'in_progress'
   | 'daily_limit'
   | 'forbidden'
@@ -153,6 +159,10 @@ const KNOWN: readonly CmsSendError[] = [
   'no_contentful',
   'contentful_refused',
   'contentful_not_ready',
+  'strapi_not_configured',
+  'no_strapi',
+  'strapi_refused',
+  'strapi_not_ready',
   'in_progress',
   'daily_limit',
   'forbidden',
@@ -221,7 +231,8 @@ async function refreshPublished(
     | 'hubspot-status'
     | 'github-status'
     | 'ghost-status'
-    | 'contentful-status',
+    | 'contentful-status'
+    | 'strapi-status',
   label: string,
 ): Promise<string[]> {
   try {
@@ -281,6 +292,11 @@ export function refreshGhostPublished(brandId: string): Promise<string[]> {
 /** The brand's pages sent to Contentful as draft entries, published there since (00699). */
 export function refreshContentfulPublished(brandId: string): Promise<string[]> {
   return refreshPublished(brandId, 'contentful-status', 'Contentful');
+}
+
+/** The brand's pages sent to Strapi as draft entries, published there since (00730). */
+export function refreshStrapiPublished(brandId: string): Promise<string[]> {
+  return refreshPublished(brandId, 'strapi-status', 'Strapi');
 }
 
 /** The brand's pages sent to Framer as draft items, published there since (00295). */

@@ -7,6 +7,7 @@ process.env.CONNECTOR_CREDENTIALS_KEY ??= randomBytes(32).toString('base64');
 
 const { openToken, processStream, runLogStreams, sealToken, sendTestEvent } =
   await import('./log-stream-worker.js');
+const { PLANS } = await import('../config/plans.js');
 const { BATCH_MAX, BATCHES_PER_PASS } = await import('./log-stream.js');
 
 const ORG = '22222222-2222-4222-8222-222222222222';
@@ -52,7 +53,13 @@ function makeStream(over = {}) {
 }
 
 /** A database with the stream's workspace, its log rows and what was written. */
-function fakeDb({ plan = 'enterprise', status = 'active', activity = [], scim = [] } = {}) {
+function fakeDb({
+  plan = 'enterprise',
+  overrides = null,
+  status = 'active',
+  activity = [],
+  scim = [],
+} = {}) {
   const writes = { updates: [], inserts: [], rpcs: [] };
   const after = (rows, at, id, timeKey) =>
     rows.filter((r) => r[timeKey] > at || (r[timeKey] === at && r.id > id));
@@ -78,7 +85,7 @@ function fakeDb({ plan = 'enterprise', status = 'active', activity = [], scim = 
         maybeSingle: async () => ({
           data:
             table === 'organizations'
-              ? { id: ORG, plan, plan_overrides: null, subscription_status: status }
+              ? { id: ORG, plan, plan_overrides: overrides, subscription_status: status }
               : null,
           error: null,
         }),
@@ -213,7 +220,13 @@ describe('a pass over one stream', () => {
 
   it('waits, its place kept, while the plan has no stream or the subscription is off', async () => {
     vi.stubEnv('IS_CLOUD', 'true');
-    for (const org of [{ plan: 'growth' }, { status: 'canceled' }]) {
+    // An agency plan (web/src/lib/agency-plans.ts): the activity log, never its stream (#3891).
+    const agency = {
+      overrides: {
+        features: [...PLANS.growth.limits.features, 'custom_roles', 'idle_sign_out', 'audit_log'],
+      },
+    };
+    for (const org of [{ plan: 'growth' }, agency, { status: 'canceled' }]) {
       const db = fakeDb({ ...org, activity: [rowAt(1)] });
       const post = okPost();
       await processStream(makeStream(), { now: NOW, db, post });

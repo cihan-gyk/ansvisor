@@ -60,7 +60,7 @@ export const CUSTOM_PLAN_LINES: readonly PlanLine[] = [
   'ssoSupport',
   'invoiceApi',
   'ownKeys',
-  // Settings › Activity log (00602): Enterprise only (owner, 2026-12-10).
+  // Settings › Activity log (00602): Enterprise and the agency plans (owner, 2026-12-26).
   'activityLog',
 ];
 

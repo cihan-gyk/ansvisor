@@ -1,6 +1,8 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PLANS } from '@/config/plans';
+import { contractPlanColumns, type ContractPlanId } from '@/lib/agency-plans';
+import { planFromOrgRow } from '@/lib/guards/plan-row';
 
 /**
  * Settings › Activity log's reads (00602): only an Admin, only on a plan
@@ -69,7 +71,13 @@ vi.mock('@/lib/member-emails', () => ({
 }));
 const plan = vi.hoisted(() => ({ current: 'enterprise' as string }));
 vi.mock('@/lib/guards/plan-guard', () => ({
-  getOrgPlan: async () => PLANS[plan.current as keyof typeof PLANS],
+  getOrgPlan: async () =>
+    plan.current.startsWith('agency_')
+      ? planFromOrgRow({
+          subscription_status: 'active',
+          ...contractPlanColumns(plan.current as ContractPlanId),
+        })
+      : PLANS[plan.current as keyof typeof PLANS],
 }));
 
 const { exportActivityLog, getActivityLog } = await import('./activity-log');
@@ -204,6 +212,19 @@ describe('getActivityLog', () => {
     plan.current = 'self_hosted';
     expect(await getActivityLog()).toMatchObject({ ok: true });
   });
+
+  it.each(['agency_10', 'agency_25'])(
+    'opens, filters and exports on %s, for its Admins (#3891)',
+    async (id) => {
+      vi.stubEnv('NEXT_PUBLIC_IS_CLOUD', 'true');
+      plan.current = id;
+      expect(await getActivityLog({ type: 'team' })).toMatchObject({ ok: true, total: 1 });
+      expect(await exportActivityLog({ type: 'team' })).toMatchObject({ ok: true });
+      role = 'manager';
+      expect(await getActivityLog()).toEqual({ ok: false, failure: 'forbidden' });
+      vi.unstubAllEnvs();
+    },
+  );
 
   it('is the Admins’ only', async () => {
     for (const other of ['manager', 'analyst', 'agency_partner']) {

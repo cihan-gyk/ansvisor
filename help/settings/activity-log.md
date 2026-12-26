@@ -9,9 +9,9 @@ last_checked: 2026-12-26
 owner: Cihan
 app_version: 0.4.0
 approved: false
-sources: [web/src/components/settings/activity-log-section.tsx, supabase/migrations/00602_workspace_activity_log.sql, supabase/migrations/00642_account_exports.sql, supabase/migrations/00714_activity_log_sign_ins.sql, web/src/lib/activity-log/usage.ts]
+sources: [web/src/components/settings/activity-log-section.tsx, supabase/migrations/00602_workspace_activity_log.sql, supabase/migrations/00642_account_exports.sql, supabase/migrations/00714_activity_log_sign_ins.sql, web/src/lib/activity-log/usage.ts, web/src/lib/agency-plans.ts]
 ---
-**Settings › Activity log** shows who signed in, who changed what in your workspace, and when, newest first. Only admins see it, on the Enterprise plan. On other plans the page is locked, with **Contact sales**; changes are logged on every plan, so the log of them is already there when you upgrade.
+**Settings › Activity log** shows who signed in, who changed what in your workspace, and when, newest first. Only admins see it, on Enterprise and the agency plans. On other plans the page is locked, with **Contact sales**; changes are logged on every plan, so the log of them is already there when you upgrade.
 
 ## What it records
 
@@ -57,4 +57,4 @@ Each change is kept for 18 months, then removed. Nobody can edit or delete a cha
 
 ## Send it to your SIEM
 
-On Enterprise, Admins can also send each change to Splunk, Datadog, Elastic or an HTTPS endpoint within a minute: **Stream to your SIEM**, at the top of this page. Setting up, pausing and removing the stream are logged here too.
+On Enterprise only, Admins can also send each change to Splunk, Datadog, Elastic or an HTTPS endpoint within a minute: **Stream to your SIEM**, at the top of this page. Setting up, pausing and removing the stream are logged here too.
