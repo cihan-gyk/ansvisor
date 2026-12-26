@@ -11063,6 +11063,8 @@
     "runAudit": "运行审计",
     "running": "正在审计…",
     "pages": {
+      "count": "{count, plural, other {# 个页面}}",
+      "shownOf": "{total, plural, other {# 个页面}}中的 {shown, number} 个",
       "title": "页面",
       "page": "页面",
       "score": "得分",
@@ -11345,7 +11347,6 @@
       "scoreRange": "浮动范围 (±)",
       "failed": "无法导出页面"
     },
-    "loadMore": "加载更多",
     "retry": "重试",
     "deleteAudit": "删除审核",
     "loadFailed": "无法加载此审核",

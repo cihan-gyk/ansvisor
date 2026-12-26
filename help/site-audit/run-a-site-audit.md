@@ -4,8 +4,8 @@ route: /dashboard/audit
 keywords: [site audit, run audit, audit a page, auto-audit, audit settings, audit again, bulk audit, audit all, your language]
 synonyms: [page audit, check my page, scan a page, AI readiness check]
 plan: all
-updated: 2026-12-22
-last_checked: 2026-12-22
+updated: 2026-12-26
+last_checked: 2026-12-26
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -15,7 +15,7 @@ sources: [docs/guides/site-audit.mdx]
 
 ## Start an audit
 
-The field under the tabs already holds your brand's own address, ready to run, on every tab. Replace it with the page you want to check and click **Run Audit**. Switch brands and it shows that brand's address; a brand without a domain leaves it empty.
+On the **Pages** tab, the field at the top already holds your brand's own address, ready to run. Replace it with the page you want to check and click **Run Audit**. On **Overview**, **Run Audit** beside the dates takes you there; until your first audit, the field is on **Overview** too. Switch brands and it shows that brand's address; a brand without a domain leaves it empty.
 
 You can audit any page: your own, or a competitor's page to see what it does better. Audits of other sites are listed with your pages but kept out of your site's score.
 
@@ -43,13 +43,17 @@ When fewer audits are left than pages, the most valuable go now (on Pages, the f
 
 ## Following a bulk audit
 
-While a bulk audit runs, a bar under **Run Audit**, on every tab, shows **12 of 235 done · about 70 min left**. The time left is worked out from how fast the audits have finished since you opened the page, so it appears once the first one is done and settles as more finish. Audits run a few at a time, so a large batch takes a while.
+While a bulk audit runs, a bar at the top of every tab shows **12 of 235 done · about 70 min left**. The time left is worked out from how fast the audits have finished since you opened the page, so it appears once the first one is done and settles as more finish. Audits run a few at a time, so a large batch takes a while.
 
 Click **This batch** to list only the pages in the bulk audit on **Pages**, and **All pages** to go back. When every audit is done the bar says so until you dismiss it.
 
+## The Pages list
+
+The line above the list says how many of your pages it shows, such as **100 of 486 pages**. Under the list, choose 50, 100, 250, 500 or 1,000 rows a page; this browser remembers it. The box at the top left ticks the pages shown, and pages ticked earlier stay ticked when you move to the next ones.
+
 ## The Pages list during a bulk audit
 
-While audits run, the **Pages** list updates in place: each page's status changes on its row, and the rows you loaded with **Load more** stay where they are. Your selection stays too, however many pages it holds. A page leaves the selection only when its audit starts, since a page being audited can't be audited again.
+While audits run, the **Pages** list updates in place: each page's status changes on its row, and the rows stay where they are. Your selection stays too, however many pages it holds. A page leaves the selection only when its audit starts, since a page being audited can't be audited again.
 
 ## When an audit can't read the page
 

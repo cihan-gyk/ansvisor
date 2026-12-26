@@ -11119,6 +11119,8 @@
     "runAudit": "Audit ausführen",
     "running": "Audit läuft…",
     "pages": {
+      "count": "{count, plural, one {# Seite} other {# Seiten}}",
+      "shownOf": "{shown, number} von {total, plural, one {# Seite} other {# Seiten}}",
       "title": "Seiten",
       "page": "Seite",
       "score": "Score",
@@ -11401,7 +11403,6 @@
       "scoreRange": "Bereich (±)",
       "failed": "Seiten konnten nicht exportiert werden"
     },
-    "loadMore": "Mehr laden",
     "retry": "Wiederholen",
     "deleteAudit": "Audit löschen",
     "loadFailed": "Dieses Audit konnte nicht geladen werden",

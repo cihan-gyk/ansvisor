@@ -25,6 +25,7 @@ describe('parseListPage', () => {
 
   it('caps the limit', () => {
     expect(parseListPage({ limit: '10000' }).limit).toBe(LIST_MAX_LIMIT);
+    expect(parseListPage({ limit: '10000' }, 250).limit).toBe(250);
   });
 
   it('falls back on invalid values', () => {

@@ -11094,6 +11094,8 @@
     "runAudit": "Run Audit",
     "running": "Auditing…",
     "pages": {
+      "count": "{count, plural, one {# page} other {# pages}}",
+      "shownOf": "{shown, number} of {total, plural, one {# page} other {# pages}}",
       "title": "Pages",
       "page": "Page",
       "score": "Score",
@@ -11376,7 +11378,6 @@
       "scoreRange": "Range (±)",
       "failed": "Couldn't export the pages"
     },
-    "loadMore": "Load more",
     "retry": "Retry",
     "deleteAudit": "Delete audit",
     "loadFailed": "Couldn't load this audit",

@@ -11109,6 +11109,8 @@
     "runAudit": "Uruchom audyt",
     "running": "Trwa audyt…",
     "pages": {
+      "count": "{count, plural, one {# strona} few {# strony} many {# stron} other {# strony}}",
+      "shownOf": "{shown, number} z {total, plural, one {# strony} other {# stron}}",
       "title": "Strony",
       "page": "Strona",
       "score": "Wynik",
@@ -11391,7 +11393,6 @@
       "scoreRange": "Zakres (±)",
       "failed": "Nie udało się wyeksportować stron"
     },
-    "loadMore": "Wczytaj więcej",
     "retry": "Ponów",
     "deleteAudit": "Usuń audyt",
     "loadFailed": "Nie udało się załadować tego audytu",

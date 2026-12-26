@@ -11090,6 +11090,8 @@
     "runAudit": "감사 실행",
     "running": "감사 중…",
     "pages": {
+      "count": "{count, plural, other {페이지 #개}}",
+      "shownOf": "{total, plural, other {페이지 #개}} 중 {shown, number}개",
       "title": "페이지",
       "page": "페이지",
       "score": "점수",
@@ -11372,7 +11374,6 @@
       "scoreRange": "범위(±)",
       "failed": "페이지를 내보내지 못했습니다"
     },
-    "loadMore": "더 보기",
     "retry": "다시 시도",
     "deleteAudit": "감사 삭제",
     "loadFailed": "이 감사를 불러오지 못했습니다",

@@ -11115,6 +11115,8 @@
     "runAudit": "Audit uitvoeren",
     "running": "Controleren…",
     "pages": {
+      "count": "{count, plural, one {# pagina} other {# pagina''s}}",
+      "shownOf": "{shown, number} van {total, plural, one {# pagina} other {# pagina''s}}",
       "title": "Pagina's",
       "page": "Pagina",
       "score": "Score",
@@ -11397,7 +11399,6 @@
       "scoreRange": "Bereik (±)",
       "failed": "Kan de pagina's niet exporteren"
     },
-    "loadMore": "Meer laden",
     "retry": "Opnieuw proberen",
     "deleteAudit": "Audit verwijderen",
     "loadFailed": "Kan deze audit niet laden",
