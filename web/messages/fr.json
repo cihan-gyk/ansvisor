@@ -20834,7 +20834,18 @@
         },
         "picked": "Sélection : {count}"
       },
+      "gap": {
+        "badge": "Écart",
+        "filter": "Écarts",
+        "score": "Concurrents {rivals}/{answers} · Vous {you}/{answers}",
+        "tooltip": "Sur « {prompt} », {rivalAnswers} réponses IA sur {answers} ces 14 derniers jours ont cité des concurrents ({rivals}) et {you} vous ont cité. Cette question aborde autrement un besoin proche.",
+        "rising": "En hausse",
+        "risingTip": "En hausse sur Google Trends : l’intérêt pour « {keyword} » a augmenté de {change} % sur les 12 derniers mois.",
+        "risingTipNew": "En hausse sur Google Trends : « {keyword} » a commencé à être recherché ces 12 derniers mois."
+      },
       "from": {
+        "gap": "Écarts",
+        "gapAbout": "prompts dont les réponses IA des 14 derniers jours citent sans cesse vos concurrents et rarement vous. Les suggestions portent sur un besoin proche, jamais sur le même prompt.",
         "label": "Source",
         "all": "Toutes les sources",
         "allHint": "Réponses IA, concurrents, Search Console, GA et catalogue",
@@ -20858,12 +20869,14 @@
           "ga": "Connectez Google Analytics et associez une propriété dans Paramètres › Intégrations pour obtenir des suggestions à partir de vos pages."
         },
         "whyNone": {
+          "gap": "Il ne reste aucun écart : les réponses IA vous citent assez souvent, ou leurs suggestions ont été rédigées ces 30 derniers jours.",
           "gsc": "Chaque requête Search Console est déjà couverte par vos prompts ou vos suggestions en attente.",
           "ga": "Aucune page avec revenus, conversions ou visites IA ne reste pour l’instant.",
           "fanout": "Il ne reste aucune recherche lancée par ChatGPT pour vos prompts ces 30 derniers jours : les autres sont suivies, en attente ou écartées.",
           "follow_up": "Il ne reste aucune question proposée par ChatGPT après au moins deux de vos réponses ces 30 derniers jours."
         },
         "counts": {
+          "gap": "{count} à combler",
           "gsc": "{count, plural, one {# nouvelle recherche} other {# nouvelles recherches}}",
           "ga": "{count, plural, one {# page} other {# pages}}",
           "fanout": "{count, plural, one {# recherche} other {# recherches}}",

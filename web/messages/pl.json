@@ -20824,7 +20824,18 @@
         },
         "picked": "Wybrano: {count}"
       },
+      "gap": {
+        "badge": "Luka",
+        "filter": "Luki",
+        "score": "Konkurenci {rivals}/{answers} · Ty {you}/{answers}",
+        "tooltip": "Dla „{prompt}” w ostatnich 14 dniach odpowiedzi AI wymieniające konkurentów ({rivals}): {rivalAnswers} z {answers}, a wymieniające Ciebie: {you}. Ta sugestia pyta inaczej o zbliżoną potrzebę.",
+        "rising": "Rośnie",
+        "risingTip": "Rośnie w Google Trends: zainteresowanie „{keyword}” wzrosło o {change}% w ciągu ostatnich 12 miesięcy.",
+        "risingTipNew": "Rośnie w Google Trends: „{keyword}” zaczęto wyszukiwać w ciągu ostatnich 12 miesięcy."
+      },
       "from": {
+        "gap": "Luki",
+        "gapAbout": "prompty, w których odpowiedzi AI z ostatnich 14 dni stale wymieniają Twoich konkurentów, a Ciebie rzadko. Sugestie pytają o zbliżoną potrzebę, nigdy o ten sam prompt.",
         "label": "Źródło",
         "all": "Wszystkie źródła",
         "allHint": "Odpowiedzi AI, konkurenci, Search Console, GA i katalog",
@@ -20848,12 +20859,14 @@
           "ga": "Połącz Google Analytics i przypisz usługę w Ustawienia › Integracje, aby dostawać sugestie z Twoich stron."
         },
         "whyNone": {
+          "gap": "Nie została żadna luka: odpowiedzi AI wymieniają Cię wystarczająco często albo sugestie do niej powstały w ostatnich 30 dniach.",
           "gsc": "Każde zapytanie z Search Console jest już objęte Twoimi promptami lub oczekującymi sugestiami.",
           "ga": "Nie została jeszcze żadna strona z przychodem, konwersjami lub wizytami z AI.",
           "fanout": "Nie zostało żadne wyszukiwanie ChatGPT dla Twoich promptów z ostatnich 30 dni: reszta jest śledzona, czeka lub odrzucona.",
           "follow_up": "Nie zostało żadne pytanie, które ChatGPT zaproponował po co najmniej dwóch Twoich odpowiedziach w ostatnich 30 dniach."
         },
         "counts": {
+          "gap": "{count} do zamknięcia",
           "gsc": "{count, plural, one {# nowe wyszukiwanie} few {# nowe wyszukiwania} many {# nowych wyszukiwań} other {# nowego wyszukiwania}}",
           "ga": "{count, plural, one {# strona} few {# strony} many {# stron} other {# strony}}",
           "fanout": "{count, plural, one {# wyszukiwanie} few {# wyszukiwania} many {# wyszukiwań} other {# wyszukiwania}}",

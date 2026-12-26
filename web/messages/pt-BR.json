@@ -20832,7 +20832,18 @@
         },
         "picked": "Selecionados: {count}"
       },
+      "gap": {
+        "badge": "Lacuna",
+        "filter": "Lacunas",
+        "score": "Concorrentes {rivals}/{answers} · Você {you}/{answers}",
+        "tooltip": "Em “{prompt}”, {rivalAnswers} de {answers} respostas de IA nos últimos 14 dias citaram concorrentes ({rivals}) e {you} citaram você. Esta pergunta aborda de outra forma uma necessidade próxima.",
+        "rising": "Em alta",
+        "risingTip": "Em alta no Google Trends: o interesse em “{keyword}” subiu {change}% nos últimos 12 meses.",
+        "risingTipNew": "Em alta no Google Trends: “{keyword}” começou a ser buscado nos últimos 12 meses."
+      },
       "from": {
+        "gap": "Lacunas",
+        "gapAbout": "prompts cujas respostas de IA dos últimos 14 dias citam sempre seus concorrentes e raramente você. As sugestões perguntam sobre uma necessidade próxima, nunca o mesmo prompt.",
         "label": "Fonte",
         "all": "Todas as fontes",
         "allHint": "Respostas de IA, concorrentes, Search Console, GA e catálogo",
@@ -20856,12 +20867,14 @@
           "ga": "Conecte o Google Analytics e associe uma propriedade em Configurações › Integrações para receber sugestões das suas páginas."
         },
         "whyNone": {
+          "gap": "Não sobrou nenhuma lacuna: as respostas de IA citam você com frequência suficiente, ou as sugestões dela foram escritas nos últimos 30 dias.",
           "gsc": "Todas as consultas do Search Console já estão cobertas pelos seus prompts ou sugestões pendentes.",
           "ga": "Ainda não sobrou nenhuma página com receita, conversões ou visitas de IA para sugerir.",
           "fanout": "Não sobrou nenhuma busca que o ChatGPT fez para seus prompts nos últimos 30 dias: as outras estão monitoradas, pendentes ou descartadas.",
           "follow_up": "Não sobrou nenhuma pergunta que o ChatGPT sugeriu após pelo menos duas das suas respostas nos últimos 30 dias."
         },
         "counts": {
+          "gap": "{count} a fechar",
           "gsc": "{count, plural, one {# nova busca} other {# novas buscas}}",
           "ga": "{count, plural, one {# página} other {# páginas}}",
           "fanout": "{count, plural, one {# busca} other {# buscas}}",

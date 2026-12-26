@@ -20,7 +20,7 @@ describe('suggestionFrom', () => {
   });
 
   it('asks one data source alone', () => {
-    for (const source of ['gsc', 'ga', 'fanout', 'follow_up'] as const) {
+    for (const source of ['gap', 'gsc', 'ga', 'fanout', 'follow_up'] as const) {
       expect(suggestionFrom(source, none)).toEqual({ source });
     }
   });
@@ -28,7 +28,7 @@ describe('suggestionFrom', () => {
 
 describe('dataSourceCount', () => {
   it('reads each source, follow-ups by their own key, and none before the counts', () => {
-    const counts = { gsc: 3, ga: null, fanout: 120, followUp: 7 };
+    const counts = { gap: 4, gsc: 3, ga: null, fanout: 120, followUp: 7 };
     expect(dataSourceCount(counts, 'gsc')).toBe(3);
     expect(dataSourceCount(counts, 'ga')).toBeNull();
     expect(dataSourceCount(counts, 'fanout')).toBe(120);

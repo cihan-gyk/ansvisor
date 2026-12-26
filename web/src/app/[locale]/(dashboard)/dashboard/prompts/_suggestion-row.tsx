@@ -20,6 +20,7 @@ import {
   ShoppingBag,
   Tag,
   TrendingUp,
+  Target,
   X,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -35,6 +36,7 @@ import {
   chatGptFanoutSourceData,
   chatGptFollowUpSourceData,
   gaSourceData,
+  gapSourceData,
   gscSourceData,
   keywordImportSourceData,
   type GaSuggestionSourceData,
@@ -159,6 +161,7 @@ function SourceBadges({
   const tFollowUp = useTranslations('prompts.suggestions.chatGptFollowUp');
   const tFanout = useTranslations('prompts.suggestions.chatGptFanout');
   const tKeywords = useTranslations('prompts.suggestions.keywordImport');
+  const tGap = useTranslations('prompts.suggestions.gap');
   const tSource = useTranslations('prompts.suggestions.sources');
   const format = useFormatter();
   const hub = businessHubSourceData(suggestion);
@@ -182,6 +185,7 @@ function SourceBadges({
   const followUp = chatGptFollowUpSourceData(suggestion);
   const fanout = chatGptFanoutSourceData(suggestion);
   const keywordGroup = keywordImportSourceData(suggestion);
+  const gap = gapSourceData(suggestion);
   const catalog = catalogSourceData(suggestion);
   const product = catalogProductSourceData(suggestion);
   const catalogTip = product?.pairWith
@@ -279,6 +283,31 @@ function SourceBadges({
           </Badge>
         </HoverTip>
       )}
+      {gap && (
+        <HoverTip
+          content={tGap('tooltip', {
+            prompt: gap.gapPrompt,
+            rivals: gap.rivals.join(', '),
+            rivalAnswers: gap.rivalAnswers,
+            answers: gap.answers,
+            you: gap.brandAnswers,
+          })}
+        >
+          <Badge variant="outline" className={cn('gap-1.5 text-xs font-normal', LABEL_TONE.gap)}>
+            <Target className={cn('h-3.5 w-3.5', LABEL_ICON.gap)} />
+            {tGap('badge')}
+          </Badge>
+        </HoverTip>
+      )}
+      {gap && (
+        <span className="whitespace-nowrap text-xs tabular-nums text-muted-foreground">
+          {tGap('score', {
+            rivals: gap.rivalAnswers,
+            you: gap.brandAnswers,
+            answers: gap.answers,
+          })}
+        </span>
+      )}
       {keywordGroup && (
         <HoverTip
           content={tKeywords('tooltip', {
@@ -363,6 +392,7 @@ export const SuggestionRow = memo(function SuggestionRow({
   const product = catalogProductSourceData(s);
   const category = catalogSourceData(s);
   const fanout = chatGptFanoutSourceData(s);
+  const gap = gapSourceData(s);
   // Narrow card: number, prompt and buttons on one line, the sources under
   // the prompt. Wide card: four columns.
   return (
@@ -464,6 +494,20 @@ export const SuggestionRow = memo(function SuggestionRow({
               {t('chatGptFanout.searchedIn', { count: fanout.answers })}
             </Badge>
           ) : null}
+          {gap?.rising && (
+            <HoverTip
+              content={
+                gap.rising.change === null
+                  ? t('gap.risingTipNew', { keyword: gap.rising.keyword })
+                  : t('gap.risingTip', { keyword: gap.rising.keyword, change: gap.rising.change })
+              }
+            >
+              <Badge variant="outline" className="gap-1 text-xs font-normal">
+                <TrendingUp className="h-3 w-3" />
+                {t('gap.rising')}
+              </Badge>
+            </HoverTip>
+          )}
           {gsc?.badge && (
             <HoverTip content={t(`${GSC_BADGES[gsc.badge]}.tooltip`)}>
               <Badge variant="outline" className="text-xs font-normal">
