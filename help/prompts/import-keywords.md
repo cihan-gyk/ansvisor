@@ -1,7 +1,7 @@
 ---
 title: Prompts from your own keywords
 route: /dashboard/prompts/suggestions
-keywords: [your own keywords, commas between keywords, one keyword per line, paste several keywords, use my keywords, group keywords, keyword funnel stage, keyword topics, too many topics, new topics, pick stages, auto stage, untick group, import keywords, keyword file, keyword list, upload keywords, paste keywords, rank tracker export, search console queries, google ads keywords, keyword groups, keywords to prompts, write next, keyword import, review keywords, track keyword prompts]
+keywords: [your own keywords, commas between keywords, one keyword per line, paste several keywords, use my keywords, group keywords, keyword funnel stage, keyword topics, too many topics, new topics, pick stages, auto stage, match keywords to catalog, catalog category, real prices in prompts, untick group, import keywords, keyword file, keyword list, upload keywords, paste keywords, rank tracker export, search console queries, google ads keywords, keyword groups, keywords to prompts, write next, keyword import, review keywords, track keyword prompts]
 synonyms: [turn keywords into prompts, seo keywords to ai prompts, upload a csv of keywords, bring my keyword research, convert search terms to questions]
 plan: all
 updated: 2026-12-26
@@ -9,7 +9,7 @@ last_checked: 2026-12-26
 owner: Cihan
 app_version: 0.5.0
 approved: false
-sources: [web/src/lib/keyword-import.ts, server/src/lib/keyword-groups.js, server/src/lib/keyword-stages.js, server/src/lib/keyword-topics.js, server/src/lib/keyword-import-job.js]
+sources: [web/src/lib/keyword-import.ts, server/src/lib/keyword-groups.js, server/src/lib/keyword-stages.js, server/src/lib/keyword-topics.js, server/src/lib/keyword-catalog.js, server/src/lib/keyword-import-job.js]
 ---
 **Your own keywords…** turns a keyword list into prompts you can track. Paste a list, or upload a file from your rank tracker, Search Console or Google Ads. Ansvisor groups the keywords and shows you the groups. Prompts are written only for the groups you keep, and join your **Suggestions**. Nothing is tracked until you add it.
 
@@ -45,6 +45,16 @@ Each group shows its number of keywords, a few of them, its topic and its stage.
 Each group's prompts go under a topic. A group that fits one of your topics uses it; otherwise it gets a new one, marked **New**. Several groups can share a topic. A list makes at most 10 new topics, all its rounds together; past that, a group goes to the closest topic there is. The line above the groups counts them, such as "50 groups · 6 of your topics · 4 new".
 
 To change a group's topic, open the list beside it and pick one of your topics or one of the new ones. The prompts are written under the topics shown, no others. A new topic is created only when you track one of its prompts.
+
+## Your store's catalog
+
+If your brand has a catalog, each group is also matched to a category in it, or to a product when the keywords clearly name one, such as "trail runner 3". This uses no AI. The match shows beside the topic.
+
+Prompts about a price or a budget are then written with that category's or product's real prices. When your catalog has no prices, no amount is made up.
+
+To change a match, open the list beside the group and search your categories and products. Pick **No match** to clear it. A group that fits two categories equally well shows **No match**, so check those. A prompt you track keeps its category or product.
+
+Without a catalog, this list doesn't show.
 
 ## Write the prompts
 

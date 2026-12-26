@@ -7,6 +7,7 @@ import { isLanguageCode } from '../lib/languages.js';
 import { FUNNEL_STAGES, SUGGESTION_STAGES } from '../lib/suggestion-funnel-stage.js';
 import { IMPORTS_PER_DAY, PROMPTS_PER_GROUP, ROUNDS_PER_DAY } from '../lib/keyword-groups.js';
 import { MAX_NEW_TOPICS, TOPIC_NAME_MAX } from '../lib/keyword-topics.js';
+import { catalogItems } from '../lib/keyword-catalog.js';
 import {
   STALE_WORK_MS,
   countWaiting,
@@ -29,9 +30,10 @@ import {
  *     a chunk of its keywords, at most MAX_CHUNK, MAX_CHUNKS chunks;
  *   - POST /api/keyword-imports/:id/start: its keywords are all in; they are
  *     grouped in the background (202), with no model, and wait;
- *   - POST /api/keyword-imports/:id/next { groups?: [{ id, stage, topicId?, newTopic? }] }: a round
+ *   - POST /api/keyword-imports/:id/next { groups?: [{ id, stage, topicId?, newTopic?, catalog? }] }: a round
  *     of writing, the only step that calls a model: the groups named, each at
- *     its stage (null: the model picks) and topic, among the ones the round offers;
+ *     its stage (null: the model picks), topic and category or product of the
+ *     brand's catalog (null: none), among the ones the round offers;
  *     without a body, every one that starts ticked. It counts toward the
  *     brand's ROUNDS_PER_DAY (429 rounds_per_day);
  *   - POST /api/keyword-imports/:id/stop: the running round stops after its
@@ -90,6 +92,11 @@ const nextBody = z.object({
         // Its topic, when the person changed it: one of the brand's, or a new one's name.
         topicId: z.guid().optional(),
         newTopic: z.string().trim().min(1).max(TOPIC_NAME_MAX).optional(),
+        // What it is about in the catalog, when the person changed it; null: nothing.
+        catalog: z
+          .object({ kind: z.enum(['category', 'product']), id: z.guid() })
+          .nullable()
+          .optional(),
       }),
     )
     .min(1)
@@ -262,6 +269,22 @@ function withTopic(group, pick, offer, names) {
 }
 
 /**
+ * The groups with the catalog items picked for them, read by brand: an id
+ * that isn't one of the brand's own live items gives null.
+ */
+async function withItems(imp, groups, picks) {
+  const pickOf = new Map((picks ?? []).map((p) => [p.id, p.catalog]));
+  const items = [...pickOf.values()].filter(Boolean);
+  const itemOf = items.length ? await catalogItems(imp.brand_id, items) : null;
+  const changed = groups.map((g) => {
+    const pick = pickOf.get(g.id);
+    if (pick === undefined) return g;
+    return { ...g, catalog: pick && itemOf(pick.kind, pick.id), catalog_changed: true };
+  });
+  return changed.some((g) => g.catalog_changed && g.catalog === undefined) ? null : changed;
+}
+
+/**
  * The groups a round writes, from the ones offered: `picks`, each at its
  * stage and topic, or without them every one that starts ticked. `code` refuses.
  */
@@ -296,8 +319,11 @@ router.post('/:id/next', requireFeature('prompt_suggestions'), async (req, res) 
       return res.status(409).json({ error: 'Not ready', code: 'not_ready' });
     if (running(imp)) return res.status(409).json({ error: 'Already running', code: 'running' });
     const offer = await readOffer(imp);
-    const { groups, skipped, status, code } = pickGroups(imp, offer, parsed.data.groups);
+    const { groups: kept, skipped, status, code } = pickGroups(imp, offer, parsed.data.groups);
     if (code) return res.status(status).json({ error: 'Invalid groups', code });
+    const groups = await withItems(imp, kept, parsed.data.groups);
+    // A category or product gone meanwhile, or never the brand's.
+    if (!groups) return res.status(409).json({ error: 'Invalid groups', code: 'groups_changed' });
     const round = await claimRound(imp);
     if (!round)
       return res.status(429).json({ error: 'Three rounds a day', code: 'rounds_per_day' });
@@ -379,6 +405,7 @@ router.get('/:id', async (req, res) => {
         topics: offer.topics,
         newTopics: offer.newTopics,
         maxNewTopics: MAX_NEW_TOPICS,
+        catalog: offer.hasCatalog,
         groups: offer.groups.map((g) => ({
           id: g.id,
           label: g.label,
@@ -389,6 +416,7 @@ router.get('/:id', async (req, res) => {
           topicId: g.topic_id,
           topicName: g.topic_name,
           ownTopic: g.own_topic,
+          catalog: g.catalog,
           ticked: g.ticked,
           sample: (g.keywords ?? []).slice(0, SAMPLE).map((k) => k.text),
         })),

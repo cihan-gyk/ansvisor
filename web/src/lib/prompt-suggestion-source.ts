@@ -123,6 +123,13 @@ export interface KeywordImportSuggestionSourceData {
   groupLabel: string;
   keywords: string[];
   coversMore: number;
+  /** What the group is about in the store's catalog (00734): a category, or a product. */
+  catalog?: {
+    category: string | null;
+    categoryId: string | null;
+    product?: string;
+    productId?: string;
+  };
 }
 
 export type SuggestionSourceData =
@@ -329,7 +336,8 @@ export function validPromptSourceData(value: unknown): PromptSourceData | null {
 
 /**
  * What a prompt accepted from this suggestion keeps of where it came from:
- * the catalog's category or product, with when it was suggested. Null for
+ * the catalog's category or product, with when it was suggested; a keyword
+ * group's match counts as one (00734). Null for
  * any other suggestion, whose prompt keeps nothing.
  */
 export function promptSourceData(
@@ -356,6 +364,24 @@ export function promptSourceData(
       kind: 'catalog_category',
       category_id: category.categoryId ?? null,
       category: category.category.slice(0, CATEGORY_CHARS),
+      suggested_at: s.generatedAt,
+    };
+  }
+  const matched = keywordImportSourceData(s)?.catalog;
+  if (matched?.productId) {
+    return {
+      kind: 'catalog_product',
+      product_ids: [matched.productId],
+      category_id: matched.categoryId ?? null,
+      category: matched.category ? matched.category.slice(0, CATEGORY_CHARS) : null,
+      suggested_at: s.generatedAt,
+    };
+  }
+  if (matched?.category) {
+    return {
+      kind: 'catalog_category',
+      category_id: matched.categoryId ?? null,
+      category: matched.category.slice(0, CATEGORY_CHARS),
       suggested_at: s.generatedAt,
     };
   }
