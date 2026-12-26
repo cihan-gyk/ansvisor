@@ -212,12 +212,10 @@ export async function discardSet(brandId, id, { db = supabaseAdmin } = {}) {
 /** Marks pages a person named as theirs: they stand first in the list. */
 async function markAdded(brandId, rows, db) {
   const ids = rows.filter((row) => !row.added).map((row) => row.id);
-  if (!ids.length) return;
-  const { error } = await db
-    .from('faq_pages')
-    .update({ added: true })
-    .eq('brand_id', brandId)
-    .in('id', ids);
+  // The ids travel in the request's address, which has a limit.
+  const { error } = await selectInChunks(ids, (chunk) =>
+    db.from('faq_pages').update({ added: true }).eq('brand_id', brandId).in('id', chunk),
+  );
   if (error) throw fail('faq_pages update', error);
 }
 
