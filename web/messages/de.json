@@ -20834,7 +20834,18 @@
         },
         "picked": "{count} ausgewählt"
       },
+      "gap": {
+        "badge": "Lücke",
+        "filter": "Lücken",
+        "score": "Wettbewerber {rivals}/{answers} · Sie {you}/{answers}",
+        "tooltip": "Bei „{prompt}“ nannten in den letzten 14 Tagen {rivalAnswers} von {answers} KI-Antworten Wettbewerber ({rivals}) und {you} nannten Sie. Dieser Vorschlag fragt anders nach einem verwandten Bedarf.",
+        "rising": "Steigend",
+        "risingTip": "Steigend bei Google Trends: Das Interesse an „{keyword}“ ist in den letzten 12 Monaten um {change} % gestiegen.",
+        "risingTipNew": "Steigend bei Google Trends: Nach „{keyword}“ wird seit den letzten 12 Monaten gesucht."
+      },
       "from": {
+        "gap": "Lücken",
+        "gapAbout": "Prompts, deren KI-Antworten in den letzten 14 Tagen immer wieder Ihre Wettbewerber und selten Sie nennen. Vorschläge fragen nach einem verwandten Bedarf, nie nach demselben Prompt.",
         "label": "Quelle",
         "all": "Alle Quellen",
         "allHint": "KI-Antworten, Wettbewerber, Search Console, GA und Katalog",
@@ -20858,12 +20869,14 @@
           "ga": "Verbinden Sie Google Analytics und ordnen Sie unter Einstellungen › Integrationen eine Property zu, um Vorschläge aus Ihren Seiten zu erhalten."
         },
         "whyNone": {
+          "gap": "Keine Lücke ist übrig: KI-Antworten nennen Sie oft genug, oder die Vorschläge dazu wurden in den letzten 30 Tagen geschrieben.",
           "gsc": "Jede Search-Console-Suchanfrage ist schon durch Ihre Prompts oder wartende Vorschläge abgedeckt.",
           "ga": "Noch keine Seite mit Umsatz, Conversions oder KI-Besuchen übrig, aus der Vorschläge kommen könnten.",
           "fanout": "Keine Suche, die ChatGPT in den letzten 30 Tagen für Ihre Prompts ausgeführt hat, ist übrig: Der Rest wird getrackt, wartet oder wurde verworfen.",
           "follow_up": "Keine Frage, die ChatGPT in den letzten 30 Tagen nach mindestens zwei Ihrer Antworten vorgeschlagen hat, ist übrig."
         },
         "counts": {
+          "gap": "{count} zu schließen",
           "gsc": "{count, plural, one {# neue Suche} other {# neue Suchen}}",
           "ga": "{count, plural, one {# Seite} other {# Seiten}}",
           "fanout": "{count, plural, one {# Suche} other {# Suchen}}",

@@ -20778,7 +20778,18 @@
         },
         "picked": "已选 {count} 项"
       },
+      "gap": {
+        "badge": "差距",
+        "filter": "差距",
+        "score": "竞争对手 {rivals}/{answers} · 您 {you}/{answers}",
+        "tooltip": "在“{prompt}”上，过去 14 天的 {answers} 条 AI 回答中，{rivalAnswers} 条提到竞争对手（{rivals}），{you} 条提到您。此建议换一种方式询问相近的需求。",
+        "rising": "上升中",
+        "risingTip": "在 Google Trends 上升中：过去 12 个月“{keyword}”的热度上升了 {change}%。",
+        "risingTipNew": "在 Google Trends 上升中：过去 12 个月人们开始搜索“{keyword}”。"
+      },
       "from": {
+        "gap": "差距",
+        "gapAbout": "过去 14 天的 AI 回答中反复提到竞争对手、却很少提到您的提示词。建议会询问相近的需求，绝不重复同一提示词。",
         "label": "来源",
         "all": "所有来源",
         "allHint": "AI 回答、竞争对手、Search Console、GA 和目录",
@@ -20802,12 +20813,14 @@
           "ga": "在 设置 › 集成 中连接 Google Analytics 并映射一个媒体资源，即可从您的页面获得建议。"
         },
         "whyNone": {
+          "gap": "没有剩余的差距：AI 回答已足够多地提到您，或相关建议已在过去 30 天内写出。",
           "gsc": "所有 Search Console 查询都已被您的 Prompt 或待处理建议覆盖。",
           "ga": "暂时没有剩余的、带收入、转化或 AI 访问的页面可用于建议。",
           "fanout": "过去 30 天 ChatGPT 为您的 Prompt 进行的搜索已无剩余：其余的已跟踪、待处理或已忽略。",
           "follow_up": "过去 30 天 ChatGPT 在您至少两条回答后建议的问题已无剩余。"
         },
         "counts": {
+          "gap": "{count} 个待弥补",
           "gsc": "{count} 次新搜索",
           "ga": "{count} 个页面",
           "fanout": "{count} 次搜索",

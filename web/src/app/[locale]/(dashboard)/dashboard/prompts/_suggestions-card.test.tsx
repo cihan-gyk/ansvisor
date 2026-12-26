@@ -1144,6 +1144,7 @@ describe('SuggestionsCard — shopping questions from the catalog (ECOM-003)', (
 
   it('offers each data source with its count, and why one is off behind its (i)', async () => {
     actions.getSuggestionSourceCounts.mockResolvedValue({
+      gap: 12,
       gsc: null,
       ga: 0,
       fanout: 214,
@@ -1166,7 +1167,8 @@ describe('SuggestionsCard — shopping questions from the catalog (ECOM-003)', (
     expect(row('ga').textContent).toContain('None yet');
     expect(row('fanout').getAttribute('role')).toBe('menuitem');
     expect(row('fanout').textContent).toContain('ChatGPT fan-outs');
-    expect(row('fanout').textContent).toContain('New');
+    expect(row('gap').getAttribute('role')).toBe('menuitem');
+    expect(row('gap').textContent).toBe('GapsNew12 to close');
     expect(row('fanout').textContent).toContain('214 searches');
     expect(row('follow_up').textContent).toContain('6 questions');
     expect(actions.getSuggestionSourceCounts).toHaveBeenCalledWith('b1');
@@ -1177,6 +1179,7 @@ describe('SuggestionsCard — shopping questions from the catalog (ECOM-003)', (
     [8, '8 new searches'],
   ])('names Google Search Console, with %i as %s', async (n, label) => {
     actions.getSuggestionSourceCounts.mockResolvedValue({
+      gap: null,
       gsc: n,
       ga: null,
       fanout: null,
@@ -1196,6 +1199,7 @@ describe('SuggestionsCard — shopping questions from the catalog (ECOM-003)', (
 
   it('brings ChatGPT fan-outs in as searched, with no stage to pick', async () => {
     actions.getSuggestionSourceCounts.mockResolvedValue({
+      gap: null,
       gsc: null,
       ga: null,
       fanout: 12,
@@ -1246,6 +1250,39 @@ describe('SuggestionsCard — shopping questions from the catalog (ECOM-003)', (
         .click(),
     );
     expect(toast.error).toHaveBeenLastCalledWith('That source has nothing new to suggest yet.');
+  });
+
+  it('shows the gap a suggestion came from and that its keyword is rising', async () => {
+    const gap: PromptSuggestion = {
+      ...suggestion(4),
+      source: 'gap',
+      sourceData: {
+        promptId: 'p1',
+        gapPrompt: 'Best running shoes for daily use',
+        answers: 6,
+        brandAnswers: 0,
+        rivalAnswers: 5,
+        rivals: ['Rival One', 'Rival Two'],
+        rising: { keyword: 'daily running shoes', change: 34 },
+      },
+    };
+    await show('?source=gap', [gap]);
+    expect(container.textContent).toContain('Rivals 5/6 · You 0/6');
+    const tip = async (label: string) => {
+      const badge = [...container.querySelectorAll<HTMLElement>('[tabindex="0"]')].find(
+        (el) => el.textContent === label,
+      )!;
+      await act(async () => badge.focus());
+      const text = document.body.querySelector('[role="tooltip"]')!.textContent;
+      await act(async () => badge.blur());
+      return text;
+    };
+    expect(await tip('Gap')).toBe(
+      'On “Best running shoes for daily use”, 5 of 6 AI answers in the last 14 days named rivals (Rival One, Rival Two), and 0 named you. This asks a nearby need another way.',
+    );
+    expect(await tip('Rising')).toBe(
+      'Rising on Google Trends: interest in “daily running shoes” is up 34% over the last 12 months.',
+    );
   });
 
   it('marks a fan-out search as ChatGPT ran it, with no Ansvisor Agents label', async () => {

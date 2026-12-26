@@ -20830,7 +20830,18 @@
         },
         "picked": "Selezionati: {count}"
       },
+      "gap": {
+        "badge": "Divario",
+        "filter": "Divari",
+        "score": "Concorrenti {rivals}/{answers} · Tu {you}/{answers}",
+        "tooltip": "Per «{prompt}», {rivalAnswers} risposte IA su {answers} negli ultimi 14 giorni hanno citato concorrenti ({rivals}) e {you} hanno citato te. Questa domanda affronta in altro modo un bisogno vicino.",
+        "rising": "In crescita",
+        "risingTip": "In crescita su Google Trends: l’interesse per «{keyword}» è salito del {change}% negli ultimi 12 mesi.",
+        "risingTipNew": "In crescita su Google Trends: «{keyword}» ha iniziato a essere cercato negli ultimi 12 mesi."
+      },
       "from": {
+        "gap": "Divari",
+        "gapAbout": "prompt le cui risposte IA degli ultimi 14 giorni citano di continuo i tuoi concorrenti e raramente te. I suggerimenti riguardano un bisogno vicino, mai lo stesso prompt.",
         "label": "Fonte",
         "all": "Tutte le fonti",
         "allHint": "Risposte IA, concorrenti, Search Console, GA e catalogo",
@@ -20854,12 +20865,14 @@
           "ga": "Collega Google Analytics e associa una proprietà in Impostazioni › Integrazioni per ricevere suggerimenti dalle tue pagine."
         },
         "whyNone": {
+          "gap": "Non resta nessun divario: le risposte IA ti citano abbastanza spesso oppure i suggerimenti sono stati scritti negli ultimi 30 giorni.",
           "gsc": "Ogni query di Search Console è già coperta dai tuoi prompt o dai suggerimenti in attesa.",
           "ga": "Non resta ancora nessuna pagina con ricavi, conversioni o visite IA da cui suggerire.",
           "fanout": "Non resta nessuna ricerca fatta da ChatGPT per i tuoi prompt negli ultimi 30 giorni: le altre sono monitorate, in attesa o scartate.",
           "follow_up": "Non resta nessuna domanda suggerita da ChatGPT dopo almeno due tue risposte negli ultimi 30 giorni."
         },
         "counts": {
+          "gap": "{count} da colmare",
           "gsc": "{count, plural, one {# nuova ricerca} other {# nuove ricerche}}",
           "ga": "{count, plural, one {# pagina} other {# pagine}}",
           "fanout": "{count, plural, one {# ricerca} other {# ricerche}}",

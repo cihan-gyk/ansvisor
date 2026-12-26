@@ -7,11 +7,13 @@
 export type SuggestionSource = 'all' | 'catalog' | 'picked' | DataSource;
 
 /**
- * A data source a list can come from alone: Search Console, Analytics,
+ * A data source a list can come from alone: the brand's visibility gaps
+ * (owner, 2026-12-27: prompts whose answers name rivals and not the brand),
+ * Search Console, Analytics,
  * ChatGPT's fan-out searches (brought in as searched, with no AI) or its
  * follow-up questions. In the menu's order.
  */
-export const DATA_SOURCES = ['gsc', 'ga', 'fanout', 'follow_up'] as const;
+export const DATA_SOURCES = ['gap', 'gsc', 'ga', 'fanout', 'follow_up'] as const;
 export type DataSource = (typeof DATA_SOURCES)[number];
 
 /**
@@ -19,6 +21,7 @@ export type DataSource = (typeof DATA_SOURCES)[number];
  * where it couldn't be counted.
  */
 export interface DataSourceCounts {
+  gap: number | null;
   gsc: number | null;
   ga: number | null;
   fanout: number | null;

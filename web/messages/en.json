@@ -20809,7 +20809,18 @@
         },
         "picked": "{count} picked"
       },
+      "gap": {
+        "badge": "Gap",
+        "filter": "Gaps",
+        "score": "Rivals {rivals}/{answers} · You {you}/{answers}",
+        "tooltip": "On “{prompt}”, {rivalAnswers} of {answers} AI answers in the last 14 days named rivals ({rivals}), and {you} named you. This asks a nearby need another way.",
+        "rising": "Rising",
+        "risingTip": "Rising on Google Trends: interest in “{keyword}” is up {change}% over the last 12 months.",
+        "risingTipNew": "Rising on Google Trends: people started searching “{keyword}” in the last 12 months."
+      },
       "from": {
+        "gap": "Gaps",
+        "gapAbout": "prompts whose AI answers in the last 14 days keep naming your rivals and rarely you. Suggestions ask a nearby need, never the same prompt.",
         "label": "Source",
         "all": "All sources",
         "allHint": "AI answers, rivals, Search Console, GA and catalog",
@@ -20833,12 +20844,14 @@
           "ga": "Connect Google Analytics and map a property in Settings › Integrations to get suggestions from your pages."
         },
         "whyNone": {
+          "gap": "No gap is left: AI answers name you often enough, or its suggestions were written in the last 30 days.",
           "gsc": "Every Search Console query is already covered by your prompts or waiting suggestions.",
           "ga": "No page with revenue, conversions or AI visits is left to suggest from yet.",
           "fanout": "No search ChatGPT ran for your prompts in the last 30 days is left: the rest are tracked, waiting or dismissed.",
           "follow_up": "No question ChatGPT suggested after at least two of your answers in the last 30 days is left."
         },
         "counts": {
+          "gap": "{count} to close",
           "gsc": "{count, plural, one {# new search} other {# new searches}}",
           "ga": "{count, plural, one {# page} other {# pages}}",
           "fanout": "{count, plural, one {# search} other {# searches}}",

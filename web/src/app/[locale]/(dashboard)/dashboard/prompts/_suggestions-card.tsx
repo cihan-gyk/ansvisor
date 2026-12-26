@@ -30,6 +30,7 @@ import {
   FileUp,
   ScanSearch,
   type LucideIcon,
+  Target,
 } from 'lucide-react';
 import { Filter, Languages } from 'lucide-react';
 import { CollapsedSearch } from '@/components/ui/collapsed-search';
@@ -79,6 +80,7 @@ import {
   fromBusinessHub,
   fromChatGptFanouts,
   fromChatGptFollowUps,
+  fromGap,
   fromCatalog,
   fromKeywordImport,
 } from '@/lib/prompt-suggestion-source';
@@ -157,12 +159,14 @@ type Translate = (key: string, values?: Record<string, string | number>) => stri
 
 /** Each data source's icon in Find New Prompts' source menu, in its label's colour. */
 const DATA_SOURCE_ICONS: Record<DataSource, LucideIcon> = {
+  gap: Target,
   gsc: SearchCheck,
   ga: BarChart3,
   fanout: ScanSearch,
   follow_up: MessageCircleQuestion,
 };
 const DATA_SOURCE_ICON_TONE: Record<DataSource, string> = {
+  gap: LABEL_ICON.gap,
   gsc: LABEL_ICON.searchConsole,
   ga: LABEL_ICON.analytics,
   fanout: LABEL_ICON.chatGptFollowUp,
@@ -176,7 +180,10 @@ const SOURCE_FILTERS = SUGGESTION_SOURCE_FILTERS;
 // Hub's and ChatGPT follow-ups' have their own (catalog.filter,
 // businessHub.filter, chatGptFollowUp.filter).
 const SOURCE_FILTER_LABELS: Record<
-  Exclude<SourceFilter, 'shopping' | 'business_hub' | 'fanout' | 'chatgpt' | 'keyword_import'>,
+  Exclude<
+    SourceFilter,
+    'gap' | 'shopping' | 'business_hub' | 'fanout' | 'chatgpt' | 'keyword_import'
+  >,
   string
 > = {
   all: 'filters.all',
@@ -771,7 +778,9 @@ export function SuggestionsCard({
             ? sourceFilter === 'chatgpt' || suggestions.some(fromChatGptFollowUps)
             : key === 'keyword_import'
               ? sourceFilter === 'keyword_import' || suggestions.some(fromKeywordImport)
-              : true,
+              : key === 'gap'
+                ? sourceFilter === 'gap' || suggestions.some(fromGap)
+                : true,
   );
   const filterLabel = (key: SourceFilter) =>
     key === 'shopping'
@@ -784,7 +793,9 @@ export function SuggestionsCard({
             ? t('chatGptFollowUp.filter')
             : key === 'keyword_import'
               ? t('keywordImport.filter')
-              : t(SOURCE_FILTER_LABELS[key]);
+              : key === 'gap'
+                ? t('gap.filter')
+                : t(SOURCE_FILTER_LABELS[key]);
 
   // Export CSV in the page's header: every open suggestion of the brand, read
   // anew past the list's own read, under the filters shown now (source, stage,
@@ -836,6 +847,7 @@ export function SuggestionsCard({
   const sourceAbout = [
     `${t('from.all')}: ${t('from.allHint')}.`,
     ...(catalogReady ? [`${t('from.catalog')}: ${t('from.catalogHint')}.`] : []),
+    `${t('from.gap')}: ${t('from.gapAbout')}`,
     t('from.dataHint'),
     t('from.gscAbout'),
   ];
@@ -1251,14 +1263,11 @@ export function SuggestionsCard({
                           const name = (
                             <span className="flex min-w-0 flex-1 items-center gap-1.5 text-[13px] font-medium">
                               <span className="truncate">{t(`from.${source}`)}</span>
-                              {/* ChatGPT's searches are the new source (owner, 2026-12-24). */}
-                              {source === 'fanout' && (
+                              {/* Gaps are the new source (owner, 2026-12-27). */}
+                              {source === 'gap' && (
                                 <Badge
                                   variant="outline"
-                                  className={cn(
-                                    'h-4 px-1 text-[10.5px]',
-                                    LABEL_TONE.chatGptFollowUp,
-                                  )}
+                                  className={cn('h-4 px-1 text-[10.5px]', LABEL_TONE.gap)}
                                 >
                                   {t('from.new')}
                                 </Badge>

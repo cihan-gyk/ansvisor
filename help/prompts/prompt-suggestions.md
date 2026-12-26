@@ -1,7 +1,7 @@
 ---
 title: Prompt Suggestions and Track All
 route: /dashboard/prompts/suggestions
-keywords: [locked suggestions, 0 left on your plan, plan limit reached, more questions your buyers ask, upgrade to see suggestions, not now, track on, pick platforms for suggestions, add all platforms, track all progress, pick pages, site pages, catalog only, picked items, start from, pick urls, pick products, pick categories, suggestion source, how many suggestions, suggestion count, 25 50 100, 250 suggestions, bigger list, keep suggestions, earlier suggestions, 200 suggestions, list full, model comparison, product comparison, x vs y, from ai searches, prompt suggestions, data sources, suggestions ready, connect gsc and ga4, first suggestions, add all, clear all, suggested prompts, source filter, product prompts, catalog suggestions, budget prompts, price tiers, where to buy, store questions, generate by topic, edit suggestion, regenerate prompts, suggestion language, discover new areas, new topics, find new topics, new prompts, get prompt ideas, funnel stage, tofu, mofu, bofu, balanced, mixed, find new prompts, list runs low, fill up suggestions, chatgpt follow-up, follow-up questions, export csv, download suggestions, chatgpt fan-outs, fan-out searches, searches chatgpt ran, suggestions from search console only, suggestions from analytics only, source counts, your own keywords, use my keywords]
+keywords: [locked suggestions, 0 left on your plan, plan limit reached, more questions your buyers ask, upgrade to see suggestions, not now, track on, pick platforms for suggestions, add all platforms, track all progress, pick pages, site pages, catalog only, picked items, start from, pick urls, pick products, pick categories, suggestion source, how many suggestions, suggestion count, 25 50 100, 250 suggestions, bigger list, keep suggestions, earlier suggestions, 200 suggestions, list full, model comparison, product comparison, x vs y, from ai searches, prompt suggestions, data sources, suggestions ready, connect gsc and ga4, first suggestions, add all, clear all, suggested prompts, source filter, product prompts, catalog suggestions, budget prompts, price tiers, where to buy, store questions, generate by topic, edit suggestion, regenerate prompts, suggestion language, discover new areas, new topics, find new topics, new prompts, get prompt ideas, funnel stage, tofu, mofu, bofu, balanced, mixed, find new prompts, list runs low, fill up suggestions, chatgpt follow-up, follow-up questions, export csv, download suggestions, chatgpt fan-outs, fan-out searches, searches chatgpt ran, suggestions from search console only, suggestions from analytics only, source counts, visibility gaps, close gaps, rising on google trends, prompts rivals win, your own keywords, use my keywords]
 synonyms: [prompt ideas, recommended prompts, new prompt ideas, suggest queries, ai generate prompts, prompts for a topic, suggestions in the wrong language, prompts in turkish, empty topics from suggestions, top of funnel prompts, bottom of funnel prompts, prompts by buyer stage, more suggestions, suggestions ran out, questions chatgpt suggests, chatgpt next questions, what chatgpt searched, chatgpt web searches as prompts]
 plan: all
 updated: 2026-12-26
@@ -9,20 +9,21 @@ last_checked: 2026-12-23
 owner: Cihan
 app_version: 0.3.0
 approved: true
-sources: [docs/guides/prompts.mdx, web/src/lib/prompts/locked-preview.ts, server/src/lib/catalog-suggestions.js, web/src/lib/label-tones.ts, web/src/lib/actions/discover-topics.ts, web/src/lib/funnel-stages.ts, server/src/lib/follow-up-suggestions.js, server/src/lib/fanout-suggestions.js, server/src/lib/suggestion-source-counts.js]
+sources: [docs/guides/prompts.mdx, web/src/lib/prompts/locked-preview.ts, server/src/lib/catalog-suggestions.js, web/src/lib/label-tones.ts, web/src/lib/actions/discover-topics.ts, web/src/lib/funnel-stages.ts, server/src/lib/follow-up-suggestions.js, server/src/lib/fanout-suggestions.js, server/src/lib/gap-suggestions.js, server/src/lib/suggestion-source-counts.js]
 ---
 **Prompt Suggestions** gives you new prompts to track. Open it from the **Suggestions** tab of the **Prompts** page, after **Tracked**; the number beside it is how many suggestions are waiting. Each refresh writes a list of up to 100 prompt ideas (50 on a plan that tracks up to 50 prompts, but always 100 during the free trial), each with a topic label and a one-line reason. Your first list is written by itself a few minutes after your brand's first results come in; if it isn't there yet, your first visit to **Suggestions** writes it.
 
 ## Where suggestions come from
 
-Suggestions come from six sources. The sources filter (**All sources**) shows one of them, **From your data** for both Google sources and your catalog, or **Ansvisor Agents only**:
+Suggestions come from seven sources. The sources filter (**All sources**) shows one of them, **From your data** for both Google sources and your catalog, or **Ansvisor Agents only**:
 
 - **Ansvisor Agents**: written by AI from your brand and tracking data. They show no estimated AI searches; track one to see its **Demand** level.
-- **Google Search Console**: queries people already search, with their impressions over the last 28 days.
+- **Google Search Console**: queries people search, with impressions over the last 28 days.
 - **Google Analytics (GA4)**: pages that earn revenue or conversions, or already get AI visits, with that evidence on the row.
-- **Product catalog**: for an online shop with a product catalog, shopping questions about its categories and its top products. The **Shopping** filter lists them.
+- **Product catalog**: an online shop's questions about its categories and top products. The **Shopping** filter shows them.
 - **ChatGPT follow-ups**: questions ChatGPT suggests after your answers.
 - **ChatGPT fan-outs**: web searches ChatGPT ran while answering your prompts.
+- **Gaps**: prompts whose AI answers name rivals and rarely you.
 
 When Search Console or Analytics is connected, a share of each refresh is drawn from their data.
 
@@ -38,9 +39,17 @@ While answering your tracked prompts, ChatGPT runs its own web searches. Pick **
 
 Each is marked **ChatGPT fan-outs**, says how many answers searched it, and names a prompt it was searched for. The **ChatGPT fan-outs** filter lists them.
 
+## Close your gaps
+
+A gap is a tracked prompt whose AI answers keep naming your rivals and rarely you: in the last 14 days, rivals in at least half of its answers, you in one in five at most, over two days or more. A single bad day is never a gap.
+
+Pick **Gaps** under **Source** in **Find New Prompts** to get up to three suggestions for each, widest gap first. They ask a nearby need, never the same prompt, and stay on what you offer. Lists from **All sources** draw on your gaps too.
+
+Each is marked **Gap**, with how many answers named rivals and you, such as "Rivals 5/6 · You 0/6". Hover the label for the prompt it came from. **Rising** means its keyword is up on Google Trends over the last 12 months. A gap written from rests for 30 days.
+
 ## Label colours
 
-Each source's label has its own colour: **Google Search Console** green, **Google Analytics (GA4)** orange, **DataForSEO** purple, **Business Hub** teal, and **ChatGPT follow-ups** and **ChatGPT fan-outs** cyan. Your own topic labels and **Product catalog** labels are gold. **Ansvisor Agents** and the goal labels, such as **Capture demand**, stay plain.
+Each source's label has its own colour: **Google Search Console** green, **Google Analytics (GA4)** orange, **Gap** rose, **DataForSEO** purple, **Business Hub** teal, and **ChatGPT follow-ups** and **ChatGPT fan-outs** cyan. Your own topic labels and **Product catalog** labels are gold. **Ansvisor Agents** and the goal labels, such as **Capture demand**, stay plain.
 
 ## Your data sources
 
@@ -111,7 +120,7 @@ A prompt added from suggestions gets its first results with the next daily run.
 
 - **All sources**: your AI answers, rivals, Search Console, GA and the catalog, as before.
 - **Catalog only** (online shops): every suggestion from your catalog's categories and products.
-- **Google Search Console**, **Google Analytics**, **ChatGPT fan-outs** or **ChatGPT follow-ups**: that source alone, with how many items it has. One not connected or with nothing new is faded; its **i** says why.
+- **Gaps**, **Google Search Console**, **Google Analytics**, **ChatGPT fan-outs** or **ChatGPT follow-ups**: that source alone, with how many items it has. One not connected or with nothing new is faded; its **i** says why.
 - **Ansvisor Prompt Data Sets**, marked **Soon**, can't be picked yet.
 
 The choice lasts while the page is open. It uses as much AI as any list, except **ChatGPT fan-outs**, which use none: pick it, then **As ChatGPT searched them**.

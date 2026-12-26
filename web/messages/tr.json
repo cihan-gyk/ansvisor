@@ -20822,7 +20822,18 @@
         },
         "picked": "{count} seçildi"
       },
+      "gap": {
+        "badge": "Boşluk",
+        "filter": "Boşluklar",
+        "score": "Rakipler {rivals}/{answers} · Siz {you}/{answers}",
+        "tooltip": "“{prompt}” için son 14 gündeki {answers} yapay zekâ yanıtından {rivalAnswers} tanesi rakipleri ({rivals}), {you} tanesi sizi andı. Bu öneri yakın bir ihtiyacı başka türlü soruyor.",
+        "rising": "Yükselişte",
+        "risingTip": "Google Trends'te yükselişte: “{keyword}” ilgisi son 12 ayda %{change} arttı.",
+        "risingTipNew": "Google Trends'te yükselişte: “{keyword}” son 12 ayda aranmaya başladı."
+      },
       "from": {
+        "gap": "Boşluklar",
+        "gapAbout": "son 14 gündeki yapay zekâ yanıtlarında rakiplerinizin sık, sizin ise nadiren anıldığınız promptlar. Öneriler yakın bir ihtiyacı sorar, aynı promptu tekrarlamaz.",
         "label": "Kaynak",
         "all": "Tüm kaynaklar",
         "allHint": "Yapay zekâ yanıtları, rakipler, Search Console, GA ve katalog",
@@ -20846,12 +20857,14 @@
           "ga": "Sayfalarınızdan öneri almak için Ayarlar › Entegrasyonlar'da Google Analytics'i bağlayıp bir mülk eşleyin."
         },
         "whyNone": {
+          "gap": "Kapatılacak boşluk kalmadı: yapay zekâ yanıtları sizi yeterince anıyor ya da önerileri son 30 günde yazıldı.",
           "gsc": "Search Console sorgularının hepsi prompt'larınızda ya da bekleyen önerilerde zaten var.",
           "ga": "Henüz öneri alınacak gelir, dönüşüm ya da yapay zekâ ziyareti olan sayfa kalmadı.",
           "fanout": "ChatGPT'nin son 30 günde prompt'larınız için yaptığı aramalardan kalan yok: geri kalanı takipte, bekliyor ya da kaldırıldı.",
           "follow_up": "ChatGPT'nin son 30 günde en az iki cevabınızdan sonra önerdiği sorulardan kalan yok."
         },
         "counts": {
+          "gap": "{count} boşluk",
           "gsc": "{count} yeni arama",
           "ga": "{count} sayfa",
           "fanout": "{count} arama",
