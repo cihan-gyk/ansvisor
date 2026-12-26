@@ -5,6 +5,8 @@ import { useTranslations } from 'next-intl';
 import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport, type UIMessage } from 'ai';
 import type { AgentChartSpec } from '@/components/agent/agent-chart';
+import { CardImageScope } from '@/components/card-image';
+import { AnswerTable } from '@/components/chat/run/answer-table';
 import { AuditResultCard } from '@/components/audit/audit-result-card';
 import type { AgentAuditSpec } from '@/components/agent/agent-chart';
 import dynamic from 'next/dynamic';
@@ -22,7 +24,7 @@ import { isSubscriptionInactive } from '@/lib/api-failure';
 import { takeBackUnansweredTurn } from '@/lib/agent/unanswered-turn';
 import { Link } from '@/i18n/navigation';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { Markdown } from '@/components/ui/markdown';
+import { MARKDOWN_COMPONENTS, Markdown } from '@/components/ui/markdown';
 import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { toast } from 'sonner';
@@ -49,6 +51,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+
+/** An answer's Markdown, its tables with their picture icon. */
+const ANSWER_MARKDOWN = { ...MARKDOWN_COMPONENTS, table: AnswerTable };
 
 interface ConversationRow {
   id: string;
@@ -152,6 +157,8 @@ function AgentChat(props: {
   const t = useTranslations('agent');
   const tc = useTranslations('common');
   const activeBrandId = useBrandStore((s) => s.activeBrandId);
+  // The brand the open chat is about, which may not be the one picked.
+  const chatBrandId = conversations.find((c) => c.id === activeId)?.brand_id ?? undefined;
   const [pendingConfirm, setPendingConfirm] = useState<string | null>(null);
   // A chat turn is an action: a read-only workspace gets the upgrade dialog.
   const { isLocked, openUpgrade } = useUpgradeGate();
@@ -456,9 +463,15 @@ function AgentChat(props: {
             <EmptyState />
           ) : (
             <div className="max-w-3xl mx-auto space-y-6">
-              {messages.map((m) => (
-                <MessageBubble key={m.id} message={m} />
-              ))}
+              <CardImageScope range="" brandId={chatBrandId}>
+                {messages.map((m) => (
+                  <MessageBubble
+                    key={m.id}
+                    message={m}
+                    live={status === 'streaming' && m === messages.at(-1)}
+                  />
+                ))}
+              </CardImageScope>
               {(status === 'submitted' || status === 'streaming') && (
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -502,7 +515,14 @@ function AgentChat(props: {
   );
 }
 
-function MessageBubble({ message }: { message: UIMessage }) {
+function MessageBubble({
+  message,
+  live,
+}: {
+  message: UIMessage;
+  /** Its text is still being written. */
+  live: boolean;
+}) {
   const t = useTranslations('agent');
   const isUser = message.role === 'user';
   const [copied, setCopied] = useState(false);
@@ -547,12 +567,14 @@ function MessageBubble({ message }: { message: UIMessage }) {
               );
             }
             return (
-              <Markdown
-                key={i}
-                className="prose prose-sm dark:prose-invert max-w-none [&>*:first-child]:mt-0 [&>*:last-child]:mb-0"
-              >
-                {part.text}
-              </Markdown>
+              <CardImageScope key={i} range={live ? null : undefined}>
+                <Markdown
+                  components={ANSWER_MARKDOWN}
+                  className="prose prose-sm dark:prose-invert max-w-none [&>*:first-child]:mt-0 [&>*:last-child]:mb-0"
+                >
+                  {part.text}
+                </Markdown>
+              </CardImageScope>
             );
           }
           if (part.type === 'tool-render_chart') {
@@ -719,8 +741,9 @@ function ChartToolPart({ part }: { part: UIMessage['parts'][number] }) {
     );
   }
 
-  return <AgentChart spec={spec} />;
+  return <AgentChart spec={spec} done={toolPart.output !== undefined} />;
 }
+
 function AuditToolPart({ part }: { part: UIMessage['parts'][number] }) {
   const toolPart = part as unknown as {
     type: string;
@@ -750,7 +773,7 @@ function AuditToolPart({ part }: { part: UIMessage['parts'][number] }) {
     );
   }
 
-  return <AuditResultCard audit={audit} />;
+  return <AuditResultCard audit={audit} done={toolPart.output !== undefined} />;
 }
 
 function EmptyState() {

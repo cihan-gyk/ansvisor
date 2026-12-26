@@ -15,6 +15,8 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { useTranslations } from 'next-intl';
+import { CardImage } from '@/components/card-image';
 import type { ScoreRange } from '@/lib/audit/score-range';
 
 /**
@@ -105,11 +107,41 @@ const TOOLTIP_STYLE = {
   color: 'var(--foreground)',
 } as const;
 
-export function AgentChart({ spec }: { spec: AgentChartSpec }) {
+export function AgentChart({
+  spec,
+  done = true,
+}: {
+  spec: AgentChartSpec;
+  /** The whole chart is in: before that, half of it can't be saved as a picture. */
+  done?: boolean;
+}) {
+  const t = useTranslations('cardImage');
+  const chartRef = useRef<HTMLDivElement>(null);
   return (
-    <div className="my-3 rounded-lg border bg-card p-4">
-      {spec.title && <p className="mb-3 text-xs font-medium text-foreground/80">{spec.title}</p>}
-      <ChartContainer height={CHART_HEIGHT}>{(width) => renderChart(spec, width)}</ChartContainer>
+    <div data-card="box" className="my-3 rounded-lg border bg-card p-4">
+      {(spec.title || done) && (
+        <div className="mb-3 flex min-h-6 items-center gap-2">
+          {spec.title && (
+            <p
+              data-card-image="skip"
+              className="min-w-0 flex-1 text-xs font-medium text-foreground/80"
+            >
+              {spec.title}
+            </p>
+          )}
+          {done && (
+            <CardImage
+              card="chat-chart"
+              title={spec.title || t('answer')}
+              chartRef={chartRef}
+              className="ms-auto"
+            />
+          )}
+        </div>
+      )}
+      <div ref={chartRef}>
+        <ChartContainer height={CHART_HEIGHT}>{(width) => renderChart(spec, width)}</ChartContainer>
+      </div>
     </div>
   );
 }

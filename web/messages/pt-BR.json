@@ -5687,6 +5687,7 @@
     "failed": "Não foi possível baixar o gráfico. Tente novamente."
   },
   "cardImage": {
+    "answer": "De uma resposta do Chat",
     "figures": "Números principais",
     "label": "Salvar como imagem",
     "png": "Baixar PNG",

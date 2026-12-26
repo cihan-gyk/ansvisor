@@ -1992,6 +1992,9 @@
       "route": "/dashboard/chat",
       "keywords": [
         "chat",
+        "save table as picture",
+        "chart as picture",
+        "copy table image",
         "chats by brand",
         "other brand chats",
         "all brands",
@@ -2243,7 +2246,7 @@
         "ask ansvisor"
       ],
       "plan": "all",
-      "updated": "2026-12-25",
+      "updated": "2026-12-26",
       "sections": [
         {
           "heading": null,
@@ -2520,6 +2523,10 @@
         {
           "heading": "Copy, download or save an answer",
           "text": "Under every finished answer, buttons show their names; in the narrow side panel, point at them:\n\n- **Copy** copies the answer, with its formatting where you paste it.\n- **Download** gives the answer as **Markdown**, **Word** or **PDF**, and as **CSV** or **Excel** when it has a table (one sheet per table). The file is named after your question and the day, and it carries when the answer was made and how fresh its data was. Downloads aren't kept and use no AI.\n- **Save to Files** keeps the answer for your whole workspace; it then reads **In Files**. Saved answers count toward your workspace's storage: 1 GB in the free trial, 5 GB on Starter, 25 GB on Growth, and what your contract says on Enterprise. When storage is full, the answer isn't saved, and the button says so.\n\nEvery role can copy, download and save answers it can open."
+        },
+        {
+          "heading": "Save a table or chart as a picture",
+          "text": "A table, a chart and a Site Audit card in a finished answer have a small download icon at their top right. Click it for **Download PNG** or **Copy image**, to paste it into a deck or a message. The picture shows the brand the chat is about. See **Save a card or chart as a picture** for what else is on it."
         },
         {
           "heading": "What Chat makes",

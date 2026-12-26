@@ -5685,6 +5685,7 @@
     "failed": "De grafiek kon niet worden gedownload. Probeer het opnieuw."
   },
   "cardImage": {
+    "answer": "Uit een Chat-antwoord",
     "figures": "Kerncijfers",
     "label": "Opslaan als afbeelding",
     "png": "PNG downloaden",

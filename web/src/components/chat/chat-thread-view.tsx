@@ -958,6 +958,7 @@ export function ChatThreadView({
               >
                 <Answer
                   turn={turn}
+                  brandId={brandId ?? undefined}
                   now={now}
                   reconnecting={reconnecting && turn === last}
                   onApprove={(dontAskAgain, form) => answer(turn, 'approve', dontAskAgain, form)}
@@ -1140,6 +1141,7 @@ export function ChatThreadView({
 /** One answer: its run as it works, with the cards it waits on or was refused with. */
 function Answer({
   turn,
+  brandId,
   now,
   reconnecting,
   onApprove,
@@ -1156,6 +1158,8 @@ function Answer({
   onOpenHere,
 }: {
   turn: Turn;
+  /** The chat's brand. */
+  brandId?: string;
   now: number;
   reconnecting: boolean;
   /** form: an editable card's values (W3-02). */
@@ -1304,6 +1308,7 @@ function Answer({
       run={run}
       workingMs={workingMs}
       timezone={turn.timezone}
+      brandId={brandId}
       reconnecting={reconnecting}
       onRetry={onRetry}
       onUseAnsvisorLimit={onUseAnsvisorLimit}

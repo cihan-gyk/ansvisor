@@ -5685,6 +5685,7 @@
     "failed": "Impossibile scaricare il grafico. Riprova."
   },
   "cardImage": {
+    "answer": "Da una risposta della Chat",
     "figures": "Dati principali",
     "label": "Salva come immagine",
     "png": "Scarica PNG",

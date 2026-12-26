@@ -5664,6 +5664,7 @@
     "failed": "The chart couldn't be downloaded. Try again."
   },
   "cardImage": {
+    "answer": "From a Chat answer",
     "figures": "Key figures",
     "label": "Save as a picture",
     "png": "Download PNG",

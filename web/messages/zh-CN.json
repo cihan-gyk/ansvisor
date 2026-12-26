@@ -5633,6 +5633,7 @@
     "failed": "无法下载图表，请重试。"
   },
   "cardImage": {
+    "answer": "来自 Chat 的回答",
     "figures": "关键数据",
     "label": "保存为图片",
     "png": "下载 PNG",

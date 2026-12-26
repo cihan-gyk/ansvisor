@@ -60,7 +60,6 @@ const PART_OF: Record<string, string> = {
 
 /** Pages whose turn is still to come, by the step of #3892 that brings them. Only gets shorter. */
 const LATER: Record<string, string[]> = {
-  '5: Chat': ['components/agent/agent-chart.tsx'],
   '6: dashboards and Portfolio': ['portfolio/_work-tab.tsx', 'portfolio/page.tsx'],
   '7: Reports and Ads': [
     'ads/_campaigns.tsx',
