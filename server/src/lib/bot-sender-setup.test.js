@@ -7,6 +7,7 @@ import {
   LOGPUSH_FIELDS,
   akamaiDataStream,
   cloudFrontFirehose,
+  googleCloudPubSub,
   logpushJob,
   vercelDrain,
 } from './bot-sender-setup.js';
@@ -137,5 +138,20 @@ describe('cloudFrontFirehose (#2166)', () => {
         country: 'US',
       },
     ]);
+  });
+});
+
+describe('googleCloudPubSub (#2168)', () => {
+  it('gives the secret as the audience, never in the address, and a filter of the bot list', () => {
+    const setup = googleCloudPubSub(sender);
+    expect(setup.endpoint).toBe('https://api.example/bots/ingest');
+    expect(setup.audience).toBe('abot_s3cret');
+    const [resource, agents] = setup.logFilter.split('\n');
+    expect(resource).toBe('resource.type="http_load_balancer"');
+    expect(agents).toBe(
+      `httpRequest.userAgent:(${AI_BOTS.map((b) => `"${b.userAgent}"`).join(' OR ')})`,
+    );
+    // Cloud Logging's limit for a sink's filter.
+    expect(setup.logFilter.length).toBeLessThan(20_000);
   });
 });

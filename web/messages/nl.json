@@ -18796,6 +18796,8 @@
       "copyAccessKey": "Toegangssleutel",
       "copyCloudFrontFields": "Te selecteren logvelden",
       "cloudFrontSettings": "Firehose-stream in {region}. Inhoudscodering: GZIP. Buffer: {size} MiB, {interval} seconden. CloudFront-uitvoerformaat: JSON.",
+      "copyAudience": "Audience (doelgroep)",
+      "copyLogFilter": "Insluitingsfilter",
       "vercelFormat": "Indeling: JSON. Logbronnen: {sources}.",
       "done": "Klaar",
       "kinds": {
@@ -18833,6 +18835,11 @@
           "name": "AWS CloudFront",
           "what": "CloudFront stuurt de standaardlogs van je distributie via Amazon Data Firehose over HTTPS naar Ansvisor; alleen AI-bots met een geverifieerde user agent en bron-IP tellen mee.",
           "cost": "AWS rekent CloudFront-logaflevering en Firehose af op volume. Alle binnenkomende logrecords tellen mee voor de maandelijkse limiet voor ruwe logs, ook verzoeken die geen AI-bots zijn."
+        },
+        "google_cloud_pubsub": {
+          "name": "Google Cloud CDN",
+          "what": "Een Cloud Logging-sink stuurt de AI-botverzoeken aan uw load balancer via Pub/Sub over HTTPS naar Ansvisor; alleen AI-bots met een geverifieerde user agent en bron-IP tellen mee.",
+          "cost": "Google rekent verzoeklogs en Pub/Sub af op volume. Het filter stuurt alleen verzoeken die een AI-bot noemen, dus alleen die tellen mee voor de maandelijkse limiet voor ruwe logs."
         },
         "log_webhook": {
           "name": "Elke server (webhook)",
@@ -18876,6 +18883,14 @@
           "Schakel in de AWS-console over naar US East (N. Virginia) en maak een Amazon Data Firehose-stream met Direct PUT als bron en HTTP endpoint als bestemming.",
           "Plak de endpoint-URL en toegangssleutel hieronder, zet de inhoudscodering op GZIP en de buffer zoals hieronder, en kies een S3-bucket voor mislukte afleveringen.",
           "Open in CloudFront het tabblad Logging van je distributie, voeg een Amazon Data Firehose-bestemming toe en kies die stream. Zet het uitvoerformaat op JSON en selecteer de logvelden hieronder."
+        ],
+        "google_cloud_pubsub": [
+          "Open in Google Cloud Load balancing, bewerk uw load balancer en zet voor elke backendservice Enable logging aan, met een samplefrequentie van 1. Backendbuckets worden al gelogd.",
+          "Maak in Pub/Sub een onderwerp (topic) en schakel Add a default subscription uit.",
+          "Open in Logging de Log Router en maak een sink. Kies Pub/Sub topic als bestemming, selecteer het onderwerp en plak het insluitingsfilter hieronder.",
+          "Open in IAM & Admin Service Accounts en maak een serviceaccount in hetzelfde project. Het heeft geen rollen nodig.",
+          "Maak in Pub/Sub een abonnement (subscription) op het onderwerp. Kies Push als leveringstype met de eindpunt-URL hieronder, zet Enable authentication aan, kies het serviceaccount en plak de audience hieronder. Vraagt Google om een rol toe te kennen, klik dan op Grant.",
+          "Kies onder Expiration period Never expire en onder Retry policy exponentiële backoff. Maak daarna het abonnement."
         ],
         "log_webhook": [
           "Voeg in uw log-shipper (Vector, Fluent Bit, Logstash of uw eigen script) een HTTP-uitvoer toe die via POST naar het onderstaande eindpunt verstuurt.",
@@ -27776,7 +27791,6 @@
           "payload": "Verzenden naar CMS als conceptdocumenten.",
           "directus": "Verzenden naar CMS als conceptitems.",
           "posthog": "Productgebruikssignalen naast kansen voor AI Search.",
-          "google-cloud-cdn": "AI-botbezoeken uit uw CDN-logs.",
           "zapier": "Koppel Ansvisor aan duizenden apps."
         }
       },

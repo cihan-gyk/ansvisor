@@ -25,6 +25,8 @@ export type BotConnectionKind =
   | 'akamai_datastream'
   // AWS CloudFront standard logs v2 through Amazon Data Firehose (#2166, 00700).
   | 'cloudfront_firehose'
+  // Google Cloud CDN's request logs through a Pub/Sub push subscription (#2168, 00729).
+  | 'google_cloud_pubsub'
   // A generic sender of JSON lines (#2170, 00492).
   | 'log_webhook';
 
@@ -95,6 +97,8 @@ export interface NewBotConnection {
     outputFormat: string;
     fields: string[];
   } | null;
+  /** The audience is the connection's secret: Pub/Sub sends it in the token it signs in with. */
+  googleCloudPubSub: { endpoint: string; audience: string; logFilter: string } | null;
 }
 
 /** The API's stable code (plan_limit, or another it sends) and status, for the browser to say it in the person's language (LOC-008). */
@@ -185,6 +189,7 @@ export async function createBotConnection(
     netlifyDrain: (b.netlifyDrain as NewBotConnection['netlifyDrain']) ?? null,
     akamaiStream: (b.akamaiStream as NewBotConnection['akamaiStream']) ?? null,
     cloudFrontFirehose: (b.cloudFrontFirehose as NewBotConnection['cloudFrontFirehose']) ?? null,
+    googleCloudPubSub: (b.googleCloudPubSub as NewBotConnection['googleCloudPubSub']) ?? null,
   };
 }
 

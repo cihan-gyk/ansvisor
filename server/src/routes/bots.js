@@ -39,6 +39,7 @@ import {
   FASTLY_LOG_FORMAT,
   akamaiDataStream,
   cloudFrontFirehose,
+  googleCloudPubSub,
   logpushJob,
   netlifyLogDrain,
   vercelDrain,
@@ -176,6 +177,8 @@ router.post('/connections/:brandId', async (req, res) => {
       akamaiStream: kind === 'akamai_datastream' ? akamaiDataStream({ endpoint, secret }) : null,
       cloudFrontFirehose:
         kind === 'cloudfront_firehose' ? cloudFrontFirehose({ endpoint, secret }) : null,
+      googleCloudPubSub:
+        kind === 'google_cloud_pubsub' ? googleCloudPubSub({ endpoint, secret }) : null,
     });
   } catch (error) {
     return fail(req, res, error, 'create the AI bot connection');

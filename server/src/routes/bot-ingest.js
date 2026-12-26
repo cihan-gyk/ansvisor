@@ -1,9 +1,10 @@
 /**
  * POST /bots/ingest — AI-bot requests from a brand's own edge (AT-010, spec
  * §6.1). Public, outside /api: the sender is the customer's Cloudflare,
- * Vercel, Fastly, Netlify, Akamai or AWS (CloudFront through Firehose),
- * authenticated by its connection secret (Authorization: Bearer, Basic
- * authentication's password for Akamai, or Firehose's access key header)
+ * Vercel, Fastly, Netlify, Akamai, AWS (CloudFront through Firehose) or
+ * Google Cloud (Cloud CDN through Pub/Sub), authenticated by its connection
+ * secret (Authorization: Bearer, Basic authentication's password for Akamai,
+ * the audience of Pub/Sub's token, or Firehose's access key header)
  * before its body is read, so a caller without one can't make the server
  * take in 20 MB. The body is read by the connection's kind
  * (bot-log-formats.js): a Worker's JSON batch, a Logpush file, a Vercel
@@ -27,7 +28,7 @@ import {
   logFileHash,
   logFileRead,
 } from '../lib/bot-ingest.js';
-import { LogTooLargeError, readSenderBody } from '../lib/bot-log-formats.js';
+import { LogTooLargeError, deliveryBytes, readSenderBody } from '../lib/bot-log-formats.js';
 import { logger } from '../lib/logger.js';
 import { botIngestLimiter } from '../middleware/rate-limiter.js';
 import { botSenderCredential, markBotSenderVerified } from '../middleware/verified-tokens.js';
@@ -55,14 +56,35 @@ export const NOT_STORED = { received: 0, verified: 0, stored: 0, inactive: true 
  * (whether it has is remembered a few minutes, active-subscriptions.js).
  */
 /**
+ * A JWT's audience, or null for anything else. Pub/Sub's push subscriptions
+ * (#2168) send no custom header, but sign in with a token whose audience the
+ * person sets: the connection's secret. Its signature isn't checked: who can
+ * name the secret has it, which is all any other sender proves too.
+ */
+function tokenAudience(token) {
+  const claims = /^[\w-]+\.([\w-]+)\.[\w-]+$/.exec(token)?.[1];
+  if (!claims) return null;
+  try {
+    const { aud } = JSON.parse(Buffer.from(claims, 'base64url').toString('utf8'));
+    return typeof aud === 'string' ? aud.trim() : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * The connection secret from an Authorization header: a bearer token, or the
  * password of Basic authentication, for a sender that can't set a custom
- * Authorization header (Akamai DataStream 2, #2165).
+ * Authorization header (Akamai DataStream 2, #2165), or the audience of the
+ * token a Google Pub/Sub push subscription signs in with (#2168).
  */
 export function senderSecret(authorization) {
   const header = typeof authorization === 'string' ? authorization.trim() : '';
   const basic = /^Basic\s+(\S+)$/i.exec(header);
-  if (!basic) return header.replace(/^Bearer\s+/i, '');
+  if (!basic) {
+    const token = header.replace(/^Bearer\s+/i, '');
+    return tokenAudience(token) ?? token;
+  }
   const decoded = Buffer.from(basic[1], 'base64').toString('utf8');
   const colon = decoded.indexOf(':');
   return colon === -1 ? '' : decoded.slice(colon + 1);
@@ -112,7 +134,7 @@ router.post('/bots/ingest', firehoseAnswer, botIngestLimiter, sender, body, asyn
   const { connection } = res.locals;
   try {
     const worker = connection.kind === 'cloudflare_worker';
-    const hash = worker ? null : logFileHash(req.body);
+    const hash = worker ? null : logFileHash(deliveryBytes(connection.kind, req.body));
     // Answered with 200 so the sender stops sending what was read.
     const duplicate = { received: 0, verified: 0, stored: 0, duplicate: true };
     if (!worker && (await logFileRead(connection, hash))) return res.json(duplicate);

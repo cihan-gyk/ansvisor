@@ -53,6 +53,7 @@ const KINDS: BotConnectionKind[] = [
   'netlify_log_drain',
   'akamai_datastream',
   'cloudfront_firehose',
+  'google_cloud_pubsub',
   'log_webhook',
 ];
 
@@ -200,6 +201,14 @@ function SetupSteps({ created }: { created: NewBotConnection }) {
               interval: created.cloudFrontFirehose.bufferIntervalSeconds,
             })}
           </p>
+        </>
+      )}
+      {kind === 'google_cloud_pubsub' && created.googleCloudPubSub && (
+        // In the order the steps ask for them.
+        <>
+          <CopyBlock label={t('copyLogFilter')} value={created.googleCloudPubSub.logFilter} />
+          <CopyBlock label={t('copyEndpoint')} value={created.googleCloudPubSub.endpoint} />
+          <CopyBlock label={t('copyAudience')} value={created.googleCloudPubSub.audience} />
         </>
       )}
     </div>

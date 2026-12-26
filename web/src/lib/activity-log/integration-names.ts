@@ -31,6 +31,7 @@ export const INTEGRATION_NAMES: Readonly<Record<string, string>> = {
   netlify_log_drain: 'Netlify',
   akamai_datastream: 'Akamai DataStream',
   cloudfront_firehose: 'AWS CloudFront',
+  google_cloud_pubsub: 'Google Cloud CDN',
   // The daily export (warehouse_exports).
   s3: 'Amazon S3',
   gcs: 'Google Cloud Storage',

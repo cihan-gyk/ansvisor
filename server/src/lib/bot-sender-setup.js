@@ -14,7 +14,10 @@
  *     server verifies and filters them, under the raw-record cap.
  *
  *   * an Amazon Data Firehose HTTP endpoint for CloudFront standard logs v2
- *     (cloudFrontFirehose, #2166), with the secret as the access key.
+ *     (cloudFrontFirehose, #2166), with the secret as the access key;
+ *   * a Cloud Logging sink's filter and a Pub/Sub push subscription for Google
+ *     Cloud CDN (googleCloudPubSub, #2168), with the secret as the audience
+ *     of the token Pub/Sub signs in with.
  *
  * The Worker (option A) is bot-worker-script.js.
  */
@@ -158,4 +161,27 @@ export function cloudFrontFirehose({ endpoint, secret }) {
     outputFormat: 'JSON',
     fields: CLOUDFRONT_LOG_FIELDS,
   };
+}
+
+/**
+ * The Cloud Logging filter of the sink (#2168): the load balancers' request
+ * logs whose user agent names a bot on the list, so nobody else's request
+ * leaves the customer's project or is billed by Pub/Sub. `:` is Logging's
+ * "contains", in any letter case; Google allows a filter 20,000 characters.
+ */
+export function googleCloudLogFilter() {
+  const agents = AI_BOTS.map((bot) => `"${bot.userAgent}"`).join(' OR ');
+  return `resource.type="http_load_balancer"\nhttpRequest.userAgent:(${agents})`;
+}
+
+/**
+ * Google Cloud CDN through Cloud Logging and Pub/Sub (#2168): a log sink to a
+ * topic, and a push subscription on it, all made in the Google Cloud console.
+ * A push subscription sends no custom header. It can sign in with a token
+ * whose audience the person sets, sent as `Authorization: Bearer <JWT>`: the
+ * secret goes there (routes/bot-ingest.js), not in the endpoint's address,
+ * which servers and proxies write to their request logs.
+ */
+export function googleCloudPubSub({ endpoint, secret }) {
+  return { endpoint, audience: secret, logFilter: googleCloudLogFilter() };
 }

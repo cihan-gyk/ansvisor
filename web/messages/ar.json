@@ -18781,6 +18781,8 @@
       "copyAccessKey": "مفتاح الوصول",
       "copyCloudFrontFields": "حقول السجل المطلوب تحديدها",
       "cloudFrontSettings": "تدفق Firehose في {region}. ترميز المحتوى: GZIP. المخزن المؤقت: {size} MiB، {interval} ثانية. تنسيق إخراج CloudFront: ‏JSON.",
+      "copyAudience": "Audience (الجمهور)",
+      "copyLogFilter": "مرشّح التضمين",
       "vercelFormat": "التنسيق: JSON. مصادر السجلات: {sources}.",
       "done": "تم",
       "kinds": {
@@ -18818,6 +18820,11 @@
           "name": "AWS CloudFront",
           "what": "يرسل CloudFront السجلات القياسية لتوزيعك إلى Ansvisor عبر HTTPS من خلال Amazon Data Firehose؛ ولا تُحتسب إلا روبوتات الذكاء الاصطناعي ذات وكيل المستخدم وعنوان IP المصدر الموثّقين.",
           "cost": "تحتسب AWS تكلفة تسليم سجلات CloudFront وFirehose حسب الحجم. تُحتسب كل سجلات السجل الواردة ضمن الحد الشهري للسجلات الخام، بما فيها الطلبات التي ليست من روبوتات الذكاء الاصطناعي."
+        },
+        "google_cloud_pubsub": {
+          "name": "Google Cloud CDN",
+          "what": "ترسل وجهة تصدير في Cloud Logging طلبات روبوتات الذكاء الاصطناعي الواردة إلى موازن التحميل لديك إلى Ansvisor عبر HTTPS من خلال Pub/Sub؛ ولا تُحتسب إلا روبوتات الذكاء الاصطناعي ذات وكيل المستخدم وعنوان IP المصدر الموثّقين.",
+          "cost": "تحتسب Google تكلفة سجلات الطلبات وPub/Sub حسب الحجم. لا يرسل المرشّح إلا الطلبات التي تذكر اسم روبوت ذكاء اصطناعي، لذا لا يُحتسب غيرها ضمن الحد الشهري للسجلات الخام."
         },
         "log_webhook": {
           "name": "أي خادم (webhook)",
@@ -18861,6 +18868,14 @@
           "في وحدة تحكم AWS، انتقل إلى US East (N. Virginia) وأنشئ تدفق Amazon Data Firehose يكون مصدره Direct PUT ووجهته HTTP endpoint.",
           "الصق عنوان URL لنقطة النهاية ومفتاح الوصول أدناه، واضبط ترميز المحتوى على GZIP والمخزن المؤقت على القيم أدناه، واختر حاوية S3 لعمليات التسليم الفاشلة.",
           "في CloudFront، افتح علامة التبويب Logging لتوزيعك، وأضف وجهة Amazon Data Firehose واختر ذلك التدفق. اضبط تنسيق الإخراج على JSON وحدّد حقول السجل أدناه."
+        ],
+        "google_cloud_pubsub": [
+          "في Google Cloud، افتح Load balancing وعدّل موازن التحميل وفعّل Enable logging بمعدل أخذ عينات 1 لكل خدمة خلفية. أما حاويات الخلفية فتُسجَّل تلقائيًا.",
+          "في Pub/Sub، أنشئ موضوعًا (topic) وألغِ تحديد Add a default subscription.",
+          "في Logging، افتح Log Router وأنشئ وجهة تصدير (sink). اختر Pub/Sub topic كوجهة وحدّد الموضوع، ثم الصق مرشّح التضمين أدناه.",
+          "في IAM & Admin، افتح Service Accounts وأنشئ حساب خدمة في المشروع نفسه. لا يحتاج إلى أي أدوار.",
+          "عُد إلى Pub/Sub وأنشئ اشتراكًا في الموضوع. اختر Push كنوع التسليم مع عنوان URL لنقطة النهاية أدناه، وفعّل Enable authentication، واختر حساب الخدمة والصق قيمة Audience أدناه. إذا طلبت Google منح دور، فانقر على Grant.",
+          "ضمن Expiration period اختر Never expire، وضمن Retry policy اختر التراجع الأسّي، ثم أنشئ الاشتراك."
         ],
         "log_webhook": [
           "في أداة شحن السجلات الخاصة بك (Vector أو Fluent Bit أو Logstash أو نصك البرمجي الخاص)، أضف مخرجات HTTP تُرسل طلبات POST إلى نقطة النهاية أدناه.",
@@ -27761,7 +27776,6 @@
           "payload": "الإرسال إلى CMS كمستندات مسودة.",
           "directus": "الإرسال إلى CMS كعناصر مسودة.",
           "posthog": "إشارات استخدام المنتج بجانب فرص AI Search.",
-          "google-cloud-cdn": "زيارات روبوتات الذكاء الاصطناعي من سجلات CDN لديك.",
           "zapier": "اربط Ansvisor بآلاف التطبيقات."
         }
       },

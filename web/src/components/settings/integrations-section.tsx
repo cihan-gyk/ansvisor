@@ -135,6 +135,7 @@ import {
   GUIDE_INTEGRATIONS,
   REPO_TOOLS_URL,
   SEARCH_WORDS,
+  guidePlan,
   type GuideIntegration,
   type GuideLine,
 } from '@/config/integrations-guides';
@@ -980,7 +981,8 @@ export function IntegrationsSection() {
               {visibleGuides.map((item) => {
                 const GuideIcon = GUIDE_ICONS[item.line] ?? Globe;
                 const external = item.guide !== undefined || item.repo !== undefined;
-                const needsPlan = item.enterprise === true && isCloud && ownPlanId !== 'enterprise';
+                const plan = isCloud ? guidePlan(item) : null;
+                const needsPlan = plan !== null && ownPlanId !== plan && ownPlanId !== 'enterprise';
                 const mark = (
                   <IntegrationMark
                     name={item.name}
@@ -1019,7 +1021,7 @@ export function IntegrationsSection() {
                     mark={mark}
                     badge={
                       needsPlan
-                        ? tCards('status.planNeeded', { plan: PLANS.enterprise.name })
+                        ? tCards('status.planNeeded', { plan: PLANS[plan].name })
                         : tCards('builtIn.available')
                     }
                     quiet={needsPlan}

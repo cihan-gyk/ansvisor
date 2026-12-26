@@ -163,7 +163,7 @@ The suggested redirect is a working page: a **Similar page**, **The page above i
 
 ### AI bots reading your site
 
-From your own Cloudflare, Vercel, Fastly, Netlify, Akamai, AWS CloudFront or any server's logs. Only verified bots count: the user agent and the operator's published IP ranges must both match. Today that's OpenAI's GPTBot, OAI-SearchBot and ChatGPT-User, Anthropic's ClaudeBot, Claude-SearchBot and Claude-User, Perplexity's PerplexityBot and Perplexity-User, DuckDuckGo's DuckAssistBot, and Mistral's MistralAI-Index and MistralAI-User.
+From your own Cloudflare, Vercel, Fastly, Netlify, Akamai, AWS CloudFront, Google Cloud CDN or any server's logs. Only verified bots count: the user agent and the operator's published IP ranges must both match. Today that's OpenAI's GPTBot, OAI-SearchBot and ChatGPT-User, Anthropic's ClaudeBot, Claude-SearchBot and Claude-User, Perplexity's PerplexityBot and Perplexity-User, DuckDuckGo's DuckAssistBot, and Mistral's MistralAI-Index and MistralAI-User.
 
 - **By bot type** — hits, pages read and last seen for **Training**, **Search index** and **User fetch**, with the bots under each.
 - **Pages AI bots read** — hits per page, and when each type last read it.
@@ -183,6 +183,7 @@ Bot counts are kept by UTC day, so the 24-hour range reads yesterday and today (
     - **Vercel Drain** — Vercel sends your request logs; Ansvisor keeps the AI bots and drops the rest. Vercel Pro and Enterprise only.
     - **Fastly HTTPS log stream** — Fastly sends request logs to Ansvisor over HTTPS; Ansvisor keeps only verified AI bots. All incoming records count toward the monthly raw-log cap.
     - **AWS CloudFront** — CloudFront sends its standard logs through Amazon Data Firehose to Ansvisor over HTTPS; Ansvisor keeps only verified AI bots. All incoming records count toward the monthly raw-log cap. See [AWS CloudFront](#aws-cloudfront).
+    - **Google Cloud CDN** — a Cloud Logging sink sends only your load balancer's AI-bot requests through Pub/Sub to Ansvisor over HTTPS, so only those count toward the monthly raw-log cap. See [Google Cloud CDN](#google-cloud-cdn).
     - **Any server (webhook)** — your own log shipper (Vector, Fluent Bit, Logstash or a script) posts your access log as JSON lines; Ansvisor keeps the AI bots and drops the rest. See [Send logs from any server](#send-logs-from-any-server).
 
     Each option says what it costs on your own bill before you connect. None of them changes your site's speed.
@@ -249,6 +250,32 @@ CloudFront sends its logs through [Amazon Data Firehose](https://docs.aws.amazon
 3. In CloudFront, open your distribution's **Logging** tab and add a [standard log destination](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/standard-logging.html) of type **Amazon Data Firehose**, with that stream. Set the output format to **JSON** and, under **Field selection**, select `timestamp(ms)`, `c-ip`, `cs(User-Agent)`, `x-host-header`, `cs-uri-stem`, `cs-uri-query`, `sc-status` and `c-country`.
 
 Firehose sends the access key in its `X-Amz-Firehose-Access-Key` header, and Ansvisor answers each delivery with its request ID, as Firehose requires. CloudFront delivers standard logs within an hour or so. It sends every request log; all records count toward the monthly raw-log cap, and AWS bills the log delivery and Firehose by volume. Ansvisor stores only requests whose user agent and source IP match a known AI bot and its published ranges. Firehose only delivers to HTTPS on port 443, so a self-hosted API needs a public HTTPS address.
+
+#### Google Cloud CDN
+
+Choose **Google Cloud CDN** in the connection dialog. **Create connection** shows an inclusion filter, the endpoint and an audience to copy. The audience is the connection's secret and is shown once; if it is lost, revoke the connection and create another.
+
+Cloud CDN's requests are in your external Application Load Balancer's logs. A [Cloud Logging sink](https://docs.cloud.google.com/logging/docs/export/configure_export_v2) routes the AI bots' requests to a Pub/Sub topic, and a [push subscription](https://docs.cloud.google.com/pubsub/docs/create-push-subscription) posts each one to Ansvisor. It is all set up in the Google Cloud console with no code:
+
+1. In **Load balancing**, edit your load balancer. For each backend service, tick **Enable logging** and set **Sample rate** to `1`: a lower rate leaves bot requests out. Backend buckets are always logged.
+2. In **Pub/Sub › Topics**, create a topic, such as `ansvisor-ai-bots`. Clear **Add a default subscription**: nothing would read it, and Google bills the messages it keeps.
+3. In **Logging › Log Router**, click **Create sink**. Choose **Pub/Sub topic** as the sink service and pick the topic. Paste the filter into **Build inclusion filter**; **Preview logs** shows what it matches. If you own the project, Google lets the sink publish to the topic. Otherwise, copy the sink's writer identity from **View sink details** and grant it **Pub/Sub Publisher** on the topic.
+4. In **IAM & Admin › Service Accounts**, create a service account in the same project. It needs no roles: it only signs the requests.
+5. In **Pub/Sub › Subscriptions**, create a subscription on the topic. Set **Delivery type** to **Push** and paste the endpoint URL. Tick **Enable authentication**, choose the service account and paste the audience. If Google says that its Pub/Sub service agent needs the **Service Account Token Creator** role, click **Grant**.
+6. Set **Expiration period** to **Never expire**, or Google deletes the subscription after 31 days without activity. Under **Retry policy**, choose exponential backoff. Leave payload unwrapping off, and create the subscription.
+
+The filter has this form, with every bot on Ansvisor's list:
+
+```text
+resource.type="http_load_balancer"
+httpRequest.userAgent:("GPTBot" OR "OAI-SearchBot" OR "ClaudeBot" OR …)
+```
+
+Requests from people and other bots don't match, so they never leave your project. When a new bot joins the list, a new connection's filter includes it; an existing sink keeps the filter you pasted until you edit it.
+
+**What Google bills.** Request logs are also kept in your project's `_Default` log bucket, which Google bills by volume past its free allowance. If you don't need them there, add an exclusion filter of `resource.type="http_load_balancer"` to the `_Default` sink; your sink to Pub/Sub still gets them. Pub/Sub bills each message as at least 1 KB, with a monthly free allowance.
+
+Pub/Sub can't send a header of your own. It signs in with a token that carries the audience you set, so the secret stays out of the address, which servers write to their request logs. A message that Pub/Sub sends twice is counted once. Ansvisor stores only requests whose user agent and source IP match a known AI bot and its published ranges, and never the IP. Google's logs name no country, so these requests have none. After you revoke a connection, delete the subscription too, or Google keeps trying it. Pub/Sub only delivers to a public HTTPS address with a valid certificate, so a self-hosted API needs one.
 
 #### WordPress plugin
 

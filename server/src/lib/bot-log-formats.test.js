@@ -6,7 +6,9 @@ import {
   LogUnreadableError,
   MAX_INFLATED_BYTES,
   MAX_LOG_LINES,
+  deliveryBytes,
   readFastlyBody,
+  readGoogleCloudBody,
   readJsonLinesBody,
   readLogpushBody,
   readAkamaiBody,
@@ -555,5 +557,73 @@ describe('AWS CloudFront through Amazon Data Firehose (#2166)', () => {
     await expect(readCloudFrontBody(JSON.stringify(firehose([chunk])))).rejects.toBeInstanceOf(
       LogTooLargeError,
     );
+  });
+});
+
+/**
+ * Both fixtures are made up from Google's documented formats (the Pub/Sub push
+ * body and the load balancer's LogEntry), not recorded from a real project.
+ */
+describe('Google Cloud CDN through a Pub/Sub push (#2168)', () => {
+  const push = JSON.parse(fixture('google-cloud-pubsub.json'));
+  const entries = fixture('google-cloud-log-entries.jsonl').trim().split('\n');
+  const bytes = (body) =>
+    deliveryBytes('google_cloud_pubsub', Buffer.from(JSON.stringify(body))).toString();
+  const wrapped = (data, message = {}) => ({
+    ...push,
+    message: { ...push.message, ...message, data: Buffer.from(data).toString('base64') },
+  });
+
+  it('reads the log entry in the envelope as one request', async () => {
+    const body = Buffer.from(JSON.stringify(push));
+    expect(await readSenderBody('google_cloud_pubsub', body)).toEqual({
+      records: 1,
+      requests: [
+        {
+          userAgent:
+            'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2; +https://openai.com/gptbot)',
+          ip: '20.171.206.9',
+          url: 'https://www.acme.example/pricing/plans?ref=nav',
+          status: 200,
+          at: '2026-11-18T08:20:00.078Z',
+          country: null,
+        },
+      ],
+    });
+  });
+
+  it('reads an unwrapped entry too, and takes the port off its IP', () => {
+    const requests = entries.map((entry) => readGoogleCloudBody(entry).requests[0]);
+    expect(requests.map((r) => r.ip)).toEqual(['20.171.206.9', '160.79.104.10', '2001:db8::1']);
+    expect(requests.map((r) => r.status)).toEqual([200, 304, 404]);
+  });
+
+  it("reads nothing, without an error, from a message that isn't a request log", () => {
+    const none = { records: 0, requests: [] };
+    expect(readGoogleCloudBody('')).toEqual(none);
+    expect(readGoogleCloudBody('not json')).toEqual(none);
+    expect(readGoogleCloudBody('null')).toEqual(none);
+    expect(readGoogleCloudBody(JSON.stringify(wrapped('hello')))).toEqual(none);
+    expect(readGoogleCloudBody(JSON.stringify(wrapped('{"textPayload":"hi"}')))).toEqual({
+      records: 1,
+      requests: [],
+    });
+  });
+
+  it('tells a resent or republished entry by its log, time and insertId', () => {
+    const first = bytes(push);
+    expect(bytes({ ...push, deliveryAttempt: 5 })).toBe(first);
+    expect(bytes(wrapped(entries[0], { messageId: '2' }))).toBe(first);
+    expect(bytes(wrapped(entries[1]))).not.toBe(first);
+    // No insertId: the message's own id.
+    expect(bytes(wrapped('{"a":1}'))).toBe(bytes({ ...wrapped('{"a":1}'), deliveryAttempt: 2 }));
+    expect(bytes(wrapped('{"a":1}', { messageId: '2' }))).not.toBe(bytes(wrapped('{"a":1}')));
+  });
+
+  it("leaves another sender's file as its own bytes", () => {
+    const file = Buffer.from('{}');
+    expect(deliveryBytes('vercel_drain', file)).toBe(file);
+    const unreadable = Buffer.from('not json');
+    expect(deliveryBytes('google_cloud_pubsub', unreadable)).toBe(unreadable);
   });
 });

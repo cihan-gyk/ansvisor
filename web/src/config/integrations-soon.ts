@@ -57,7 +57,6 @@ export const SOON_INTEGRATIONS: readonly SoonIntegration[] = [
   { key: 'payload', name: 'Payload', category: 'cms', issue: 2162 },
   { key: 'directus', name: 'Directus', category: 'cms', issue: 2163 },
   { key: 'posthog', name: 'PostHog', category: 'data', issue: null },
-  { key: 'google-cloud-cdn', name: 'Google Cloud CDN', category: 'data', issue: 2168 },
   { key: 'zapier', name: 'Zapier', category: 'workflow', issue: 2177 },
 ];
 

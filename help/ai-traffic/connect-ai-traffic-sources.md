@@ -4,8 +4,8 @@ route: /dashboard/traffic
 keywords: [tracking snippet, connect google analytics, connect search console, data sources, install snippet, check again, tracking code not detected]
 synonyms: [set up ai traffic, add tracking code, link analytics, ga4, gsc, send the snippet to my developer]
 plan: all
-updated: 2026-12-25
-last_checked: 2026-12-25
+updated: 2026-12-26
+last_checked: 2026-12-26
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -86,6 +86,22 @@ On **AI Traffic & Revenue**, open **Connect** on the **AI bots** card and choose
 In the AWS console, switch to **US East (N. Virginia)** and create an **Amazon Data Firehose** stream: source **Direct PUT**, destination **HTTP endpoint**. Paste the endpoint and access key, set content encoding to **GZIP** and the buffer hints Ansvisor shows. Then open your CloudFront distribution's **Logging** tab, add an **Amazon Data Firehose** destination with that stream, and pick the output format and fields Ansvisor shows.
 
 CloudFront sends every request log, usually within an hour; all records count toward the monthly raw-log cap. Ansvisor stores only requests whose user agent and source IP match a known AI bot and its published ranges.
+
+## Connect Google Cloud CDN AI bot logs
+
+On **AI Traffic & Revenue**, open **Connect** on the **AI bots** card and choose **Google Cloud CDN**. Create the connection and copy its inclusion filter, endpoint and audience. The audience is the secret and is shown once.
+
+In the Google Cloud console:
+
+1. Turn on logging for the load balancer's backend services, sample rate 1.
+2. Create a **Pub/Sub** topic without a default subscription.
+3. In **Log Router**, create a sink to that topic with the inclusion filter.
+4. Create a service account, without roles.
+5. Create a **Push** subscription on the topic with the endpoint. Turn on **Enable authentication**, choose the service account and paste the audience. Set it to **Never expire**.
+
+Only requests that name an AI bot are sent and count toward the monthly raw-log cap. Ansvisor stores only those whose source IP is verified.
+
+After you revoke the connection, delete the subscription too.
 
 ## Connect a WordPress site's AI bot requests
 

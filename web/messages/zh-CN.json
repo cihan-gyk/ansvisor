@@ -18744,6 +18744,8 @@
       "copyAccessKey": "访问密钥",
       "copyCloudFrontFields": "要选择的日志字段",
       "cloudFrontSettings": "Firehose 流位于 {region}。内容编码：GZIP。缓冲：{size} MiB，{interval} 秒。CloudFront 输出格式：JSON。",
+      "copyAudience": "Audience（受众）",
+      "copyLogFilter": "包含过滤条件",
       "vercelFormat": "格式：JSON。日志来源：{sources}。",
       "done": "完成",
       "kinds": {
@@ -18781,6 +18783,11 @@
           "name": "AWS CloudFront",
           "what": "CloudFront 通过 Amazon Data Firehose 以 HTTPS 将你的分配的标准日志发送到 Ansvisor；只统计用户代理和来源 IP 均经过验证的 AI 机器人。",
           "cost": "AWS 按用量对 CloudFront 日志传输和 Firehose 计费。所有传入的日志记录都计入每月原始日志上限，包括非 AI 机器人的请求。"
+        },
+        "google_cloud_pubsub": {
+          "name": "Google Cloud CDN",
+          "what": "Cloud Logging 接收器通过 Pub/Sub 以 HTTPS 将您的负载均衡器收到的 AI 机器人请求发送到 Ansvisor；只统计用户代理和来源 IP 均经过验证的 AI 机器人。",
+          "cost": "Google 按用量对请求日志和 Pub/Sub 计费。过滤条件只发送带有 AI 机器人名称的请求，因此只有这些请求计入每月原始日志上限。"
         },
         "log_webhook": {
           "name": "任何服务器（Webhook）",
@@ -18824,6 +18831,14 @@
           "在 AWS 控制台中切换到 US East (N. Virginia)，创建一个来源为 Direct PUT、目标为 HTTP endpoint 的 Amazon Data Firehose 流。",
           "粘贴下方的端点 URL 和访问密钥，将内容编码设为 GZIP、缓冲设为下方的值，并为传输失败的数据选择一个 S3 存储桶。",
           "在 CloudFront 中打开分配的 Logging 选项卡，添加 Amazon Data Firehose 目标并选择该流。将输出格式设为 JSON，并选择下方的日志字段。"
+        ],
+        "google_cloud_pubsub": [
+          "在 Google Cloud 中打开 Load balancing，修改您的负载均衡器，为每个后端服务开启 Enable logging，并将采样率设为 1。后端存储桶默认已记录日志。",
+          "在 Pub/Sub 中创建一个主题 (topic)，并取消勾选 Add a default subscription。",
+          "在 Logging 中打开 Log Router 并创建一个接收器 (sink)。目标选择 Pub/Sub topic 和该主题，并粘贴下方的包含过滤条件。",
+          "在 IAM & Admin 中打开 Service Accounts，在同一项目中创建一个服务账号。它不需要任何角色。",
+          "回到 Pub/Sub，为该主题创建订阅。传送类型选择 Push 并填入下方的端点 URL，开启 Enable authentication，选择该服务账号并粘贴下方的 Audience。如果 Google 提示授予角色，请点击 Grant。",
+          "在 Expiration period 下选择 Never expire，在 Retry policy 下选择指数退避，然后创建订阅。"
         ],
         "log_webhook": [
           "在您的日志收集器（Vector、Fluent Bit、Logstash 或您自己的脚本）中，添加一个向下方端点发送 POST 请求的 HTTP 输出。",
@@ -27724,7 +27739,6 @@
           "payload": "通过“发送至 CMS”作为草稿文档发送。",
           "directus": "通过“发送至 CMS”作为草稿项目发送。",
           "posthog": "将产品使用信号与 AI 搜索机会并排呈现。",
-          "google-cloud-cdn": "来自您 CDN 日志的 AI 机器人访问。",
           "zapier": "将 Ansvisor 关联到数千款应用。"
         }
       },
