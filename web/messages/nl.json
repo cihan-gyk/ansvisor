@@ -18139,7 +18139,7 @@
       },
       "intro": {
         "title": "Voeg FAQ’s toe aan uw eigen pagina’s",
-        "why": "Pagina’s die vragen van kopers beantwoorden, geven AI iets om te citeren.",
+        "why": "Beantwoord wat uw kopers vragen.",
         "hide": "Verbergen",
         "pick": {
           "title": "Kies uw pagina’s",
@@ -18519,8 +18519,9 @@
         "noGoogleClicksLost": "Geen enkele pagina had een vertoningsstijging van 15% terwijl de CTR met 20% daalde in dit bereik",
         "googleHistoryShort": "De paginageschiedenis van Google Search Console reikt niet tot de periode voor dit bereik",
         "noGoogleQueries": "Nog geen zoekopdrachtgegevens van Google Search Console",
-        "noUntrackedQueries": "Elke Google-zoekopdracht met klikken in dit bereik wordt bijgehouden",
+        "noUntrackedQueries": "Elke Google-zoekopdracht met klikken in dit bereik wordt gevolgd of is alleen de naam van het merk",
         "queriesCapped": "Alleen de 5.000 meest aangeklikte zoekopdrachten zijn gecontroleerd",
+        "googleWidened": "Afgelopen 28 dagen: Google loopt ongeveer twee dagen achter met rapporteren",
         "noBots": "Geen AI-bot-verzoeken in dit bereik",
         "uncrawledWaiting": "Wordt vermeld zodra de AI-bots 30 dagen aan gegevens hebben verzonden",
         "uncrawledStale": "Gepauzeerd: de botgegevens dekken niet de afgelopen 30 dagen of de maandlimiet is bereikt, waardoor de pagina's die zoekbots lezen niet compleet zijn",
@@ -18558,6 +18559,7 @@
         "range": "Bereik",
         "from": "Van",
         "to": "Tot",
+        "googleRange": "Google Search-bladen",
         "start": "Start",
         "platform": "Platform",
         "allPlatforms": "Alle platforms",
@@ -19125,6 +19127,12 @@
       "title": "Google Search Console",
       "subtitle": "Verandert AI uw Google-verkeer?",
       "dataUntil": "gegevens tot {day} (Google loopt ongeveer twee dagen achter met rapporteren)",
+      "widened": {
+        "title": "De afgelopen 28 dagen worden getoond",
+        "why": "Google loopt ongeveer twee dagen achter met rapporteren, dus een korter bereik zou bijna leeg zijn.",
+        "range": "afgelopen 28 dagen",
+        "image": "Afgelopen 28 dagen"
+      },
       "taking": {
         "title": "Neemt AI Google-klikken weg?",
         "legend": "Vertoningen met 15% of meer gestegen terwijl de CTR met 20% of meer daalde, op pagina's met voorheen ten minste {min} vertoningen: mogelijk beantwoordt een AI Overview de vraag in plaats van de klik. Open Posities om te zien of u daarin wordt geciteerd.",
@@ -19190,6 +19198,7 @@
       "untracked": {
         "title": "Niet-gevolgde Google-zoekopdrachten",
         "untilDay": "tot {day}",
+        "ownNameLeftOut": "zonder de naam van uw merk",
         "legend": "Google-zoekopdrachten met klikken die door geen enkele gevolgde Prompt worden gedekt. Volg er een om te zien of AI-antwoorden u daarin noemen; elk verbruikt één promptlocatie.",
         "locationsLeft": "{count, plural, =0 {Geen promptlocaties meer over in uw abonnement.} one {Nog # promptlocatie over in uw abonnement.} other {Nog # promptlocaties over in uw abonnement.}}",
         "columns": {
@@ -19198,14 +19207,15 @@
           "impressions": "Impr."
         },
         "track": "Volgen",
-        "trackThese": "Deze {count} volgen",
+        "trackThese": "{count, plural, =2 {Beide volgen} other {Deze {count} volgen}}",
         "count": "{shown} van {count} zoekopdrachten · de export bevat ze allemaal",
+        "countAll": "{count, plural, one {# zoekopdracht} other {# zoekopdrachten}}",
         "tracked": "{count, plural, one {# zoekopdracht wordt gevolgd als prompt} other {# zoekopdrachten worden gevolgd als prompts}}",
         "planLimit": "{count, plural, one {# zoekopdracht heeft een extra promptlocatie nodig} other {# zoekopdrachten hebben meer promptlocaties nodig}}: die van uw abonnement zijn opgebruikt.",
         "trackNotAllowed": "Alleen beheerders en managers kunnen prompts toevoegen.",
         "failed": "Kon deze zoekopdrachten niet laden.",
         "noData": "Google Search Console heeft nog geen zoekopdrachten voor dit merk.",
-        "empty": "Elke Google-zoekopdracht met klikken in dit bereik wordt gevolgd.",
+        "empty": "Hier valt niets meer te volgen: elke andere Google-zoekopdracht met klikken in deze dagen wordt al gevolgd.",
         "trackFailed": "Kon deze zoekopdrachten niet volgen. Probeer het opnieuw."
       }
     },
@@ -19219,7 +19229,8 @@
       "best": "Bezoekers via {platform} converteren het best ({rate} van hun bezoeken had een belangrijk evenement)",
       "topAndBest": "{platform} stuurde de meeste ({count}), en de bezoekers converteren het best ({rate} van hun bezoeken had een belangrijk evenement).",
       "cited": "{count, plural, one {# pagina wordt geciteerd in AI-antwoorden maar krijgt geen klikken.} other {# pagina's worden geciteerd in AI-antwoorden maar krijgen geen klikken.}}",
-      "untracked": "{shown} Google-{count, plural, one {zoekopdracht} other {zoekopdrachten}} met klikken {count, plural, one {wordt} other {worden}} niet gevolgd als prompts."
+      "untracked": "{shown} Google-{count, plural, one {zoekopdracht} other {zoekopdrachten}} met klikken {count, plural, one {wordt} other {worden}} niet gevolgd als prompts.",
+      "untrackedLast28Days": "{shown} Google-{count, plural, one {zoekopdracht} other {zoekopdrachten}} met klikken in de afgelopen 28 dagen {count, plural, one {wordt} other {worden}} niet gevolgd als prompts."
     },
     "aiPipeline": {
       "title": "Pipeline via AI",

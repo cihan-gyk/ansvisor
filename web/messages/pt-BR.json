@@ -18141,7 +18141,7 @@
       },
       "intro": {
         "title": "Adicione FAQs às suas próprias páginas",
-        "why": "Páginas que respondem às perguntas dos compradores dão à IA algo para citar.",
+        "why": "Responda ao que seus compradores perguntam.",
         "hide": "Ocultar",
         "pick": {
           "title": "Escolha suas páginas",
@@ -18416,7 +18416,7 @@
         "pageStatus": "Páginas por status",
         "brokenLinks": "Links de IA quebrados",
         "googlePages": "A IA está tirando cliques do Google",
-        "googleQueries": "Consultas do Google não rastreadas",
+        "googleQueries": "Pesquisas do Google não monitoradas",
         "bots": "Bots de IA",
         "botPages": "Páginas lidas por bots de IA",
         "uncrawledPages": "Páginas citadas que nenhum bot de busca leu",
@@ -18472,7 +18472,7 @@
         "previousClicks": "Cliques, período anterior",
         "days": "Dias",
         "previousDays": "Dias, período anterior",
-        "query": "Consulta",
+        "query": "Pesquisa",
         "bot": "Bot",
         "botType": "Tipo de bot",
         "bots": "Bots",
@@ -18520,9 +18520,10 @@
         "noGooglePages": "Nenhum dado de página do Google Search Console ainda",
         "noGoogleClicksLost": "Nenhuma impressão de página aumentou 15% enquanto seu CTR caiu 20% neste período",
         "googleHistoryShort": "O histórico de páginas do Google Search Console não alcança o período anterior a este intervalo",
-        "noGoogleQueries": "Nenhum dado de consulta do Google Search Console ainda",
-        "noUntrackedQueries": "Todas as consultas do Google com cliques neste período estão sendo monitoradas",
-        "queriesCapped": "Apenas as 5.000 consultas mais clicadas foram verificadas",
+        "noGoogleQueries": "Nenhum dado de pesquisa do Google Search Console ainda",
+        "noUntrackedQueries": "Todas as pesquisas do Google com cliques neste período são monitoradas ou são apenas o nome da marca",
+        "queriesCapped": "Apenas as 5.000 pesquisas mais clicadas foram verificadas",
+        "googleWidened": "Últimos 28 dias: o Google relata com cerca de dois dias de atraso",
         "noBots": "Nenhuma solicitação de bot de IA neste período",
         "uncrawledWaiting": "Listado assim que os bots de IA enviarem 30 dias de dados",
         "uncrawledStale": "Pausado: os dados do bot não cobrem os últimos 30 dias ou o limite do mês foi atingido, portanto, as páginas lidas pelos bots de busca não estão completas",
@@ -18560,6 +18561,7 @@
         "range": "Período",
         "from": "De",
         "to": "Até",
+        "googleRange": "Planilhas do Google Search",
         "start": "Início",
         "platform": "Plataforma",
         "allPlatforms": "Todas as plataformas",
@@ -19127,6 +19129,12 @@
       "title": "Google Search Console",
       "subtitle": "A IA está mudando seu tráfego do Google?",
       "dataUntil": "dados até {day} (o Google relata com cerca de dois dias de atraso)",
+      "widened": {
+        "title": "Mostrando os últimos 28 dias",
+        "why": "O Google relata com cerca de dois dias de atraso, então um período mais curto ficaria quase vazio.",
+        "range": "últimos 28 dias",
+        "image": "Últimos 28 dias"
+      },
       "taking": {
         "title": "A IA está tirando cliques do Google?",
         "legend": "Impressões aumentaram 15% ou mais enquanto o CTR caiu 20% ou mais, em páginas com pelo menos {min} impressões antes: uma AI Overview pode estar respondendo no lugar do clique. Abra Posições para ver se você recebeu Citações nela.",
@@ -19190,25 +19198,27 @@
         }
       },
       "untracked": {
-        "title": "Consultas do Google não monitoradas",
+        "title": "Pesquisas do Google não monitoradas",
         "untilDay": "até {day}",
-        "legend": "Consultas do Google com cliques que nenhum Prompt monitorado cobre. Monitore uma para ver se respostas de IA mencionam você; cada uma consome um local de prompt.",
+        "ownNameLeftOut": "sem o nome da sua marca",
+        "legend": "Pesquisas do Google com cliques que nenhum Prompt monitorado cobre. Monitore uma para ver se respostas de IA mencionam você; cada uma consome um local de prompt.",
         "locationsLeft": "{count, plural, =0 {Não há locais de prompt livres no seu plano.} one {Resta # local de prompt no seu plano.} other {Restam # locais de prompt no seu plano.}}",
         "columns": {
-          "query": "Consulta",
+          "query": "Pesquisa",
           "clicks": "Cliques",
           "impressions": "Impr."
         },
         "track": "Monitorar",
-        "trackThese": "Monitorar estas {count}",
-        "count": "{shown} de {count} consultas · a exportação contém todas",
-        "tracked": "{count, plural, one {Monitorando # consulta como prompt} other {Monitorando # consultas como prompts}}",
-        "planLimit": "{count, plural, one {# consulta precisa de outro local de prompt} other {# consultas precisam de mais locais de prompt}}: os do seu plano acabaram.",
+        "trackThese": "{count, plural, =2 {Monitorar ambas} other {Monitorar estas {count}}}",
+        "count": "{shown} de {count} pesquisas · a exportação contém todas",
+        "countAll": "{count, plural, one {# pesquisa} other {# pesquisas}}",
+        "tracked": "{count, plural, one {Monitorando # pesquisa como prompt} other {Monitorando # pesquisas como prompts}}",
+        "planLimit": "{count, plural, one {# pesquisa precisa de outro local de prompt} other {# pesquisas precisam de mais locais de prompt}}: os do seu plano acabaram.",
         "trackNotAllowed": "Apenas administradores e gerentes podem adicionar prompts.",
-        "failed": "Não foi possível carregar estas consultas.",
-        "noData": "O Google Search Console ainda não tem consultas para esta marca.",
-        "empty": "Todas as consultas do Google com cliques neste período estão sendo monitoradas.",
-        "trackFailed": "Não foi possível monitorar estas consultas. Tente novamente."
+        "failed": "Não foi possível carregar estas pesquisas.",
+        "noData": "O Google Search Console ainda não tem pesquisas para esta marca.",
+        "empty": "Não resta nada para monitorar aqui: todas as outras pesquisas do Google com cliques nestes dias já são monitoradas.",
+        "trackFailed": "Não foi possível monitorar estas pesquisas. Tente novamente."
       }
     },
     "summaryLine": {
@@ -19221,7 +19231,8 @@
       "best": "visitantes do {platform} convertem melhor ({rate} de suas visitas tiveram um evento importante)",
       "topAndBest": "{platform} enviou mais ({count}), e seus visitantes convertem melhor ({rate} de suas visitas tiveram um evento importante).",
       "cited": "{count, plural, one {# página é citada em respostas de IA, mas não recebe cliques.} other {# páginas são citadas em respostas de IA, mas não recebem cliques.}}",
-      "untracked": "{shown} {count, plural, one {consulta} other {consultas}} do Google com cliques não {count, plural, one {está sendo monitorada} other {estão sendo monitoradas}} como prompts."
+      "untracked": "{shown} {count, plural, one {pesquisa} other {pesquisas}} do Google com cliques não {count, plural, one {está sendo monitorada} other {estão sendo monitoradas}} como prompts.",
+      "untrackedLast28Days": "{shown} {count, plural, one {pesquisa} other {pesquisas}} do Google com cliques nos últimos 28 dias não {count, plural, one {está sendo monitorada} other {estão sendo monitoradas}} como prompts."
     },
     "aiPipeline": {
       "title": "Pipeline originado por IA",

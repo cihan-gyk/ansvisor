@@ -112,6 +112,8 @@ export interface TrafficExportData {
   googlePages?: TrafficGooglePages | null;
   /** Google queries you don't track yet, every one the server checked (AT-009). */
   googleQueries?: TrafficUntrackedQueries | null;
+  /** The two Google tables read the last 28 days, the range being shorter (googleSearchWindow). */
+  googleWidened?: boolean;
   /** AI bots reading the site, every page (AT-011). */
   bots?: TrafficBots | null;
   sources?: TrafficSources | null;
@@ -798,6 +800,7 @@ export function filtersTable(data: TrafficExportData, label: ExportLabel): Expor
       [label('filters.range'), data.rangeLabel],
       [label('filters.from'), data.from ?? label('filters.start')],
       [label('filters.to'), data.to],
+      ...(data.googleWidened ? [[label('filters.googleRange'), label('notes.googleWidened')]] : []),
       [
         label('filters.platform'),
         data.platform ? getPlatformName(data.platform) : label('filters.allPlatforms'),

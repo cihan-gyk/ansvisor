@@ -18132,7 +18132,7 @@
       },
       "intro": {
         "title": "自社のページにFAQを追加",
-        "why": "購入者の質問に答えるページは、AIが引用できる情報になります。",
+        "why": "購入者の質問に答えましょう。",
         "hide": "非表示",
         "pick": {
           "title": "ページを選ぶ",
@@ -18407,7 +18407,7 @@
         "pageStatus": "ステータス別ページ",
         "brokenLinks": "リンク切れのAIリンク",
         "googlePages": "AIによるGoogleクリックの奪還状況",
-        "googleQueries": "未トラッキングのGoogle検索クエリ",
+        "googleQueries": "未追跡のGoogle検索",
         "bots": "AIボット",
         "botPages": "AIボットが読み込んだページ",
         "uncrawledPages": "検索ボットが読み込んでいない引用ページ",
@@ -18463,7 +18463,7 @@
         "previousClicks": "クリック数（前期）",
         "days": "日数",
         "previousDays": "日数（前期）",
-        "query": "クエリ",
+        "query": "検索",
         "bot": "ボット",
         "botType": "ボットタイプ",
         "bots": "ボット",
@@ -18511,9 +18511,10 @@
         "noGooglePages": "Google Search Consoleのページデータはまだありません",
         "noGoogleClicksLost": "この期間中に表示回数が15%増加し、CTRが20%低下したページはありません",
         "googleHistoryShort": "Google Search Consoleのページ履歴が、この期間より前の期間まで遡れません",
-        "noGoogleQueries": "Google Search Consoleのクエリデータはまだありません",
-        "noUntrackedQueries": "この期間中にクリックがあったすべてのGoogleクエリが追跡されています",
-        "queriesCapped": "クリック数が上位5,000件のクエリのみ確認されました",
+        "noGoogleQueries": "Google Search Consoleの検索データはまだありません",
+        "noUntrackedQueries": "この期間中にクリックがあったGoogle検索はすべて追跡中か、ブランド名そのものの検索です",
+        "queriesCapped": "クリック数が上位5,000件の検索のみ確認されました",
+        "googleWidened": "過去28日間：Googleのレポートには約2日間の遅れがあります",
         "noBots": "この期間中にAIボットのリクエストはありませんでした",
         "uncrawledWaiting": "AIボットが30日分のデータを送信した後に一覧表示されます",
         "uncrawledStale": "一時停止中: ボットデータが過去30日間をカバーしていないか、月間上限に達したため、検索ボットが読み取ったページが完全ではありません",
@@ -18551,6 +18552,7 @@
         "range": "期間",
         "from": "開始日",
         "to": "終了日",
+        "googleRange": "Google検索のシート",
         "start": "開始",
         "platform": "プラットフォーム",
         "allPlatforms": "すべてのプラットフォーム",
@@ -19118,6 +19120,12 @@
       "title": "Google Search Console",
       "subtitle": "AIがGoogleからのトラフィックに影響を与えていませんか？",
       "dataUntil": "{day} までのデータ（Googleのレポートには約2日間の遅れがあります）",
+      "widened": {
+        "title": "過去28日間を表示しています",
+        "why": "Googleのレポートには約2日間の遅れがあるため、これより短い期間ではほとんどデータがありません。",
+        "range": "過去28日間",
+        "image": "過去28日間"
+      },
       "taking": {
         "title": "AIがGoogleのクリックを奪っていませんか？",
         "legend": "過去に{min}回以上の表示回数があったページのうち、表示回数が15%以上増加した一方でCTRが20%以上低下したもの：AI Overviewsがクリックの代わりに回答している可能性があります。「順位」を開いて引用されているか確認してください。",
@@ -19181,25 +19189,27 @@
         }
       },
       "untracked": {
-        "title": "未追跡のGoogleクエリ",
+        "title": "未追跡のGoogle検索",
         "untilDay": "{day} まで",
-        "legend": "追跡中のPromptに含まれていない、クリックが発生しているGoogleクエリ。追跡を開始してAIの回答で名前が挙げられているか確認しましょう（Promptロケーションを1か所消費します）。",
+        "ownNameLeftOut": "ブランド名そのものの検索は除外",
+        "legend": "追跡中のPromptに含まれていない、クリックが発生しているGoogle検索。追跡を開始してAIの回答で名前が挙げられているか確認しましょう（Promptロケーションを1か所消費します）。",
         "locationsLeft": "{count, plural, =0 {プランにPromptロケーションの空きはありません。} other {プランのPromptロケーションは残り#か所です。}}",
         "columns": {
-          "query": "クエリ",
+          "query": "検索",
           "clicks": "クリック数",
           "impressions": "表示回数"
         },
         "track": "追跡",
-        "trackThese": "この{count}件を追跡",
-        "count": "{shown} / {count} 件のクエリを表示中 · エクスポートにはすべて含まれます",
-        "tracked": "{count, plural, other {# 件のクエリを Prompt として追跡中}}",
-        "planLimit": "{count, plural, other {# 件のクエリにはさらに Promptロケーションが必要です}}。プランのPromptロケーションを使い切りました。",
+        "trackThese": "{count, plural, =2 {両方を追跡} other {この{count}件を追跡}}",
+        "count": "{shown} / {count} 件の検索を表示中 · エクスポートにはすべて含まれます",
+        "countAll": "{count, plural, other {# 件の検索}}",
+        "tracked": "{count, plural, other {# 件の検索を Prompt として追跡中}}",
+        "planLimit": "{count, plural, other {# 件の検索にはさらに Promptロケーションが必要です}}。プランのPromptロケーションを使い切りました。",
         "trackNotAllowed": "Prompt を追加できるのは管理者とマネージャーのみです。",
-        "failed": "これらのクエリを読み込めませんでした。",
-        "noData": "Google Search Console にはこのブランドのクエリがまだありません。",
-        "empty": "この期間にクリックのあったすべての Google クエリが追跡されています。",
-        "trackFailed": "これらのクエリを追跡できませんでした。もう一度お試しください。"
+        "failed": "これらの検索を読み込めませんでした。",
+        "noData": "Google Search Console にはこのブランドの検索がまだありません。",
+        "empty": "ここで追跡するものは残っていません。この期間にクリックのあった他の Google 検索はすべて追跡されています。",
+        "trackFailed": "これらの検索を追跡できませんでした。もう一度お試しください。"
       }
     },
     "summaryLine": {
@@ -19212,7 +19222,8 @@
       "best": "{platform} からの訪問者が最もコンバージョンしています（訪問の {rate} で主要イベントが発生）",
       "topAndBest": "{platform} からの流入が最多 ({count}) で、その訪問者が最もコンバージョンしています（訪問の {rate} で主要イベントが発生）。",
       "cited": "{count, plural, other {# ページが AI の回答で引用されていますが、クリックを獲得していません。}}",
-      "untracked": "クリックのあった Google {count, plural, other {クエリ}}のうち {shown} 件が Prompt として追跡されていません。"
+      "untracked": "クリックのあった Google {count, plural, other {検索}}のうち {shown} 件が Prompt として追跡されていません。",
+      "untrackedLast28Days": "過去28日間にクリックのあった Google {count, plural, other {検索}}のうち {shown} 件が Prompt として追跡されていません。"
     },
     "aiPipeline": {
       "title": "AI 由来のパイプライン",

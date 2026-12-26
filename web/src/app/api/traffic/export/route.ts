@@ -21,7 +21,7 @@ import {
 import { getExportBranding } from '@/lib/actions/white-label';
 import { LEDGER_EXPORT_LIMIT } from '@/lib/ai-ledger';
 import { utcDay } from '@/lib/dates';
-import { UNTRACKED_QUERY_SCAN } from '@/lib/traffic-google-pages';
+import { UNTRACKED_QUERY_SCAN, googleSearchWindow } from '@/lib/traffic-google-pages';
 import {
   TRAFFIC_EXPORT_MAX_ROWS,
   TRAFFIC_EXPORT_SECTIONS,
@@ -99,6 +99,8 @@ export async function GET(req: Request) {
     : TRAFFIC_EXPORT_SECTIONS;
   const needs = (...wanted: TrafficExportSection[]) => sections.some((s) => wanted.includes(s));
   const window = { dateFrom: q.from, dateTo: q.to };
+  // The Google Search tab's two tables read the tab's own days: never under 28.
+  const google = googleSearchWindow(window);
   const wholePage = !q.section;
 
   // A failed read of these is left out, so the rest still exports; its
@@ -149,14 +151,14 @@ export async function GET(req: Request) {
         : undefined,
       // Every page of Is AI taking Google clicks?, over the days it compares (AT-008).
       needs('googlePages')
-        ? getTrafficGooglePages(q.brandId, window, { limit: TRAFFIC_EXPORT_MAX_ROWS })
+        ? getTrafficGooglePages(q.brandId, google.window, { limit: TRAFFIC_EXPORT_MAX_ROWS })
         : undefined,
-      // Every Google query no tracked prompt covers, as far as the server checks (AT-009).
+      // Every Google search no tracked prompt covers, as far as the server checks (AT-009).
       // Left out when the API fails, so the rest still exports.
       needs('googleQueries')
-        ? getUntrackedGoogleQueries(q.brandId, window, { limit: UNTRACKED_QUERY_SCAN }).catch(
-            leftOut('googleQueries'),
-          )
+        ? getUntrackedGoogleQueries(q.brandId, google.window, {
+            limit: UNTRACKED_QUERY_SCAN,
+          }).catch(leftOut('googleQueries'))
         : undefined,
       // Every page AI bots read, with the bot types (AT-011).
       // Left out when it fails (a timeout on a large site), so the rest still exports.
@@ -211,6 +213,7 @@ export async function GET(req: Request) {
       conversions,
       googlePages,
       googleQueries,
+      googleWidened: google.widened,
       bots,
       brokenLinks,
       aiValue,
@@ -221,10 +224,17 @@ export async function GET(req: Request) {
 
     // A white label kit's word in Ansvisor's place (00429); none when it can't be read.
     const branding = await getExportBranding();
+    // A widened Google table's file is named by the days in it, not the page's range.
+    const googleDays =
+      google.widened && q.section === 'googlePages'
+        ? googlePages
+        : google.widened && q.section === 'googleQueries'
+          ? googleQueries
+          : null;
     const fileName = trafficExportFileName({
       brand: (brand.slug as string | null) || (brand.name as string),
-      from,
-      to,
+      from: googleDays?.since ?? from,
+      to: googleDays?.until ?? to,
       ext: q.format,
       table: q.section ? label(`sheets.${q.section}`) : undefined,
       word: branding.ok ? fileWord(branding.branding) : null,

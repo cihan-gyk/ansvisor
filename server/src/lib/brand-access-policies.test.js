@@ -95,7 +95,7 @@ const SERVER_ONLY = [
   'prompt_summaries_30d',
   'prompt_summaries_30d_brands',
   'signal_runs',
-  // Whether a brand's sitemap lists more than is kept (00732): the FAQs page's note.
+  // Whether a brand's sitemap lists more than is kept (00733): the FAQs page's note.
   'site_sitemap_reads',
   // Every page address a brand's sitemap lists (00581): the page inventory's, matched on.
   'site_sitemap_urls',

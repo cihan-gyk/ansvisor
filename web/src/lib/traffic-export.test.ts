@@ -505,7 +505,7 @@ describe('trafficTable: Is AI taking Google clicks (AT-008)', () => {
   });
 });
 
-describe('trafficTable: Untracked Google queries (AT-009)', () => {
+describe('trafficTable: Untracked Google searches (AT-009)', () => {
   const googleQueries = (
     over: Partial<NonNullable<TrafficExportData['googleQueries']>> = {},
   ): NonNullable<TrafficExportData['googleQueries']> => ({
@@ -525,7 +525,7 @@ describe('trafficTable: Untracked Google queries (AT-009)', () => {
 
   it('holds every query with its clicks, impressions and the days read', () => {
     expect(table(googleQueries())).toEqual({
-      headers: ['Query', 'Clicks', 'Impressions', 'Days'],
+      headers: ['Search', 'Clicks', 'Impressions', 'Days'],
       rows: [
         ['cold brew ratio', 25, 610, '2026-10-11 – 2026-10-17'],
         ['oat milk latte', 4, 120, '2026-10-11 – 2026-10-17'],
@@ -533,7 +533,7 @@ describe('trafficTable: Untracked Google queries (AT-009)', () => {
     });
     expect(table(googleQueries({ since: null })).rows[0][3]).toBe('Start – 2026-10-17');
     expect(table(googleQueries({ capped: true })).rows.at(-1)).toEqual([
-      'Only the 5,000 most clicked queries were checked',
+      'Only the 5,000 most clicked searches were checked',
       null,
       null,
       null,
@@ -542,9 +542,9 @@ describe('trafficTable: Untracked Google queries (AT-009)', () => {
 
   it('says why there are no rows, never an empty sheet', () => {
     expect(table(googleQueries({ rows: [], count: 0 })).rows).toEqual([
-      ['Every Google query with clicks in this range is tracked'],
+      ["Every Google search with clicks in this range is tracked, or is only the brand's own name"],
     ]);
-    expect(table(null).rows).toEqual([['No query data from Google Search Console yet']]);
+    expect(table(null).rows).toEqual([['No search data from Google Search Console yet']]);
   });
 });
 
@@ -787,6 +787,12 @@ describe('filtersTable', () => {
       'Google Search Console': 'Not connected',
       'Exported at': '2026-10-18 10:05 UTC',
     });
+    // The Google Search tab read other days than the range: said beside it.
+    const widened = filtersTable(data({ googleWidened: true }), label).rows;
+    expect(widened).toContainEqual([
+      'Google Search sheets',
+      'Last 28 days: Google reports about two days late',
+    ]);
   });
 });
 
@@ -1066,7 +1072,7 @@ describe('trafficWorkbook', () => {
       'Pages by status',
       'Broken AI links',
       'Is AI taking Google clicks',
-      'Untracked Google queries',
+      'Untracked Google searches',
       'AI bots',
       'Pages AI bots read',
       'Cited pages no search bot read',

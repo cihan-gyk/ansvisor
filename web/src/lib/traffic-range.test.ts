@@ -7,7 +7,7 @@ import {
 } from './traffic-range';
 import { isHourlyWindow, listUtcHours, utcHourKey } from './traffic-buckets';
 
-/** AT-017: the page opens on the last 24 hours, or the member's last range. */
+/** AT-017: the page opens on the last 30 days, or the member's last range. */
 
 function memoryStorage(initial?: string) {
   const values = new Map<string, string>(
@@ -21,15 +21,15 @@ function memoryStorage(initial?: string) {
 }
 
 describe('readTrafficRange', () => {
-  it('opens on the last 24 hours the first time', () => {
-    expect(DEFAULT_TRAFFIC_PRESET).toBe('24h');
-    expect(readTrafficRange(memoryStorage())).toEqual({ preset: '24h', from: '', to: '' });
-    expect(readTrafficRange(null)).toEqual({ preset: '24h', from: '', to: '' });
+  it('opens on the last 30 days the first time', () => {
+    expect(DEFAULT_TRAFFIC_PRESET).toBe('30d');
+    expect(readTrafficRange(memoryStorage())).toEqual({ preset: '30d', from: '', to: '' });
+    expect(readTrafficRange(null)).toEqual({ preset: '30d', from: '', to: '' });
   });
 
   it('opens on the last range chosen', () => {
-    expect(readTrafficRange(memoryStorage('{"preset":"30d"}'))).toEqual({
-      preset: '30d',
+    expect(readTrafficRange(memoryStorage('{"preset":"24h"}'))).toEqual({
+      preset: '24h',
       from: '',
       to: '',
     });
@@ -38,8 +38,8 @@ describe('readTrafficRange', () => {
     ).toEqual({ preset: 'custom', from: '2026-10-01', to: '2026-10-10' });
   });
 
-  it('falls back to 24 hours on anything it cannot read', () => {
-    const fallback = { preset: '24h', from: '', to: '' };
+  it('falls back to 30 days on anything it cannot read', () => {
+    const fallback = { preset: '30d', from: '', to: '' };
     expect(readTrafficRange(memoryStorage('not json'))).toEqual(fallback);
     expect(readTrafficRange(memoryStorage('{"preset":"1y"}'))).toEqual(fallback);
     const blocked = {

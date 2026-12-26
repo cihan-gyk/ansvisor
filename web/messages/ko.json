@@ -18114,7 +18114,7 @@
       },
       "intro": {
         "title": "내 페이지에 FAQ 추가",
-        "why": "구매자의 질문에 답하는 페이지는 AI가 인용할 거리를 제공합니다.",
+        "why": "구매자가 묻는 질문에 답하세요.",
         "hide": "숨기기",
         "pick": {
           "title": "페이지 선택",
@@ -18494,8 +18494,9 @@
         "noGoogleClicksLost": "이 기간 동안 노출 수가 15% 증가하면서 CTR이 20% 감소한 페이지가 없습니다",
         "googleHistoryShort": "Google Search Console의 페이지 기록이 이 기간 이전까지 도달하지 않습니다",
         "noGoogleQueries": "아직 Google Search Console의 검색어 데이터가 없습니다",
-        "noUntrackedQueries": "이 기간에 클릭이 발생한 모든 Google 검색어가 추적 중입니다",
+        "noUntrackedQueries": "이 기간에 클릭이 발생한 모든 Google 검색어가 추적 중이거나 브랜드 이름 자체입니다",
         "queriesCapped": "클릭수가 가장 많은 5,000개의 검색어만 확인되었습니다",
+        "googleWidened": "최근 28일: Google 보고는 약 이틀 지연됩니다",
         "noBots": "이 기간에 AI 봇 요청이 없습니다",
         "uncrawledWaiting": "AI 봇이 30일 분량의 데이터를 전송하면 표시됩니다",
         "uncrawledStale": "일시 중지됨: 봇 데이터가 최근 30일을 포함하지 않거나 월간 한도에 도달하여 검색 봇이 읽은 페이지가 완전하지 않습니다",
@@ -18533,6 +18534,7 @@
         "range": "기간",
         "from": "시작일",
         "to": "종료일",
+        "googleRange": "Google 검색 시트",
         "start": "시작",
         "platform": "플랫폼",
         "allPlatforms": "모든 플랫폼",
@@ -19100,6 +19102,12 @@
       "title": "Google Search Console",
       "subtitle": "AI가 귀하의 Google 트래픽을 변화시키고 있나요?",
       "dataUntil": "{day}까지의 데이터 (Google 보고는 약 이틀 지연됨)",
+      "widened": {
+        "title": "최근 28일을 표시합니다",
+        "why": "Google 보고는 약 이틀 지연되므로 더 짧은 기간은 거의 비어 있게 됩니다.",
+        "range": "최근 28일",
+        "image": "최근 28일"
+      },
       "taking": {
         "title": "AI가 Google 클릭을 가져가고 있나요?",
         "legend": "이전 노출수가 {min}회 이상인 페이지에서 노출수는 15% 이상 증가하고 CTR은 20% 이상 감소했습니다. AI Overviews가 클릭 대신 답변을 제공하고 있을 수 있습니다. 순위에서 인용 여부를 확인해 보세요.",
@@ -19165,6 +19173,7 @@
       "untracked": {
         "title": "추적되지 않은 Google 검색어",
         "untilDay": "{day}까지",
+        "ownNameLeftOut": "브랜드 이름 자체는 제외",
         "legend": "추적 중인 Prompt가 다루지 않는 클릭이 발생한 Google 검색어입니다. AI 답변에서 언급되는지 확인하려면 추적해 보세요. 각각 1개의 Prompt 위치를 사용합니다.",
         "locationsLeft": "{count, plural, =0 {플랜에 남은 Prompt 위치가 없습니다.} other {플랜에 Prompt 위치가 #개 남았습니다.}}",
         "columns": {
@@ -19173,15 +19182,16 @@
           "impressions": "노출수"
         },
         "track": "추적",
-        "trackThese": "이 {count}개 추적",
+        "trackThese": "{count, plural, =2 {둘 다 추적} other {이 {count}개 추적}}",
         "count": "검색어 {count}개 중 {shown}개 · 내보내기 파일에 모두 포함되어 있습니다",
+        "countAll": "{count, plural, other {검색어 #개}}",
         "tracked": "{count, plural, other {검색어 #개를 Prompt로 추적 중}}",
         "planLimit": "{count, plural, other {검색어 #개에 추가 Prompt 위치가 필요합니다}}: 요금제의 Prompt 위치를 모두 사용했습니다.",
         "trackNotAllowed": "관리자 및 매니저만 Prompt를 추가할 수 있습니다.",
         "failed": "이러한 검색어를 불러올 수 없습니다.",
         "noData": "Google Search Console에 이 브랜드의 검색어가 아직 없습니다.",
-        "empty": "이 기간에 클릭이 발생한 모든 Google 검색어가 추적되고 있습니다.",
-        "trackFailed": "이 쿼리들을 추적할 수 없습니다. 다시 시도해 주세요."
+        "empty": "여기서 더 추적할 검색어가 없습니다. 이 기간에 클릭이 발생한 다른 Google 검색어는 모두 추적 중입니다.",
+        "trackFailed": "이 검색어들을 추적할 수 없습니다. 다시 시도해 주세요."
       }
     },
     "summaryLine": {
@@ -19194,7 +19204,8 @@
       "best": "{platform} 방문자의 전환율이 가장 높음 (방문의 {rate}에서 핵심 이벤트 발생)",
       "topAndBest": "{platform}에서 가장 많이 유입되었으며({count}회), 방문자의 전환율이 가장 높습니다 (방문의 {rate}에서 핵심 이벤트 발생).",
       "cited": "{count, plural, other {#개 페이지가 AI 답변에서 인용되었지만 클릭이 발생하지 않았습니다.}}",
-      "untracked": "클릭이 발생한 Google 검색어 {shown}개{count, plural, other {가}} Prompt로 추적되지 않고 있습니다."
+      "untracked": "클릭이 발생한 Google 검색어 {shown}개{count, plural, other {가}} Prompt로 추적되지 않고 있습니다.",
+      "untrackedLast28Days": "최근 28일 동안 클릭이 발생한 Google 검색어 {shown}개{count, plural, other {가}} Prompt로 추적되지 않고 있습니다."
     },
     "aiPipeline": {
       "title": "AI 유입 파이프라인",

@@ -18087,7 +18087,7 @@
       },
       "intro": {
         "title": "为您自己的页面添加 FAQ",
-        "why": "回答买家问题的页面能为 AI 提供可引用的内容。",
+        "why": "回答您的买家提出的问题。",
         "hide": "隐藏",
         "pick": {
           "title": "选择您的页面",
@@ -18362,7 +18362,7 @@
         "pageStatus": "按状态划分的页面",
         "brokenLinks": "失效的 AI 链接",
         "googlePages": "AI 是否在抢占 Google 点击量",
-        "googleQueries": "未跟踪的 Google 查询",
+        "googleQueries": "未跟踪的 Google 搜索",
         "bots": "AI 漫游器",
         "botPages": "AI 漫游器读取的页面",
         "uncrawledPages": "被引用但无搜索漫游器读取的页面",
@@ -18418,7 +18418,7 @@
         "previousClicks": "点击量（上个周期）",
         "days": "天数",
         "previousDays": "天数（上个周期）",
-        "query": "查询",
+        "query": "搜索",
         "bot": "Bot",
         "botType": "Bot 类型",
         "bots": "Bot",
@@ -18466,9 +18466,10 @@
         "noGooglePages": "暂无来自 Google Search Console 的页面数据",
         "noGoogleClicksLost": "在此范围内，没有任何页面的展示次数上升 15% 且点击率下降 20%",
         "googleHistoryShort": "Google Search Console 的页面历史记录未覆盖此范围之前的周期",
-        "noGoogleQueries": "暂无来自 Google Search Console 的查询数据",
-        "noUntrackedQueries": "此范围内产生点击的每个 Google 查询均已被跟踪",
-        "queriesCapped": "仅检查了点击量最高的前 5,000 个查询",
+        "noGoogleQueries": "暂无来自 Google Search Console 的搜索数据",
+        "noUntrackedQueries": "此范围内产生点击的 Google 搜索均已被跟踪，或仅为品牌名称本身",
+        "queriesCapped": "仅检查了点击量最高的前 5,000 个搜索",
+        "googleWidened": "过去 28 天：Google 的报告约延迟两天",
         "noBots": "此范围内无 AI bot 请求",
         "uncrawledWaiting": "在 AI bot 传输 30 天数据后列出",
         "uncrawledStale": "已暂停：bot 数据未覆盖最近 30 天，或已达到当月上限，导致搜索 bot 读取的页面不完整",
@@ -18506,6 +18507,7 @@
         "range": "范围",
         "from": "起始",
         "to": "截至",
+        "googleRange": "Google 搜索工作表",
         "start": "开始",
         "platform": "平台",
         "allPlatforms": "所有平台",
@@ -19073,6 +19075,12 @@
       "title": "Google Search Console",
       "subtitle": "AI 是否正在改变您的 Google 流量？",
       "dataUntil": "数据截至 {day}（Google 的报告约延迟两天）",
+      "widened": {
+        "title": "显示过去 28 天",
+        "why": "Google 的报告约延迟两天，因此更短的时间范围几乎没有数据。",
+        "range": "过去 28 天",
+        "image": "过去 28 天"
+      },
       "taking": {
         "title": "AI 是否正在抢夺 Google 点击次数？",
         "legend": "在先前展示次数至少为 {min} 的页面上，展示次数增加 15% 或以上，而点击率下降 20% 或以上：AI Overviews 可能已直接解答，替代了点击。打开“排名”可查看您是否在其中被引用。",
@@ -19136,25 +19144,27 @@
         }
       },
       "untracked": {
-        "title": "未跟踪的 Google 查询",
+        "title": "未跟踪的 Google 搜索",
         "untilDay": "截至 {day}",
-        "legend": "带来点击但尚未被任何已跟踪 Prompt 覆盖的 Google 查询。跟踪其中某项可查看 AI 回答是否提及您；每项都会占用一个 Prompt 监测位置。",
+        "ownNameLeftOut": "不含您的品牌名称本身",
+        "legend": "带来点击但尚未被任何已跟踪 Prompt 覆盖的 Google 搜索。跟踪其中某项可查看 AI 回答是否提及您；每项都会占用一个 Prompt 监测位置。",
         "locationsLeft": "{count, plural, =0 {您的套餐已没有剩余的 Prompt 监测位置。} other {您的套餐还剩 # 个 Prompt 监测位置。}}",
         "columns": {
-          "query": "查询",
+          "query": "搜索",
           "clicks": "点击次数",
           "impressions": "展示次数"
         },
         "track": "跟踪",
-        "trackThese": "跟踪这 {count} 项",
-        "count": "显示 {count} 个查询中的 {shown} 个 · 导出文件中包含全部",
-        "tracked": "{count, plural, other {正在将 # 个查询作为 Prompt 进行跟踪}}",
-        "planLimit": "{count, plural, other {# 个查询需要更多 Prompt 监测位置}}：您套餐的监测位置已用尽。",
+        "trackThese": "{count, plural, =2 {跟踪这两项} other {跟踪这 {count} 项}}",
+        "count": "显示 {count} 个搜索中的 {shown} 个 · 导出文件中包含全部",
+        "countAll": "{count, plural, other {# 个搜索}}",
+        "tracked": "{count, plural, other {正在将 # 个搜索作为 Prompt 进行跟踪}}",
+        "planLimit": "{count, plural, other {# 个搜索需要更多 Prompt 监测位置}}：您套餐的监测位置已用尽。",
         "trackNotAllowed": "仅管理员和经理可以添加 Prompt。",
-        "failed": "无法加载这些查询。",
-        "noData": "Google Search Console 中暂无该品牌的查询。",
-        "empty": "在此时间范围内带来点击的每个 Google 查询均已跟踪。",
-        "trackFailed": "无法跟踪这些查询。请重试。"
+        "failed": "无法加载这些搜索。",
+        "noData": "Google Search Console 中暂无该品牌的搜索。",
+        "empty": "这里没有可跟踪的内容了：这些天内其他带来点击的 Google 搜索均已跟踪。",
+        "trackFailed": "无法跟踪这些搜索。请重试。"
       }
     },
     "summaryLine": {
@@ -19167,7 +19177,8 @@
       "best": "来自 {platform} 的访客转化率最高（其访问中有 {rate} 触发了关键事件）",
       "topAndBest": "{platform} 带来的访客最多（{count}），且其访客转化率最高（访问中有 {rate} 触发了关键事件）。",
       "cited": "{count, plural, other {有 # 个页面在 AI 回答中被引用，但未获得任何点击。}}",
-      "untracked": "有点击的 {shown} 个 Google {count, plural, other {查询}}未作为 Prompt 进行追踪。"
+      "untracked": "有点击的 {shown} 个 Google {count, plural, other {搜索}}未作为 Prompt 进行跟踪。",
+      "untrackedLast28Days": "过去 28 天内有点击的 {shown} 个 Google {count, plural, other {搜索}}未作为 Prompt 进行跟踪。"
     },
     "aiPipeline": {
       "title": "AI 来源的商机转化漏斗",

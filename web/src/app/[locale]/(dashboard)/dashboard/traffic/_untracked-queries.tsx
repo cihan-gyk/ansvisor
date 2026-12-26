@@ -35,10 +35,11 @@ import { useWaitingForSpotToast } from '@/components/prompts/waiting-for-spot';
 import { PromptRoomLine, roomLeftOf } from '@/components/prompts/prompt-room';
 
 /**
- * Google queries you don't track yet (AT-009, spec §3.6), beside "Is AI
+ * Untracked Google searches (AT-009, spec §3.6), beside "Is AI
  * taking Google clicks?" in the Google Search Console section: the top
  * Search Console queries by clicks that no tracked prompt covers. Track adds
- * a query as a prompt; Track these N adds the listed ones. Each uses one of
+ * a search as a prompt; Track these N adds the listed ones, when there are two
+ * or more. Searches that are only the brand's own name aren't listed. Each uses one of
  * the plan's prompt locations, and past what's left the rest wait for a spot
  * (PROMPT-012): the button says so first (UX-01). A tracked query leaves the list.
  */
@@ -171,6 +172,9 @@ export function UntrackedQueriesCard({
   const trackHint = canTrack && left === 0 ? tRoom('savedWaiting') : undefined;
   const trackable = canTrack && !busy;
   const allCount = result ? result.rows.length : 0;
+  // One row has its own Track; the button is for tracking several at once.
+  const bulk = allCount > 1;
+  const listed = result && !result.capped && result.count <= allCount;
 
   const message = (text: string) => (
     <p className="px-6 py-4 text-sm text-muted-foreground">{text}</p>
@@ -241,6 +245,7 @@ export function UntrackedQueriesCard({
                 {result.since
                   ? `${formatTrafficBucketDate(result.since, { locale })} – ${formatTrafficBucketDate(result.until, { locale })}`
                   : t('untilDay', { day: formatTrafficBucketDate(result.until, { locale }) })}
+                {` · ${t('ownNameLeftOut')}`}
               </span>
             )}
           </div>
@@ -261,32 +266,36 @@ export function UntrackedQueriesCard({
               data-total={result.capped ? `${formatNumber(result.count)}+` : result.count}
               className="text-xs text-muted-foreground"
             >
-              {t('count', {
-                shown: formatNumber(result.rows.length),
-                count: `${formatNumber(result.count)}${result.capped ? '+' : ''}`,
-              })}
+              {listed
+                ? t('countAll', { count: allCount })
+                : t('count', {
+                    shown: formatNumber(allCount),
+                    count: `${formatNumber(result.count)}${result.capped ? '+' : ''}`,
+                  })}
             </span>
-            <div className="flex flex-wrap items-center justify-end gap-2">
-              {canTrack && <PromptRoomLine count={allCount} left={left} />}
-              <DisabledReason reason={trackReason}>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="h-7 gap-1.5 text-xs"
-                  title={trackHint}
-                  disabled={!trackable || allCount === 0}
-                  onClick={() => void track(result.rows.slice(0, allCount).map((r) => r.query))}
-                >
-                  {busy && tracking.size > 1 && <Loader2 className="h-3 w-3 animate-spin" />}
-                  {t('trackThese', { count: allCount })}
-                </Button>
-              </DisabledReason>
-            </div>
+            {bulk && (
+              <div className="flex flex-wrap items-center justify-end gap-2">
+                {canTrack && <PromptRoomLine count={allCount} left={left} />}
+                <DisabledReason reason={trackReason}>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="h-7 gap-1.5 text-xs"
+                    title={trackHint}
+                    disabled={!trackable}
+                    onClick={() => void track(result.rows.map((r) => r.query))}
+                  >
+                    {busy && tracking.size > 1 && <Loader2 className="h-3 w-3 animate-spin" />}
+                    {t('trackThese', { count: allCount })}
+                  </Button>
+                </DisabledReason>
+              </div>
+            )}
           </div>
         )}
         <p className="px-6 py-3 text-xs text-muted-foreground">
           {/* The count left, unless the line beside Track these N already says it. */}
-          {left !== null && !(canTrack && allCount > 0)
+          {left !== null && !(canTrack && bulk)
             ? `${t('legend')} ${t('locationsLeft', { count: left })}`
             : t('legend')}
         </p>
