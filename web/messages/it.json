@@ -25115,7 +25115,7 @@
     "activityLog": {
       "title": "Registro attività",
       "description": "Chi ha effettuato l’accesso, chi ha modificato cosa nel tuo workspace, e quando.",
-      "lockedTitle": "Il registro attività è incluso nel piano {plan}",
+      "lockedTitle": "Il registro attività è incluso nei piani Enterprise e agenzia",
       "lockedDescription": "Vedi ogni accesso e ogni modifica nel tuo workspace, filtrali per persona, tipo e data e scaricali in CSV. Le modifiche vengono già registrate.",
       "contactSales": "Contatta le vendite",
       "adminOnly": "Solo gli Amministratori del tuo workspace possono vedere il registro attività.",

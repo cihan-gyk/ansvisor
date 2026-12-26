@@ -253,7 +253,7 @@ export const PLANS = {
         'ads_read',
         // Answer exports (00633): every answer with its text, as a file. Growth and above.
         'answer_export',
-        // Settings › Activity log (00602): Enterprise only (owner, 2026-12-10).
+        // Settings › Activity log (00602): Enterprise and the agency plans (owner, 2026-12-26).
         'audit_log',
         // Warehouse exports (00645): each brand's day in the customer's own
         // S3 or GCS bucket every morning. Enterprise only (owner, 2026-12-17).

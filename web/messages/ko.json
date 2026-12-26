@@ -25090,7 +25090,7 @@
     "activityLog": {
       "title": "활동 로그",
       "description": "워크스페이스에 누가 로그인했고, 누가 언제 무엇을 변경했는지 보여줍니다.",
-      "lockedTitle": "활동 로그는 {plan} 플랜에 포함되어 있습니다",
+      "lockedTitle": "활동 로그는 Enterprise 및 에이전시 플랜에 포함되어 있습니다",
       "lockedDescription": "워크스페이스의 모든 로그인과 변경을 확인하고 사람, 유형, 날짜로 필터링한 뒤 CSV로 다운로드하세요. 변경 사항은 이미 기록되고 있습니다.",
       "contactSales": "영업팀에 문의",
       "adminOnly": "워크스페이스의 관리자만 활동 로그를 볼 수 있습니다.",

@@ -25117,7 +25117,7 @@
     "activityLog": {
       "title": "Registro de atividades",
       "description": "Quem entrou, quem mudou o quê no seu workspace, e quando.",
-      "lockedTitle": "O registro de atividades vem com o plano {plan}",
+      "lockedTitle": "O registro de atividades vem com os planos Enterprise e de agência",
       "lockedDescription": "Veja cada login e cada mudança no seu workspace, filtre por pessoa, tipo e data e baixe em CSV. As mudanças já estão sendo registradas.",
       "contactSales": "Falar com vendas",
       "adminOnly": "Só os Administradores do seu workspace podem ver o registro de atividades.",

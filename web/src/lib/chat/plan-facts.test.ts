@@ -98,6 +98,7 @@ describe('planFactsFromOrgRow on the cloud', () => {
       ...PLANS.growth.limits.features,
       'custom_roles',
       'idle_sign_out',
+      'audit_log',
     ]);
     expect(agency.limits.maxBrands).toBe(25);
     expect(capsPlanId(agency)).toBe('growth');

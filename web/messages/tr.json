@@ -25107,7 +25107,7 @@
     "activityLog": {
       "title": "Etkinlik kaydı",
       "description": "Çalışma alanınızda kimin giriş yaptığı, kimin neyi değiştirdiği ve ne zaman.",
-      "lockedTitle": "Etkinlik kaydı {plan} planı ile birlikte gelir",
+      "lockedTitle": "Etkinlik kaydı Enterprise ve ajans planlarıyla gelir",
       "lockedDescription": "Çalışma alanınızdaki her girişi ve değişikliği görün; kişiye, türe ve tarihe göre süzün, CSV olarak indirin. Değişiklikler şimdiden kaydediliyor.",
       "contactSales": "Satış ekibiyle görüşün",
       "adminOnly": "Etkinlik kaydını yalnızca çalışma alanınızın Admin’leri görebilir.",

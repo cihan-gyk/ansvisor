@@ -25113,7 +25113,7 @@
     "activityLog": {
       "title": "Registro de actividad",
       "description": "Quién inició sesión, quién cambió qué en tu espacio de trabajo y cuándo.",
-      "lockedTitle": "El registro de actividad viene con el plan {plan}",
+      "lockedTitle": "El registro de actividad viene con los planes Enterprise y de agencia",
       "lockedDescription": "Consulta cada inicio de sesión y cada cambio en tu espacio de trabajo, fíltralos por persona, tipo y fecha, y descárgalos como CSV. Los cambios ya se están registrando.",
       "contactSales": "Contactar con ventas",
       "adminOnly": "Solo los Administradores de tu espacio de trabajo pueden ver el registro de actividad.",

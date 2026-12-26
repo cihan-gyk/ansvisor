@@ -10,8 +10,8 @@ import { PLANS, type Feature, type PlanLimits } from '@/config/plans';
  * preset and `contract_plan` = its id. The plan readers (the web's
  * plan-row.ts and the server's applyPlanOverrides) merge the overrides over
  * Enterprise's limits, most of which are unlimited, so a preset is Growth's
- * complete limits (its features too: no SSO, no Activity log) with the
- * agency's values on top, and sets every key Enterprise's limits have.
+ * complete limits (its features and AGENCY_EXTRA_FEATURES: no SSO, no SIEM
+ * stream) with the agency's values on top, and sets every key Enterprise's limits have.
  * Limits are never typed by hand: they come from here.
  *
  * Plain module (no 'use server'): the staff actions, the pages and the plan
@@ -99,10 +99,16 @@ const AGENCY_ANNUAL_USD: Record<ContractPlanId, number> = {
 
 /**
  * What an agency plan has on top of Growth's features: custom roles and teams
- * (00670; owner, 2026-12-23), for an agency's teams per client, and sign-out
- * after inactivity (00678, #3486; owner, 2026-12-23).
+ * (00670; owner, 2026-12-23), for an agency's teams per client, sign-out
+ * after inactivity (00678, #3486; owner, 2026-12-23) and the activity log with
+ * its usage rows (00602, #3891; owner, 2026-12-26). Its stream to a SIEM
+ * (log_stream) stays Enterprise's.
  */
-export const AGENCY_EXTRA_FEATURES: readonly Feature[] = ['custom_roles', 'idle_sign_out'];
+export const AGENCY_EXTRA_FEATURES: readonly Feature[] = [
+  'custom_roles',
+  'idle_sign_out',
+  'audit_log',
+];
 
 /**
  * Features with the agency plans' extras added, once each. A preset stored

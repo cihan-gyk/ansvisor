@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { CONTRACT_PLAN_IDS, contractPlanOverrides } from '@/lib/agency-plans';
 import { USAGE_AREAS } from './actions';
 
 /**
@@ -130,6 +131,13 @@ describe('both', () => {
     await logAgentRun(run, { status: 'done' });
     await logSkillUsed(use);
     expect(inserted).toEqual([]);
+  });
+
+  it.each(CONTRACT_PLAN_IDS)('write their rows on %s', async (id) => {
+    features = [...contractPlanOverrides(id).features];
+    await logAgentRun(run, { status: 'done' });
+    await logSkillUsed(use);
+    expect(inserted.map((row) => row.action)).toEqual(['agent.run_ended', 'agent.skill_used']);
   });
 
   it('never throw', async () => {

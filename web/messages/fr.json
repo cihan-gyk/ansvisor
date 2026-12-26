@@ -25119,7 +25119,7 @@
     "activityLog": {
       "title": "Journal d’activité",
       "description": "Qui s’est connecté, qui a modifié quoi dans votre espace de travail, et quand.",
-      "lockedTitle": "Le journal d’activité est inclus dans le forfait {plan}",
+      "lockedTitle": "Le journal d’activité est inclus dans les forfaits Enterprise et agence",
       "lockedDescription": "Consultez chaque connexion et chaque modification dans votre espace de travail, filtrez par personne, type et date, et téléchargez le tout en CSV. Les modifications sont déjà enregistrées.",
       "contactSales": "Contacter l’équipe commerciale",
       "adminOnly": "Seuls les Administrateurs de votre espace de travail voient le journal d’activité.",

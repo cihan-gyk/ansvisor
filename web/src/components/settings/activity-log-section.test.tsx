@@ -342,7 +342,9 @@ describe('ActivityLogSection', () => {
     });
     await render();
     expect(container.querySelector('[data-slot="activity-log-locked"]')).not.toBeNull();
-    expect(container.textContent).toContain('The activity log comes with the Enterprise plan');
+    expect(container.textContent).toContain(
+      'The activity log comes with Enterprise and agency plans',
+    );
     const sales = [...container.querySelectorAll('a')].find(
       (a) => a.textContent === 'Contact sales',
     );

@@ -18,8 +18,8 @@ import {
 
 /**
  * Settings › Activity log (00602): the workspace's changes, newest first,
- * for its Admins on a plan with the log (Enterprise, and self-host). Reads
- * only: the rows are written by lib/activity-log/record.ts.
+ * for its Admins on a plan with the log (Enterprise, the agency plans and
+ * self-host). Reads only: the rows are written by lib/activity-log/record.ts.
  *
  * The rows are read with the person's own client, whose policy lets an
  * Admin read their workspace's and nothing else; the names beside them come
