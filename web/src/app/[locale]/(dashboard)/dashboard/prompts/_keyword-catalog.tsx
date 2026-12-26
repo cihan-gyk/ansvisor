@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Loader2 } from 'lucide-react';
+import { Loader2, ShoppingBag } from 'lucide-react';
 import {
   Combobox,
   ComboboxCollection,
@@ -156,10 +156,13 @@ export function CatalogSelect({
         aria-label={label}
         title={item?.name}
         data-slot="keyword-catalog"
-        className={cn('text-xs', className)}
+        className={cn('text-xs [&>svg]:shrink-0', className)}
       >
-        <span className={cn('truncate', !item && 'text-muted-foreground')}>
-          {item?.kind === 'category' ? categoryLeaf(item.name) : picked.label}
+        <span className={cn('flex min-w-0 items-center gap-1.5', !item && 'text-muted-foreground')}>
+          <ShoppingBag className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+          <span className="truncate">
+            {item?.kind === 'category' ? categoryLeaf(item.name) : picked.label}
+          </span>
         </span>
       </ComboboxTrigger>
       <ComboboxContent className="w-80 max-w-[calc(100vw-2rem)]" align="end">

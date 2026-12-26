@@ -185,7 +185,7 @@ export function KeywordImportDialog({
       <Dialog open={open} onOpenChange={(next) => !next && close()}>
         <DialogContent
           // A store's groups have their catalog item beside the topic.
-          className="sm:max-w-3xl lg:has-data-[slot=keyword-catalog]:max-w-5xl"
+          className="sm:max-w-3xl lg:has-data-[slot=keyword-catalog]:max-w-[min(64rem,calc(100%-2rem))]"
           data-slot="keyword-import-dialog"
         >
           <KeywordGroupsStep
