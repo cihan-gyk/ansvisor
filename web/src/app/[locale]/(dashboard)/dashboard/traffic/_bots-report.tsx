@@ -396,7 +396,21 @@ export function BotsReportSection({
   ) : state === 'locked' || state === 'off' ? (
     <TypesTable types={sampleBotTypes()} />
   ) : state === 'waiting' ? (
-    <p className="px-6 py-4 text-sm text-muted-foreground">{t('waiting')}</p>
+    // The way back to the setup: Settings' "Set up" links land here too.
+    <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
+      <p className="min-w-0 flex-1 basis-64 text-sm text-muted-foreground">{t('waiting')}</p>
+      <span title={canConnect ? undefined : tBots('notAllowed')}>
+        <Button
+          size="sm"
+          variant="outline"
+          className="h-7 text-xs"
+          disabled={!canConnect}
+          onClick={() => setConnectOpen(true)}
+        >
+          {t('stuck.manage')}
+        </Button>
+      </span>
+    </div>
   ) : report!.types.length === 0 ? (
     <p className="px-6 py-4 text-sm text-muted-foreground">{t('emptyRange')}</p>
   ) : (
