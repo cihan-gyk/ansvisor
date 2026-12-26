@@ -5689,6 +5689,7 @@
     "failed": "Impossible de télécharger le graphique. Réessayez."
   },
   "cardImage": {
+    "answer": "Extrait d'une réponse du Chat",
     "figures": "Chiffres clés",
     "label": "Enregistrer en image",
     "png": "Télécharger en PNG",

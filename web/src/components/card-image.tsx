@@ -21,6 +21,8 @@ interface Scope {
   range: string;
   /** The last filters' figures are still on screen while the new ones are read. */
   stale: boolean;
+  /** The brand the figures are of, where it may not be the one picked (a chat's); undefined for the one picked. */
+  brandId?: string;
 }
 
 /**
@@ -33,20 +35,27 @@ const CardImageContext = createContext<Scope | null>(null);
 export function CardImageScope({
   range,
   stale,
+  brandId,
   children,
 }: {
-  /** The cards' date range in words ("Last 30 days"); the scope around this one's when left out. */
-  range?: string;
+  /**
+   * The cards' date range in words ("Last 30 days"); the scope around this
+   * one's when left out. Null: no pictures in here (an answer still being written).
+   */
+  range?: string | null;
   /** No picture meanwhile: it would put the new range over the old figures. */
   stale?: boolean;
+  /** Another brand than the one picked: its name and its white label are on the picture. */
+  brandId?: string;
   children: ReactNode;
 }) {
   const outer = useContext(CardImageContext);
   const scope = {
-    range: range ?? outer?.range,
+    range: range === undefined ? outer?.range : range,
     stale: stale ?? outer?.stale ?? false,
+    brandId: brandId ?? outer?.brandId,
   };
-  const value = scope.range === undefined ? null : (scope as Scope);
+  const value = typeof scope.range === 'string' ? (scope as Scope) : null;
   return <CardImageContext.Provider value={value}>{children}</CardImageContext.Provider>;
 }
 
@@ -74,8 +83,8 @@ export function CardImage({
 }: {
   /** The card's name in the file name, e.g. "you-vs-rivals". */
   card: string;
-  /** The picture's title, for a card without a `CardTitle`. */
-  title?: string;
+  /** The picture's title, for a card without a `CardTitle`; a function is asked at the click. */
+  title?: string | (() => string);
   /** The dates of a card that has its own, in place of the page's; '' when the card says them. */
   range?: string;
   /** The element a chart card's chart is drawn in: adds "SVG image". */
@@ -90,7 +99,10 @@ export function CardImage({
   const locale = useLocale();
   const f = numberFormat(locale);
   const scope = useContext(CardImageContext);
-  const brand = useBrandStore((s) => s.getActiveBrand());
+  const brandId = scope?.brandId;
+  const brand = useBrandStore((s) =>
+    brandId === undefined ? s.getActiveBrand() : s.brands.find((b) => b.id === brandId),
+  );
   const trigger = useRef<HTMLButtonElement>(null);
   const [busy, setBusy] = useState(false);
 
@@ -115,7 +127,7 @@ export function CardImage({
       : { footer: false, logo: null };
     const today = new Date().toLocaleDateString(locale, { dateStyle: 'medium' });
     return cardToPng(element, {
-      title,
+      title: typeof title === 'function' ? title() : title,
       meta: [brand?.name, ownRange ?? scope.range, today].filter(Boolean).join(' · '),
       footer,
       logo,

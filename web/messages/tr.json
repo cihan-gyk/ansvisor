@@ -5677,6 +5677,7 @@
     "failed": "Grafik indirilemedi. Tekrar deneyin."
   },
   "cardImage": {
+    "answer": "Chat yanıtından",
     "figures": "Temel rakamlar",
     "label": "Resim olarak kaydet",
     "png": "PNG indir",

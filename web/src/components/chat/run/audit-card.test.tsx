@@ -3,6 +3,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../messages/en.json';
+import { CardImageScope } from '@/components/card-image';
 import type { ChatAuditCard } from '@/lib/chat/events';
 
 /**
@@ -143,6 +144,28 @@ describe('AuditCard', () => {
       />,
     );
     expect(host.textContent).toContain('Audited Oct 31, 2026');
+  });
+});
+
+describe('its picture (#3892)', () => {
+  const icon = () => host.querySelector('[aria-label="Save as a picture"]');
+
+  it('is offered in a finished answer, beside Open report', async () => {
+    await render(
+      <CardImageScope range="">
+        <AuditCard card={card()} />
+      </CardImageScope>,
+    );
+    expect(icon()?.closest('[data-card]')?.tagName).toBe('ARTICLE');
+  });
+
+  it('is not while the answer is written', async () => {
+    await render(
+      <CardImageScope range={null}>
+        <AuditCard card={card()} />
+      </CardImageScope>,
+    );
+    expect(icon()).toBeNull();
   });
 });
 

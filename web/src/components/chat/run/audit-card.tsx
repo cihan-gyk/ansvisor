@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { AlertTriangle, ArrowUpRight, Gauge } from 'lucide-react';
 import { ScoreGauge } from '@/components/audit/audit-report';
+import { CardImage } from '@/components/card-image';
 import { useScoreRangeTip } from '@/components/audit/score-range';
 import { Link } from '@/i18n/navigation';
 import { asScoreRange } from '@/lib/audit/score-range';
@@ -45,10 +46,12 @@ export function AuditCard({
   return (
     <article
       data-slot="audit-card"
+      data-card="box"
       aria-label={t('label', { page: card.page })}
       className="flex flex-col gap-3 rounded-xl border bg-card p-3"
     >
-      <div className="flex items-start gap-2.5">
+      {/* The picture's own heading says it all: the title, then the page. */}
+      <div data-card-image="skip" className="flex items-start gap-2.5">
         <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border bg-muted/40">
           <Gauge className="size-4 text-muted-foreground" aria-hidden />
         </span>
@@ -64,6 +67,7 @@ export function AuditCard({
             <ArrowUpRight className="size-3.5" aria-hidden />
           </Link>
         )}
+        <CardImage card="site-audit" title={t('title')} range={card.page} className="mt-0.5" />
       </div>
       <div className="flex items-center gap-4">
         <ScoreGauge score={card.score} range={range} />
@@ -113,7 +117,7 @@ export function AuditCards({
 }) {
   if (cards.length === 0) return null;
   return (
-    <div data-slot="audit-cards" className="grid gap-2">
+    <div data-slot="audit-cards" className="grid grid-cols-1 gap-2">
       {cards.map((card) => (
         <AuditCard key={card.href} card={card} timeZone={timeZone} />
       ))}

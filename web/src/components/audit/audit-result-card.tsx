@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { CardImage } from '@/components/card-image';
 import type { AgentAuditSpec } from '@/components/agent/agent-chart';
 import type { AuditRecommendation, CategoryScore } from '@/lib/actions/audits';
 import { asScoreRange } from '@/lib/audit/score-range';
@@ -9,7 +10,14 @@ import { useScoreRangeTip } from '@/components/audit/score-range';
 import { cn } from '@/lib/utils';
 import { useRubricText } from '@/hooks/use-rubric-text';
 
-export function AuditResultCard({ audit }: { audit: AgentAuditSpec }) {
+export function AuditResultCard({
+  audit,
+  done = true,
+}: {
+  audit: AgentAuditSpec;
+  /** The whole audit is in: before that, half of it can't be saved as a picture. */
+  done?: boolean;
+}) {
   // The render_audit tool schema uses z.unknown(), so narrow the types here.
   const categoryScores = audit.categoryScores as Record<string, CategoryScore>;
   const recommendations = audit.recommendations as AuditRecommendation[];
@@ -20,13 +28,15 @@ export function AuditResultCard({ audit }: { audit: AgentAuditSpec }) {
   const t = useTranslations('audit');
 
   return (
-    <div className="my-3 space-y-5 rounded-lg border bg-card p-4">
+    <div data-card="box" className="my-3 space-y-5 rounded-lg border bg-card p-4">
       {/* Header */}
       <div className="flex items-center gap-4">
         <ScoreGauge score={audit.totalScore} range={range} />
 
         <div className="min-w-0 flex-1 space-y-2">
-          <h3 className="text-sm font-semibold">{t('title')}</h3>
+          <h3 data-card-image="skip" className="text-sm font-semibold">
+            {t('title')}
+          </h3>
 
           <p className="break-all text-xs text-muted-foreground">{audit.url}</p>
 
@@ -37,6 +47,9 @@ export function AuditResultCard({ audit }: { audit: AgentAuditSpec }) {
           {/* What the gauge's "± 2" means, written out for touch screens and screen readers. */}
           {range && <p className="text-xs text-muted-foreground">{rangeTip(range)}</p>}
         </div>
+        {done && audit.totalScore !== null && (
+          <CardImage card="site-audit" title={t('title')} className="self-start" />
+        )}
       </div>
 
       {/* Category breakdown */}

@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { X } from 'lucide-react';
 import { AgentAvatar, type AgentAvatarState } from '@/components/agentic/agent-avatar';
 import { stampParts } from '@/components/agentic/result-card';
+import { CardImageScope } from '@/components/card-image';
 import { RunParts } from '@/components/agentic/run-parts';
 import { Button } from '@/components/ui/button';
 import { useUserRole } from '@/hooks/use-user-role';
@@ -15,6 +16,7 @@ import { opensOneAction, remarkActionRefs } from '@/lib/action-center/action-ref
 import { remarkCodeActionRefs } from '@/lib/chat/answer-shape';
 import type { ClientRun, ClientRunStatus } from '@/lib/chat/run-state';
 import { cn } from '@/lib/utils';
+import { AnswerTable } from './answer-table';
 import { RunLiveLine } from './run-live-line';
 import { RunStepsLine, useDurationWords } from './run-steps-line';
 import { dataUsed, listedSteps, statusLine } from './run-view';
@@ -80,6 +82,7 @@ const ANSWER_MARKDOWN: Partial<Components> = {
   img: function AnswerImage({ alt }) {
     return alt ? <span>{alt}</span> : null;
   },
+  table: AnswerTable,
 };
 
 /**
@@ -122,6 +125,7 @@ export function RunAnswer({
   run,
   workingMs,
   timezone,
+  brandId,
   reconnecting = false,
   onRetry,
   onUseAnsvisorLimit,
@@ -134,6 +138,8 @@ export function RunAnswer({
   workingMs: number;
   /** The person's time zone, for the stamp. */
   timezone?: string | null;
+  /** The chat's brand, for the pictures of its tables and cards; the brand picked without one. */
+  brandId?: string;
   /** The stream dropped, and the page is reconnecting (item 21). */
   reconnecting?: boolean;
   /** Retry on a run that ended in error: sends its question again (item 18). */
@@ -184,124 +190,129 @@ export function RunAnswer({
     const at = stampParts(run.generatedAt, timeZone);
     const generated = tStamp('generated', { date: at.date, time: at.time });
     const tip = [tStamp('generatedTip', { full: `${at.date} · ${at.time} ${at.offset}` })];
-    if (!run.dataAsOf) return { text: generated, tip: tip.join('\n') };
+    if (!run.dataAsOf) return { text: generated, tip: tip.join('\n'), data: null };
     const asOf = stampParts(run.dataAsOf, timeZone);
     tip.push(tStamp('dataAsOfTip', { full: `${asOf.date} · ${asOf.time} ${asOf.offset}` }));
-    return {
-      text: `${generated} · ${tStamp('dataAsOf', { date: asOf.date, time: asOf.time })}`,
-      tip: tip.join('\n'),
-    };
+    const data = tStamp('dataAsOf', { date: asOf.date, time: asOf.time });
+    return { text: `${generated} · ${data}`, tip: tip.join('\n'), data };
   })();
 
   return (
-    <div data-slot="run-answer" className={cn('flex gap-2.5', className)}>
-      <AgentAvatar size="sm" state={avatarState(run.status)} decorative className="mt-0.5" />
-      <div className="min-w-0 flex-1 space-y-2">
-        <RunStepsLine status={run.status} steps={run.steps} workingMs={workingMs} />
-        {run.text && run.summary?.thoughtMs !== undefined && (
-          // "Thought for N s": only when the person shows it (Settings › Chat).
-          <p data-slot="run-thought" className="text-xs text-muted-foreground">
-            {t('thoughtFor', { seconds: Math.max(1, Math.round(run.summary.thoughtMs / 1000)) })}
-          </p>
-        )}
-        {run.text && (
-          // Styled as the app's other AI answers (headings, lists, table cells).
-          <div data-slot="run-text" className="prose prose-sm dark:prose-invert max-w-none">
-            <Markdown components={ANSWER_MARKDOWN} remarkPlugins={ANSWER_PLUGINS}>
-              {run.text}
-            </Markdown>
-          </div>
-        )}
-        {run.status === 'error' && (
-          <div
-            data-slot="run-error"
-            className="flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[13px] text-red-900 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-200"
-          >
-            <span className="mt-0.5 inline-flex size-4 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-400">
-              <X className="size-3" aria-hidden />
-            </span>
-            <div className="min-w-0 flex-1">
-              {/* The steps line says it already, unless it has no steps. */}
-              {(listedSteps(run.steps).length === 0 || !run.errorReason) && (
-                <p className="font-medium">{tSteps('failed')}</p>
-              )}
-              {run.errorReason && <p>{run.errorReason}</p>}
-              {/* The workspace's own key failed (AGENT-OWN-KEY §5.2): only an Admin can fix it. */}
-              {run.keyFailed &&
-                (canAdmin ? (
-                  <p className="flex flex-wrap gap-x-3">
-                    <Link
-                      href="/dashboard/settings/ai-providers"
-                      data-action="run.fixKey"
-                      className="font-medium underline underline-offset-2"
-                    >
-                      {t('keyFix')}
-                    </Link>
-                    {onUseAnsvisorLimit && (
-                      <button
-                        type="button"
-                        data-action="run.useAnsvisorLimit"
-                        onClick={onUseAnsvisorLimit}
+    // A table or card of an answer still being written can't be saved yet.
+    <CardImageScope
+      range={live ? null : (stamp?.data ?? stamp?.text ?? '')}
+      stale={false}
+      brandId={brandId}
+    >
+      <div data-slot="run-answer" className={cn('flex gap-2.5', className)}>
+        <AgentAvatar size="sm" state={avatarState(run.status)} decorative className="mt-0.5" />
+        <div className="min-w-0 flex-1 space-y-2">
+          <RunStepsLine status={run.status} steps={run.steps} workingMs={workingMs} />
+          {run.text && run.summary?.thoughtMs !== undefined && (
+            // "Thought for N s": only when the person shows it (Settings › Chat).
+            <p data-slot="run-thought" className="text-xs text-muted-foreground">
+              {t('thoughtFor', { seconds: Math.max(1, Math.round(run.summary.thoughtMs / 1000)) })}
+            </p>
+          )}
+          {run.text && (
+            // Styled as the app's other AI answers (headings, lists, table cells).
+            <div data-slot="run-text" className="prose prose-sm dark:prose-invert max-w-none">
+              <Markdown components={ANSWER_MARKDOWN} remarkPlugins={ANSWER_PLUGINS}>
+                {run.text}
+              </Markdown>
+            </div>
+          )}
+          {run.status === 'error' && (
+            <div
+              data-slot="run-error"
+              className="flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[13px] text-red-900 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-200"
+            >
+              <span className="mt-0.5 inline-flex size-4 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-400">
+                <X className="size-3" aria-hidden />
+              </span>
+              <div className="min-w-0 flex-1">
+                {/* The steps line says it already, unless it has no steps. */}
+                {(listedSteps(run.steps).length === 0 || !run.errorReason) && (
+                  <p className="font-medium">{tSteps('failed')}</p>
+                )}
+                {run.errorReason && <p>{run.errorReason}</p>}
+                {/* The workspace's own key failed (AGENT-OWN-KEY §5.2): only an Admin can fix it. */}
+                {run.keyFailed &&
+                  (canAdmin ? (
+                    <p className="flex flex-wrap gap-x-3">
+                      <Link
+                        href="/dashboard/settings/ai-providers"
+                        data-action="run.fixKey"
                         className="font-medium underline underline-offset-2"
                       >
-                        {t('keyUseAnsvisor')}
-                      </button>
-                    )}
-                  </p>
-                ) : (
-                  <p>{t('keyAskAdmin')}</p>
-                ))}
+                        {t('keyFix')}
+                      </Link>
+                      {onUseAnsvisorLimit && (
+                        <button
+                          type="button"
+                          data-action="run.useAnsvisorLimit"
+                          onClick={onUseAnsvisorLimit}
+                          className="font-medium underline underline-offset-2"
+                        >
+                          {t('keyUseAnsvisor')}
+                        </button>
+                      )}
+                    </p>
+                  ) : (
+                    <p>{t('keyAskAdmin')}</p>
+                  ))}
+              </div>
+              {onRetry && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  data-action="run.retry"
+                  onClick={onRetry}
+                  className="shrink-0"
+                >
+                  {t('retry')}
+                </Button>
+              )}
             </div>
-            {onRetry && (
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                data-action="run.retry"
-                onClick={onRetry}
-                className="shrink-0"
-              >
-                {t('retry')}
-              </Button>
-            )}
-          </div>
-        )}
-        {cards}
-        {/* While it works, the steps line says what it read; then Data used names it. */}
-        {!live && sources.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1.5 text-xs">
-            <span className="text-muted-foreground">{t('dataUsed')}</span>
-            {sources.map((chip, i) => (
-              <span
-                key={`${i}:${chip.label}`}
-                className="rounded-full border px-2 py-0.5 text-foreground/80"
-              >
-                {chip.label}
-                {chip.items !== undefined && <> · {tSteps('items', { count: chip.items })}</>}
-              </span>
-            ))}
-          </div>
-        )}
-        {stamp && (
-          <p title={stamp.tip} className="text-xs text-muted-foreground">
-            {stamp.text}
+          )}
+          {cards}
+          {/* While it works, the steps line says what it read; then Data used names it. */}
+          {!live && sources.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5 text-xs">
+              <span className="text-muted-foreground">{t('dataUsed')}</span>
+              {sources.map((chip, i) => (
+                <span
+                  key={`${i}:${chip.label}`}
+                  className="rounded-full border px-2 py-0.5 text-foreground/80"
+                >
+                  {chip.label}
+                  {chip.items !== undefined && <> · {tSteps('items', { count: chip.items })}</>}
+                </span>
+              ))}
+            </div>
+          )}
+          {stamp && (
+            <p title={stamp.tip} className="text-xs text-muted-foreground">
+              {stamp.text}
+            </p>
+          )}
+          {live && (
+            <div data-slot="run-working" className="space-y-1">
+              <RunLiveLine words={words} />
+              {parts && <RunParts parts={parts} className="mt-0 ps-3.5" />}
+            </div>
+          )}
+          <p aria-live="polite" data-slot="run-announce" className="sr-only">
+            {announce}
           </p>
-        )}
-        {live && (
-          <div data-slot="run-working" className="space-y-1">
-            <RunLiveLine words={words} />
-            {parts && <RunParts parts={parts} className="mt-0 ps-3.5" />}
-          </div>
-        )}
-        <p aria-live="polite" data-slot="run-announce" className="sr-only">
-          {announce}
-        </p>
-        {run.status === 'done' && footer && (
-          <div className="motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200">
-            {footer}
-          </div>
-        )}
+          {run.status === 'done' && footer && (
+            <div className="motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200">
+              {footer}
+            </div>
+          )}
+        </div>
       </div>
-    </div>
+    </CardImageScope>
   );
 }
