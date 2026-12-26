@@ -19,8 +19,8 @@ import {
   groupKeywords,
   importCaps,
   keywordTokens,
-  nextGroups,
   rankGroups,
+  startsTicked,
   stem,
 } from './keyword-groups.js';
 
@@ -121,9 +121,7 @@ describe('groupKeywords', () => {
 
   it('sends keywords in groups too small to an "other" group, last', () => {
     const { groups } = groupKeywords([
-      kw('sleeping pad'),
-      kw('insulated sleeping pad'),
-      kw('sleeping pad for winter'),
+      ...Array.from({ length: 100 }, (_, i) => kw(`sleeping pad ${i}`)),
       kw('headlamp'),
       kw('trekking poles'),
     ]);
@@ -201,19 +199,43 @@ describe('importCaps', () => {
   });
 });
 
-describe('nextGroups and callBatches', () => {
-  const groups = [{ key: 'a' }, { key: 'b' }, { key: 'c' }, { key: OTHER_GROUP, other: true }];
-
-  it('takes the best groups not written yet, never the other group', () => {
-    expect(nextGroups(groups, { written: new Set(['a']), max: 5 }).map((g) => g.key)).toEqual([
-      'b',
-      'c',
-    ]);
-    expect(nextGroups(groups, { max: 1 }).map((g) => g.key)).toEqual(['a']);
+describe('startsTicked and callBatches', () => {
+  it('ticks each group but one passed over, and the other group only when it is all there is', () => {
+    expect(startsTicked({ key: 'a' }, 3)).toBe(true);
+    expect(startsTicked({ key: 'a', skipped: true }, 3)).toBe(false);
+    expect(startsTicked({ key: OTHER_GROUP, other: true }, 3)).toBe(false);
+    expect(startsTicked({ key: OTHER_GROUP, other: true }, 0)).toBe(true);
   });
 
   it(`batches ${GROUPS_PER_CALL} groups a call`, () => {
     const many = Array.from({ length: 12 }, (_, i) => ({ key: String(i) }));
     expect(callBatches(many).map((b) => b.length)).toEqual([5, 5, 2]);
+  });
+});
+
+describe('a short list', () => {
+  const list = (n) =>
+    Array.from({ length: n }, (_, i) => ({ text: `solo${i}y thing${i}y`, volume: null }));
+  const run = (n, options) => groupKeywords(list(n), options).groups;
+
+  it('gives every keyword a group of its own while the round has room', () => {
+    expect(run(5, { maxGroups: 10, promptsPerGroup: 5 }).map((g) => g.size)).toEqual([
+      1, 1, 1, 1, 1,
+    ]);
+  });
+
+  it('puts a few together when it has not, never more than get a prompt each', () => {
+    expect(run(40, { maxGroups: 10, promptsPerGroup: 5 }).map((g) => g.size)).toEqual(
+      Array(10).fill(4),
+    );
+    const sizes = run(100, { maxGroups: 5, promptsPerGroup: 3 }).map((g) => g.size);
+    expect(Math.max(...sizes)).toBe(3);
+    expect(sizes.reduce((a, b) => a + b)).toBe(100);
+  });
+
+  it('never ends a long list of unrelated keywords with nothing to write', () => {
+    const groups = run(1000, { maxGroups: 10, promptsPerGroup: 5 });
+    expect(groups.filter((g) => !g.other)).toHaveLength(10);
+    expect(groups.at(-1)).toEqual(expect.objectContaining({ other: true, size: 950 }));
   });
 });

@@ -4,12 +4,13 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../messages/en.json';
 import type { AiUsage } from '@/lib/billing/ai-usage';
-import { KeywordImportDialog } from './_keyword-import';
+import type { KeywordImport, KeywordRound } from '@/lib/actions/keyword-imports';
+import { KeywordImportCard, KeywordImportDialog } from './_keyword-import';
 
 /**
- * Prompts › Suggestions › Import (#3645): the window reads a pasted list,
- * says what a round takes of the month's AI usage, and sends the keywords
- * in parts before starting the import.
+ * Prompts › Suggestions › Your own keywords (#3645, 00731): the window reads
+ * a pasted list and has it grouped, shows the groups, and only its Write has
+ * prompts written, for the groups kept at their stages.
  */
 
 const actions = vi.hoisted(() => ({
@@ -19,7 +20,7 @@ const actions = vi.hoisted(() => ({
   getKeywordImport: vi.fn(),
   getLatestKeywordImport: vi.fn(),
   stopKeywordImport: vi.fn(),
-  writeNextKeywordGroups: vi.fn(),
+  writeKeywordGroups: vi.fn(),
 }));
 vi.mock('@/lib/actions/keyword-imports', () => actions);
 vi.mock('@/lib/prompt-tab-reads', () => actions);
@@ -28,7 +29,8 @@ vi.mock('@/components/providers/ai-usage-provider', () => ({
   useAiUsage: () => ({ usage, refresh: () => {} }),
 }));
 vi.mock('@/hooks/use-failure-toast', () => ({ useFailureToast: () => vi.fn() }));
-vi.mock('sonner', () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
+const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
+vi.mock('sonner', () => ({ toast }));
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;
@@ -48,15 +50,70 @@ let container: HTMLDivElement;
 let root: Root;
 const onStarted = vi.fn();
 
-function render() {
-  act(() => {
+const onOpenChange = vi.fn();
+
+async function render(importId: string | null = null) {
+  await act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages}>
-        <KeywordImportDialog brandId="b1" open onOpenChange={() => {}} onStarted={onStarted} />
+        <KeywordImportDialog
+          brandId="b1"
+          importId={importId}
+          open
+          onOpenChange={onOpenChange}
+          onStarted={onStarted}
+        />
       </NextIntlClientProvider>,
     );
   });
 }
+
+/** An import grouped and waiting, two groups of eight keywords. */
+const IMPORT: KeywordImport = {
+  id: 'imp1',
+  status: 'ready',
+  stopReason: null,
+  running: false,
+  fileName: null,
+  keywords: 8,
+  covered: 0,
+  groups: 2,
+  topicGroups: 0,
+  groupsWritten: 0,
+  groupsWaiting: 2,
+  promptsPerGroup: 5,
+  promptsWritten: 0,
+  withVolume: false,
+  createdAt: '2026-12-26T10:00:00Z',
+};
+const roundGroup = (id: string, over: Partial<KeywordRound['groups'][number]> = {}) => ({
+  id,
+  label: `Group ${id}`,
+  size: 4,
+  volume: null,
+  other: false,
+  stage: null,
+  topicId: null,
+  topicName: 'Shoes',
+  ownTopic: `Group ${id}`,
+  ticked: true,
+  sample: [`${id} one`, `${id} two`],
+  ...over,
+});
+const ROUND: KeywordRound = {
+  max: 50,
+  stages: ['learn', 'compare', 'choose'],
+  topics: [{ id: 't1', name: 'Boots' }],
+  newTopics: ['Shoes'],
+  maxNewTopics: 10,
+  groups: [roundGroup('a', { stage: 'choose' }), roundGroup('b')],
+};
+const waiting = (over: Partial<KeywordImport> = {}, round: KeywordRound | null = ROUND) => ({
+  ok: true,
+  import: { ...IMPORT, ...over },
+  groups: [],
+  round,
+});
 
 const dialog = () => document.querySelector('[data-slot="keyword-import-dialog"]')!;
 const button = (label: string) =>
@@ -78,6 +135,8 @@ beforeEach(() => {
   usage = GROWTH;
   for (const fn of Object.values(actions)) fn.mockReset();
   onStarted.mockReset();
+  onOpenChange.mockReset();
+  toast.error.mockReset();
 });
 
 afterEach(() => {
@@ -87,38 +146,292 @@ afterEach(() => {
 });
 
 describe('KeywordImportDialog', () => {
-  it("says what a round takes of the month's AI usage, at the count picked", () => {
-    render();
-    const line = () => dialog().querySelector('[data-slot="keyword-import-usage"]')?.textContent;
-    expect(line()).toContain('Uses under 1% of your monthly AI usage');
-    expect(line()).toContain('12.4% used so far');
-    act(() => button('3').click());
-    expect(line()).toContain('Uses about 1% of your monthly AI usage');
-  });
+  const usageLine = () =>
+    dialog().querySelector('[data-slot="keyword-import-usage"]')?.textContent ?? null;
+  const groupRows = () => [
+    ...dialog().querySelectorAll<HTMLElement>('[data-slot="keyword-group"]'),
+  ];
+  const checkbox = (name: string) =>
+    [...dialog().querySelectorAll<HTMLElement>('[role="checkbox"]')].find(
+      (b) => b.getAttribute('aria-label') === name,
+    )!;
 
-  it('says nothing of a share without a meter (self-hosted)', () => {
-    usage = { ...GROWTH, unlimited: true, estimates: undefined };
-    render();
-    expect(dialog().querySelector('[data-slot="keyword-import-usage"]')).toBeNull();
-  });
-
-  it('reads a pasted list, sends it and starts the import', async () => {
+  beforeEach(() => {
     actions.createKeywordImport.mockResolvedValue({ ok: true, id: 'imp1' });
     actions.sendKeywordImportChunk.mockResolvedValue({ ok: true });
     actions.startKeywordImport.mockResolvedValue({ ok: true });
-    render();
-    act(() => button('Paste a list').click());
+    actions.getKeywordImport.mockResolvedValue(waiting());
+    actions.writeKeywordGroups.mockResolvedValue({ ok: true });
+  });
+
+  it('says how to paste several keywords, and still does once there is text', async () => {
+    await render();
+    const area = dialog().querySelector('textarea')!;
+    expect(area.placeholder.split('\n')).toHaveLength(3);
+    const hint = () => document.getElementById(area.getAttribute('aria-describedby')!)?.textContent;
+    expect(hint()).toBe('One keyword per line. Commas work too.');
+    paste('running shoes, trail shoes, flat feet');
+    expect(hint()).toBe('One keyword per line. Commas work too.');
+    expect(dialog().textContent).toContain('3 keywords ready to group');
+    await act(async () => button('Group keywords').click());
+    expect(actions.sendKeywordImportChunk).toHaveBeenCalledWith('imp1', 0, [
+      { text: 'running shoes', volume: null },
+      { text: 'trail shoes', volume: null },
+      { text: 'flat feet', volume: null },
+    ]);
+  });
+
+  it('has a pasted list grouped, on Auto, and shows the groups with nothing written', async () => {
+    await render();
+    expect(dialog().textContent).toContain('Prompts from your keywords');
+    expect(button('Paste a list').getAttribute('aria-pressed')).toBe('true');
+    expect(button('Auto').getAttribute('aria-pressed')).toBe('true');
+    // No usage is named before there is something to write.
+    expect(usageLine()).toBeNull();
     paste('keyword\tvolume\nhiking boots\t1200\ntrail shoes\t900\nhiking boots\t50\n');
     expect(dialog().textContent).toContain('2 keywords ready to group');
-    await act(async () => button('Import').click());
+    await act(async () => button('Group keywords').click());
     expect(actions.createKeywordImport).toHaveBeenCalledWith(
-      expect.objectContaining({ brandId: 'b1', promptsPerGroup: 5, stage: 'balanced' }),
+      expect.objectContaining({
+        brandId: 'b1',
+        promptsPerGroup: 5,
+        stages: ['learn', 'compare', 'choose'],
+      }),
     );
     expect(actions.sendKeywordImportChunk).toHaveBeenCalledWith('imp1', 0, [
       { text: 'hiking boots', volume: 1200 },
       { text: 'trail shoes', volume: 900 },
     ]);
     expect(actions.startKeywordImport).toHaveBeenCalledWith('imp1');
-    expect(onStarted).toHaveBeenCalled();
+    expect(onStarted).toHaveBeenCalledTimes(1);
+    // Still open, now on the groups.
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(dialog().textContent).toContain('2 groups from 8 keywords');
+    expect(groupRows().map((row) => row.textContent)).toEqual([
+      expect.stringContaining('a one, a two'),
+      expect.stringContaining('b one, b two'),
+    ]);
+    expect(groupRows()[0].textContent).toContain('Choose · BOFU');
+    expect(groupRows()[1].textContent).toContain('Auto');
+    expect(actions.writeKeywordGroups).not.toHaveBeenCalled();
+
+    // Back keeps the list for another try.
+    await act(async () => button('Back').click());
+    expect(dialog().textContent).toContain('2 keywords ready to group');
+  });
+
+  it('sends the stages ticked, one at least', async () => {
+    await render();
+    paste('hiking boots');
+    act(() => button('Pick stages').click());
+    act(() => button('Learn · TOFU').click());
+    act(() => button('Compare · MOFU').click());
+    act(() => button('Choose · BOFU').click());
+    expect(button('Choose · BOFU').getAttribute('aria-pressed')).toBe('true');
+    act(() => button('Compare · MOFU').click());
+    await act(async () => button('Group keywords').click());
+    expect(actions.createKeywordImport).toHaveBeenCalledWith(
+      expect.objectContaining({ stages: ['compare', 'choose'] }),
+    );
+  });
+
+  it('writes the groups kept, at their stages, and closes', async () => {
+    await render('imp1');
+    expect(dialog().textContent).toContain('Write 10 prompts');
+    await act(async () => checkbox('Write prompts for Group b').click());
+    await act(async () => button('Write 5 prompts').click());
+    expect(actions.writeKeywordGroups).toHaveBeenCalledExactlyOnceWith('imp1', [
+      { id: 'a', stage: 'choose' },
+    ]);
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+    expect(onStarted).toHaveBeenCalledTimes(1);
+  });
+
+  describe('topics', () => {
+    const topicSelect = (group: string) =>
+      dialog().querySelector<HTMLElement>(`[role="combobox"][aria-label="Topic of ${group}"]`)!;
+    const options = () => [...document.body.querySelectorAll<HTMLElement>('[role="option"]')];
+    const press = async (el: HTMLElement) => {
+      await act(async () => {
+        el.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+      });
+      await act(async () => {
+        el.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+        el.click();
+      });
+    };
+    const counts = () => dialog().querySelector('[data-slot="keyword-topics"]')!.textContent;
+
+    it('shows each group’s topic, marks a new one, and counts them', async () => {
+      actions.getKeywordImport.mockResolvedValue(
+        waiting(
+          {},
+          {
+            ...ROUND,
+            groups: [
+              roundGroup('a', { topicId: 't1', topicName: 'Boots' }),
+              roundGroup('b'),
+              roundGroup('c'),
+            ],
+          },
+        ),
+      );
+      await render('imp1');
+      expect(topicSelect('Group a').textContent).toMatch(/^Boots(?!New)/);
+      expect(topicSelect('Group b').textContent).toMatch(/^ShoesNew/);
+      expect(counts()).toBe('3 groups · 1 of your topics · 1 new');
+    });
+
+    it('sends the topic picked, and only that one', async () => {
+      await render('imp1');
+      await press(topicSelect('Group b'));
+      expect(options().map((o) => o.textContent)).toEqual(['Boots', 'Shoes', 'Group b']);
+      await press(options()[0]);
+      expect(counts()).toBe('2 groups · 1 of your topics · 1 new');
+      await act(async () => button('Write 10 prompts').click());
+      expect(actions.writeKeywordGroups).toHaveBeenCalledExactlyOnceWith('imp1', [
+        { id: 'a', stage: 'choose' },
+        { id: 'b', stage: null, topicId: 't1' },
+      ]);
+    });
+
+    it('offers no eleventh new topic', async () => {
+      actions.getKeywordImport.mockResolvedValue(waiting({}, { ...ROUND, maxNewTopics: 1 }));
+      await render('imp1');
+      await press(topicSelect('Group b'));
+      expect(options().map((o) => o.textContent)).toEqual(['Boots', 'Shoes']);
+    });
+  });
+
+  it('writes nothing with every group unticked', async () => {
+    await render('imp1');
+    await act(async () => checkbox('Write prompts for Group a').click());
+    await act(async () => checkbox('Write prompts for Group b').click());
+    expect(button('Write 0 prompts').disabled).toBe(true);
+  });
+
+  it('says how many more groups wait past the plan’s cap', async () => {
+    actions.getKeywordImport.mockResolvedValue(waiting({ groups: 14, groupsWaiting: 14 }));
+    await render('imp1');
+    expect(dialog().textContent).toContain('12 more groups wait for the next round.');
+  });
+
+  it("says what the groups kept take of the month's AI usage", async () => {
+    usage = { ...GROWTH, estimates: { keywordImport5: 40 } };
+    actions.getKeywordImport.mockResolvedValue(
+      waiting({}, { ...ROUND, max: 10, groups: 'abcdef'.split('').map((id) => roundGroup(id)) }),
+    );
+    await render('imp1');
+    // Six groups take both of a full round's two calls; five take one.
+    expect(usageLine()).toContain('Uses about 40% of your monthly AI usage');
+    expect(usageLine()).toContain('12.4% used so far');
+    await act(async () => checkbox('Write prompts for Group a').click());
+    expect(usageLine()).toContain('Uses about 20%');
+  });
+
+  it('says nothing of a share without a meter (self-hosted)', async () => {
+    usage = { ...GROWTH, unlimited: true, estimates: undefined };
+    await render('imp1');
+    expect(groupRows()).toHaveLength(2);
+    expect(usageLine()).toBeNull();
+  });
+
+  it('shows the one stage ticked, with nothing to change', async () => {
+    actions.getKeywordImport.mockResolvedValue(
+      waiting({}, { ...ROUND, stages: ['learn'], groups: [roundGroup('a', { stage: 'learn' })] }),
+    );
+    await render('imp1');
+    expect(groupRows()[0].textContent).toContain('Learn · TOFU');
+    expect(groupRows()[0].querySelector('[aria-label="Funnel stage of Group a"]')).toBeNull();
+  });
+
+  it('says so when tracked prompts cover every keyword', async () => {
+    actions.getKeywordImport.mockResolvedValue(
+      waiting({ groups: 0, groupsWaiting: 0, covered: 8 }, { ...ROUND, groups: [] }),
+    );
+    await render('imp1');
+    expect(dialog().textContent).toContain('Your tracked prompts already cover these keywords.');
+  });
+
+  it('stays open when the day’s rounds are used, and reads the groups anew when they changed', async () => {
+    await render('imp1');
+    actions.writeKeywordGroups.mockResolvedValueOnce({ ok: false, failure: 'rounds_per_day' });
+    await act(async () => button('Write 10 prompts').click());
+    expect(toast.error).toHaveBeenLastCalledWith(
+      'This brand has used its 3 keyword rounds for today. Try again tomorrow.',
+    );
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    actions.writeKeywordGroups.mockResolvedValueOnce({ ok: false, failure: 'groups_changed' });
+    actions.getKeywordImport.mockResolvedValue(
+      waiting({ groupsWaiting: 1 }, { ...ROUND, groups: [roundGroup('b')] }),
+    );
+    await act(async () => button('Write 10 prompts').click());
+    expect(groupRows()).toHaveLength(1);
+    expect(button('Write 5 prompts')).toBeDefined();
+  });
+});
+
+describe('KeywordImportCard', () => {
+  const onGroups = vi.fn();
+  const onReview = vi.fn();
+  const onWritten = vi.fn();
+  const card = () => container.querySelector('[data-slot="keyword-import-card"]');
+  const cardButton = (label: string) =>
+    [...container.querySelectorAll('button')].find((b) => b.textContent === label);
+
+  async function renderCard(over: Partial<KeywordImport>, canManage = true) {
+    actions.getLatestKeywordImport.mockResolvedValue({
+      ok: true,
+      import: { ...IMPORT, ...over },
+    });
+    await act(async () => {
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages}>
+          <KeywordImportCard
+            brandId="b1"
+            reloadKey={0}
+            canManage={canManage}
+            onWritten={onWritten}
+            onReview={onReview}
+            onGroups={onGroups}
+          />
+        </NextIntlClientProvider>,
+      );
+    });
+  }
+
+  beforeEach(() => {
+    window.localStorage.clear();
+    onGroups.mockReset();
+  });
+
+  it('finds an import waiting at its groups, and opens them', async () => {
+    await renderCard({});
+    expect(card()!.textContent).toContain('2 groups from 8 keywords');
+    expect(card()!.textContent).toContain('No AI is used until you do.');
+    act(() => cardButton('Check')!.click());
+    expect(onGroups).toHaveBeenCalledWith('imp1');
+    expect(actions.writeKeywordGroups).not.toHaveBeenCalled();
+  });
+
+  it('shows it to those who can write only', async () => {
+    await renderCard({}, false);
+    expect(card()).toBeNull();
+  });
+
+  it('opens the next groups of one written before, and reviews what it wrote', async () => {
+    await renderCard({ groups: 5, groupsWritten: 3, groupsWaiting: 2, promptsWritten: 15 });
+    expect(card()!.textContent).toContain('15 prompts written for 3 keyword groups');
+    expect(card()!.textContent).toContain('2 groups left.');
+    act(() => cardButton('Write next')!.click());
+    expect(onGroups).toHaveBeenCalledWith('imp1');
+    act(() => cardButton('Review')!.click());
+    expect(onReview).toHaveBeenCalledWith('imp1');
+  });
+
+  it('shows nothing of a list whose sending broke off', async () => {
+    await renderCard({ status: 'uploading', groupsWaiting: 0 });
+    expect(card()).toBeNull();
   });
 });

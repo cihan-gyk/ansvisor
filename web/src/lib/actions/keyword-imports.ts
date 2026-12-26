@@ -4,16 +4,17 @@ import { createClient } from '@/lib/supabase/server';
 import { API_BASE_URL } from '@/config/api';
 import { assertWritable } from '@/lib/subscription-guard';
 import { NO_ANSWER, apiFailure, responseFailure, type ReadFailure } from '@/lib/api-failure';
-import type { SuggestionStage } from '@/lib/funnel-stages';
+import type { FunnelStage } from '@/lib/funnel-stages';
 import type { KeywordRow } from '@/lib/keyword-import';
-import { ROUNDS_PER_DAY_USED } from '@/lib/prompts/keyword-import-rounds';
+import { keywordRefusal, type KeywordRefusal } from '@/lib/prompts/keyword-import-rounds';
 
 /**
- * Keyword imports (#3645): Prompts › Suggestions › Import. The browser reads
- * the file (lib/keyword-import.ts) and sends its keywords here in parts; the
- * API groups them with no model and writes prompts for the top groups in the
- * background, on the workspace's AI usage. Every failure comes back as a
- * value, as the suggestions' actions do.
+ * A person's own keywords (#3645, 00731): Prompts › Suggestions › Find New
+ * Prompts. The browser reads the list (lib/keyword-import.ts) and sends its
+ * keywords here in parts; the API groups them with no model and waits. Only
+ * writeKeywordGroups has prompts written, for the groups the person kept, in
+ * the background and on the workspace's AI usage. Every failure comes back
+ * as a value, as the suggestions' actions do.
  */
 
 export type KeywordImportStatus = 'uploading' | 'grouping' | 'writing' | 'ready' | 'failed';
@@ -30,6 +31,9 @@ export interface KeywordImport {
   groups: number;
   topicGroups: number;
   groupsWritten: number;
+  /** Groups a next round could write. */
+  groupsWaiting: number;
+  promptsPerGroup: number;
   promptsWritten: number;
   withVolume: boolean;
   createdAt: string;
@@ -50,13 +54,54 @@ export interface KeywordImportGroup {
   sample: KeywordRow[];
 }
 
+/** A group the next round offers, before it is written. */
+export interface KeywordRoundGroup {
+  id: string;
+  label: string;
+  size: number;
+  volume: number | null;
+  /** The keywords that fit no group. */
+  other: boolean;
+  /** From its keywords' words; null when they say nothing, so the model picks. */
+  stage: FunnelStage | null;
+  /** Its topic: one of the brand's, or with no id a new one's name. */
+  topicId: string | null;
+  topicName: string;
+  /** The name it would give a new topic of its own. */
+  ownTopic: string;
+  ticked: boolean;
+  sample: string[];
+}
+
+/** A group to write: its stage, and its topic when the person changed it. */
+export interface KeywordGroupPick {
+  id: string;
+  stage: FunnelStage | null;
+  topicId?: string;
+  newTopic?: string;
+}
+
+export interface KeywordRound {
+  /** Groups the plan writes in one round, at most. */
+  max: number;
+  /** The stages a group may have: the ones the person ticked, all three for Auto. */
+  stages: FunnelStage[];
+  /** The brand's topics, which a group may be moved to. */
+  topics: { id: string; name: string }[];
+  /** Every new topic's name this list made, over all its rounds. */
+  newTopics: string[];
+  /** New topics a list may make, at most. */
+  maxNewTopics: number;
+  groups: KeywordRoundGroup[];
+}
+
 interface GroupRow extends Omit<KeywordImportGroup, 'topicId'> {
   topic_id: string | null;
 }
 
 export type KeywordImportResult<T> =
   | ({ ok: true } & T)
-  | { ok: false; failure: typeof ROUNDS_PER_DAY_USED }
+  | { ok: false; failure: KeywordRefusal }
   | ReadFailure;
 
 interface ImportRow {
@@ -71,6 +116,8 @@ interface ImportRow {
   groups: number;
   topic_groups: number;
   groups_written: number;
+  groups_waiting?: number;
+  prompts_per_group: number;
   prompts_written: number;
   with_volume: boolean;
   created_at: string;
@@ -95,6 +142,9 @@ function mapImport(row: ImportRow): KeywordImport {
     groups: row.groups,
     topicGroups: row.topic_groups,
     groupsWritten: row.groups_written,
+    // An API from before 00731 doesn't count them.
+    groupsWaiting: row.groups_waiting ?? Math.max(0, row.groups - row.groups_written),
+    promptsPerGroup: row.prompts_per_group,
     promptsWritten: row.prompts_written,
     withVolume: row.with_volume,
     createdAt: row.created_at,
@@ -128,9 +178,10 @@ async function call<T>(
       signal: AbortSignal.timeout(30_000),
     });
     if (!res.ok) {
-      if (res.status !== 429) return await responseFailure(res);
+      if (res.status !== 429 && res.status !== 409) return await responseFailure(res);
       const body = await res.json().catch(() => ({}));
-      if (body.code === ROUNDS_PER_DAY_USED) return { ok: false, failure: ROUNDS_PER_DAY_USED };
+      const refusal = keywordRefusal(body.code);
+      if (refusal) return { ok: false, failure: refusal };
       return { ok: false, failure: apiFailure(res.status, body), retryable: false };
     }
     const data = (await res.json()) as T;
@@ -148,7 +199,8 @@ export async function createKeywordImport(input: {
   brandId: string;
   fileName?: string;
   language?: string;
-  stage?: SuggestionStage;
+  /** The funnel stages its prompts may have; all three for Auto. */
+  stages: FunnelStage[];
   promptsPerGroup: 3 | 5;
 }): Promise<KeywordImportResult<{ id: string }>> {
   await assertWritable({ brandId: input.brandId });
@@ -170,19 +222,27 @@ export async function sendKeywordImportChunk(
   return result.ok ? { ok: true } : result;
 }
 
-/** Its keywords are all in: they are grouped and the first round written, in the background. */
+/** Its keywords are all in: they are grouped in the background, with no model, and wait. */
 export async function startKeywordImport(importId: string): Promise<KeywordImportResult<object>> {
   await assertWritable();
   const result = await call<object>(`/${encodeURIComponent(importId)}/start`, { method: 'POST' });
   return result.ok ? { ok: true } : result;
 }
 
-/** Another round: prompts for the next groups, in the background. */
-export async function writeNextKeywordGroups(
+/**
+ * A round of writing, in the background: prompts for the groups kept, each
+ * at its stage (null: the model picks) and topic, from the ones the import's `round`
+ * offers. The one call here that uses AI.
+ */
+export async function writeKeywordGroups(
   importId: string,
+  groups: KeywordGroupPick[],
 ): Promise<KeywordImportResult<object>> {
   await assertWritable();
-  const result = await call<object>(`/${encodeURIComponent(importId)}/next`, { method: 'POST' });
+  const result = await call<object>(`/${encodeURIComponent(importId)}/next`, {
+    method: 'POST',
+    body: { groups },
+  });
   return result.ok ? { ok: true } : result;
 }
 
@@ -196,19 +256,28 @@ export async function stopKeywordImport(importId: string): Promise<KeywordImport
   return result.ok ? { ok: true } : result;
 }
 
-/** Where an import stands, and its groups, best first. */
-export async function getKeywordImport(
-  importId: string,
-): Promise<KeywordImportResult<{ import: KeywordImport; groups: KeywordImportGroup[] }>> {
-  const result = await call<{ import: ImportRow; groups: GroupRow[] }>(
-    `/${encodeURIComponent(importId)}`,
-    { method: 'GET' },
-  );
+/**
+ * Where an import stands, its groups, best first, and the ones its next
+ * round offers; no `round` while it runs.
+ */
+export async function getKeywordImport(importId: string): Promise<
+  KeywordImportResult<{
+    import: KeywordImport;
+    groups: KeywordImportGroup[];
+    round: KeywordRound | null;
+  }>
+> {
+  const result = await call<{
+    import: ImportRow;
+    groups: GroupRow[];
+    round?: KeywordRound | null;
+  }>(`/${encodeURIComponent(importId)}`, { method: 'GET' });
   return result.ok
     ? {
         ok: true,
         import: mapImport(result.data.import),
         groups: result.data.groups.map(({ topic_id, ...g }) => ({ ...g, topicId: topic_id })),
+        round: result.data.round ?? null,
       }
     : result;
 }

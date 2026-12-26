@@ -1,0 +1,22 @@
+import { describe, expect, it } from 'vitest';
+import { keywordRefusal, roundEstimate } from './keyword-import-rounds';
+
+describe('keywordRefusal', () => {
+  it('names the API’s own refusals, and nothing else', () => {
+    expect(keywordRefusal('rounds_per_day')).toBe('rounds_per_day');
+    expect(keywordRefusal('imports_per_day')).toBe('imports_per_day');
+    expect(keywordRefusal('running')).toBe('groups_changed');
+    expect(keywordRefusal('plan_limit')).toBeNull();
+    expect(keywordRefusal('toString')).toBeNull();
+    expect(keywordRefusal(undefined)).toBeNull();
+  });
+});
+
+describe('roundEstimate', () => {
+  it('follows the calls a round makes, five groups each', () => {
+    expect(roundEstimate(10, 50, 50)).toBe(10);
+    expect(roundEstimate(10, 1, 50)).toBe(1);
+    expect(roundEstimate(10, 6, 50)).toBe(2);
+    expect(roundEstimate(3, 1, 0)).toBe(3);
+  });
+});
