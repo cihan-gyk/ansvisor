@@ -29,9 +29,9 @@ When a page comes on screen in the list, Ansvisor opens it and counts the questi
 
 Choose how many rows to see under the list, from 50 to 1,000; this browser remembers it.
 
-Ansvisor keeps up to 5,000 addresses from your sitemap. When your sitemap has more, a note above the list says so. Products from your catalog are all listed.
+Ansvisor keeps up to 5,000 addresses from your sitemap. When your sitemap has more, a note above the list says so, and each of its files gets a share, so category pages aren't lost behind products. Products from your catalog are all listed.
 
-For a page that isn't listed, click **Add address** and paste its address. It must be on your brand's site, and it goes to the top of the list.
+For pages that aren't listed, click **Add address** and paste one address or up to 200: one per line, or separated by commas. They must be on your brand's site, and they go to the top of the list. For a list, Ansvisor says how many were added, were in the list already, or couldn't be added and why.
 
 ## Where the questions come from
 

@@ -20,6 +20,7 @@ import type {
 const api = vi.hoisted(() => ({
   listFaqPages: vi.fn(),
   addFaqPage: vi.fn(),
+  addFaqPages: vi.fn(),
   countFaqQuestions: vi.fn(),
   readFaqCounts: vi.fn(),
   listFaqSets: vi.fn(),
@@ -335,6 +336,65 @@ describe('Content › FAQs', () => {
     );
     await open();
     expect(note()).toContain('about 12,000 addresses');
+  });
+
+  describe('adding addresses', () => {
+    const dialog = () => document.querySelector<HTMLElement>('[role="dialog"]')!;
+    const press = async (name: string) =>
+      click([...dialog().querySelectorAll('button')].find((b) => b.textContent === name)!);
+    const paste = async (value: string) => {
+      const all = [...container.querySelectorAll('button')];
+      await click(all.find((b) => b.textContent?.includes('Add address'))!);
+      const box = dialog().querySelector('textarea')!;
+      await act(async () => {
+        Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(
+          box,
+          value,
+        );
+        box.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    };
+
+    it('adds one as before, and picks it', async () => {
+      api.addFaqPage.mockResolvedValue(ok({ page: { url: page.url, name: 'x', type: 'product' } }));
+      await open();
+      await paste(page.url);
+      await press('Add');
+      expect(api.addFaqPage).toHaveBeenCalledWith('b1', page.url, 'product');
+      expect(dialog()).toBeNull();
+      expect(container.textContent).toContain('1 page selected');
+    });
+
+    it('adds a list, says what became of each, and picks 50 at most', async () => {
+      const pages = Array.from({ length: 60 }, (_, i) => ({
+        url: `${page.url}/${i}`,
+        name: `${i}`,
+        type: 'category',
+      }));
+      const refused = [{ url: 'https://other.example/a', code: 'other_site' }];
+      api.addFaqPages.mockResolvedValue(ok({ added: 58, repeated: 2, refused, pages }));
+      await open();
+      await paste([...pages.map((p) => p.url), refused[0].url].join(', '));
+      expect(dialog().textContent).toContain('61 addresses');
+      await press('Add');
+      expect(api.addFaqPages.mock.calls[0][1]).toHaveLength(61);
+      expect(api.addFaqPages.mock.calls[0][2]).toBeUndefined();
+      const text = dialog().textContent;
+      expect(text).toContain('58 pages added');
+      expect(text).toContain('2 were repeats or in the list already');
+      expect(text).toContain('https://other.example/aThis page isn');
+      await press('Done');
+      expect(dialog()).toBeNull();
+      expect(container.textContent).toContain('50 pages selected');
+    });
+
+    it('sends no more than 200', async () => {
+      await open();
+      await paste(Array.from({ length: 201 }, (_, i) => `${page.url}/${i}`).join('\n'));
+      expect(dialog().textContent).toContain('Up to 200 at a time. There are 201 here.');
+      await press('Add');
+      expect(api.addFaqPages).not.toHaveBeenCalled();
+    });
   });
 
   it('names the page, marks what it cannot answer, and approves on a click', async () => {

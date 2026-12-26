@@ -209,6 +209,18 @@ export const listFaqPages = (
 export const addFaqPage = (brandId: string, url: string, type: FaqPageType) =>
   post<{ page: Pick<FaqPageRow, 'url' | 'name' | 'type'> }>('/pages', { brandId, url, type });
 
+/** What became of a pasted list; `repeated` were named twice or in the list already. */
+export interface FaqPagesAdded {
+  added: number;
+  repeated: number;
+  refused: { url: string; code: 'invalid_url' | 'other_site' }[];
+  pages: Pick<FaqPageRow, 'url' | 'name' | 'type'>[];
+}
+
+/** A pasted list added, FAQ_ADD_SIZE at most; without a type each address tells its own. */
+export const addFaqPages = (brandId: string, urls: string[], type?: FaqPageType) =>
+  post<FaqPagesAdded>('/pages/list', { brandId, urls, type });
+
 /** Pages one count reads (the server's CHECK_SIZE). */
 export const FAQ_CHECK_SIZE = 25;
 

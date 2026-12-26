@@ -5,6 +5,7 @@ import { BRAND, OTHER_BRAND, brewline, faqDb } from './__fixtures__/faq-db.js';
 vi.mock('../../config/supabase.js', () => ({ default: {} }));
 const {
   PAGE_SIZES,
+  addAddresses,
   ensurePages,
   forgetInventories,
   listPages,
@@ -229,6 +230,49 @@ describe('ensurePages', () => {
     await expect(
       ensurePages(BRAND, [{ url: 'https://other.example/products/one' }], { db }),
     ).rejects.toMatchObject({ code: 'other_site', status: 400 });
+    expect(rows('faq_pages')).toHaveLength(0);
+  });
+});
+
+describe('addAddresses', () => {
+  const site = 'https://brewline.example';
+
+  it('says what became of each address, and lets a bad one stop none', async () => {
+    const { db, rows } = faqDb(brewline());
+    const found = await addAddresses(
+      BRAND,
+      [
+        `${site}/collections/new`,
+        `www.brewline.example/collections/new/?utm_source=x`,
+        `${site}/products/one`,
+        `${site}/services/repair`,
+        'https://market.example/one',
+        'ftp://brewline.example/x',
+        `${site}/${'x'.repeat(2100)}`,
+      ],
+      { db },
+    );
+    expect(found).toMatchObject({
+      added: 2,
+      repeated: 2,
+      refused: [{ url: 'https://market.example/one', code: 'other_site' }, {}, {}],
+    });
+    expect(found.refused.slice(1).every((r) => r.url)).toBe(true);
+    // Each address says what it is, with no type chosen.
+    expect(found.rows.map((r) => r.page_type)).toEqual(['category', 'product', 'service']);
+    expect(rows('faq_pages').every((r) => r.brand_id === BRAND)).toBe(true);
+
+    const again = await addAddresses(BRAND, [`${site}/collections/new`], { db });
+    expect(again).toMatchObject({ added: 0, repeated: 1, refused: [] });
+  });
+
+  it('adds nothing when no address is the brand’s', async () => {
+    const { db, rows } = faqDb(brewline());
+    expect(await addAddresses(BRAND, ['https://market.example/one'], { db })).toMatchObject({
+      added: 0,
+      repeated: 0,
+      rows: [],
+    });
     expect(rows('faq_pages')).toHaveLength(0);
   });
 });

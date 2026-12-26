@@ -225,6 +225,60 @@ describe('readSitemaps', () => {
     expect(found.urls).toHaveLength(200);
   });
 
+  const kept = (found, path) => found.urls.filter((u) => u.loc.includes(`/${path}/`)).length;
+
+  it('keeps a small site’s addresses in the order its files list them', async () => {
+    const found = await readSitemaps(
+      'example.com',
+      site({
+        'sitemap.xml': index(['p1', 'cats', 'p2']),
+        'p1.xml': urlset('p1', 2),
+        'cats.xml': urlset('cats', 1),
+        'p2.xml': urlset('p2', 1),
+      }),
+    );
+    expect(found.urls.map((u) => new URL(u.loc).pathname)).toEqual([
+      '/p1/0',
+      '/p1/1',
+      '/cats/0',
+      '/p2/0',
+    ]);
+  });
+
+  it('takes a large site’s pages evenly from its files, the same ones each time', async () => {
+    const files = {
+      'sitemap.xml': index(['products_1', 'products_2', 'products_3', 'categories', 'pages']),
+      'products_1.xml': urlset('one', 6000),
+      'products_2.xml': urlset('two', 6000),
+      'products_3.xml': urlset('three', 6000),
+      'categories.xml': urlset('category', 400),
+      'pages.xml': urlset('about', 30),
+    };
+    const found = await readSitemaps('example.com', site(files));
+    expect(found).toMatchObject({ more: true, listed: 18_430 });
+    expect(found.urls).toHaveLength(MAX_SITEMAP_URLS);
+    expect(kept(found, 'category')).toBe(400);
+    expect(kept(found, 'about')).toBe(30);
+    for (const path of ['one', 'two', 'three']) {
+      expect(Math.abs(kept(found, path) - 4570 / 3)).toBeLessThan(1);
+    }
+    // The inventory's 500 get a share of each kind too.
+    expect(kept({ urls: found.urls.slice(0, 500) }, 'category')).toBeGreaterThan(150);
+    expect(await readSitemaps('example.com', site(files))).toEqual(found);
+  });
+
+  it('reads one file of each kind before a second of any, 20 at most', async () => {
+    const names = [...Array.from({ length: 40 }, (_, i) => `products_${i}`), 'categories'];
+    const files = Object.fromEntries(names.map((n) => [`${n}.xml`, urlset(n, 300)]));
+    const { direct, read } = site({ ...files, 'sitemap.xml': index(names) });
+    const asked = vi.fn(read);
+    const found = await readSitemaps('example.com', { direct, read: asked });
+    expect(kept(found, 'categories')).toBe(300);
+    expect(found).toMatchObject({ more: true, listed: null });
+    // The two guessed indexes, and 20 of the files they list.
+    expect(asked.mock.calls.length).toBeLessThanOrEqual(22);
+  });
+
   it('gives no total when a file could not be read', async () => {
     const found = await readSitemaps(
       'example.com',

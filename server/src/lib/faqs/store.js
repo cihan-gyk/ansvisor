@@ -12,7 +12,15 @@ import { readPage } from './page.js';
 import { getFaqAllowance, getFaqPagesLeft } from '../plan-guard.js';
 import { MAX_FACT_CHARS, writeFromFact } from './answer.js';
 import { answered, faqBlock, fileName, manyBlocks } from './render.js';
-import { CHECK_SIZE, FaqsError, ensurePages, listPages, ownPageUrl, urlKey } from './page-list.js';
+import {
+  CHECK_SIZE,
+  FaqsError,
+  addAddresses,
+  ensurePages,
+  listPages,
+  ownPageUrl,
+  urlKey,
+} from './page-list.js';
 import { draftTargets, shopifyProducts } from './send.js';
 import { CHOSEN } from './suggest.js';
 import { MAX_ANSWER_CHARS, clip, questionText } from './text.js';
@@ -201,14 +209,30 @@ export async function discardSet(brandId, id, { db = supabaseAdmin } = {}) {
   }
 }
 
+/** Marks pages a person named as theirs: they stand first in the list. */
+async function markAdded(brandId, rows, db) {
+  const ids = rows.filter((row) => !row.added).map((row) => row.id);
+  // The ids travel in the request's address, which has a limit.
+  const { error } = await selectInChunks(ids, (chunk) =>
+    db.from('faq_pages').update({ added: true }).eq('brand_id', brandId).in('id', chunk),
+  );
+  if (error) throw fail('faq_pages update', error);
+}
+
+const pageOut = (row) => ({ id: row.id, url: row.url, name: row.name, type: row.page_type });
+
 /** A person's own page added to the list. */
 export async function addPage(brandId, page, { userId, db = supabaseAdmin } = {}) {
-  const [row] = await ensurePages(brandId, [page], { userId, added: true, db });
-  if (!row.added) {
-    const { error } = await db.from('faq_pages').update({ added: true }).eq('id', row.id);
-    if (error) throw fail('faq_pages update', error);
-  }
-  return { id: row.id, url: row.url, name: row.name, type: row.page_type };
+  const rows = await ensurePages(brandId, [page], { userId, added: true, db });
+  await markAdded(brandId, rows, db);
+  return pageOut(rows[0]);
+}
+
+/** A pasted list of them (addAddresses): how many were added, repeated and refused, and the pages. */
+export async function addPages(brandId, urls, { type, userId, db = supabaseAdmin } = {}) {
+  const { rows, ...counts } = await addAddresses(brandId, urls, { type, userId, db });
+  await markAdded(brandId, rows, db);
+  return { ...counts, pages: rows.map(pageOut) };
 }
 
 /**
