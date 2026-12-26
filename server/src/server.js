@@ -112,6 +112,7 @@ import { sweepWordPressPublished } from './lib/cms/wordpress-status.js';
 import { sweepGitHubPublished } from './lib/cms/github-status.js';
 import { sweepGhostPublished } from './lib/cms/ghost-status.js';
 import { sweepContentfulPublished } from './lib/cms/contentful-status.js';
+import { sweepStrapiPublished } from './lib/cms/strapi-status.js';
 import { sweepWixPublished } from './lib/cms/wix-status.js';
 import { sweepHubspotPublished } from './lib/cms/hubspot-status.js';
 import { generateBriefForOpportunity } from './routes/content.js';
@@ -583,6 +584,11 @@ async function runDailyTracking() {
   // And to Contentful (00699): draft entries published since, once a day too.
   sweepContentfulPublished().catch((err) => {
     logger.error({ err: { name: err?.name } }, '[contentful-status] daily sweep failed');
+  });
+
+  // And to Strapi (00730): draft entries published since, once a day too.
+  sweepStrapiPublished().catch((err) => {
+    logger.error({ err: { name: err?.name } }, '[strapi-status] daily sweep failed');
   });
 
   // The AI-sourced pipeline from HubSpot (#2140, 00520): each brand's

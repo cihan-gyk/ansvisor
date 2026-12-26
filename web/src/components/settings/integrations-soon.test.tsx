@@ -44,7 +44,7 @@ let root: Root;
 beforeEach(() => {
   vi.clearAllMocks();
   gate.isLocked = false;
-  requests.readIntegrationRequests.mockResolvedValue({ ok: true, keys: ['strapi'], sentToday: 0 });
+  requests.readIntegrationRequests.mockResolvedValue({ ok: true, keys: ['sanity'], sentToday: 0 });
   requests.setIntegrationRequest.mockImplementation(async (_key: string, wanted: boolean) => ({
     ok: true,
     requested: wanted,
@@ -107,8 +107,8 @@ describe('SoonIntegrations', () => {
 
   it('shows what the person asked for already as Requested', async () => {
     await render();
-    expect(want('strapi').textContent).toBe('Requested');
-    expect(want('strapi').getAttribute('aria-pressed')).toBe('true');
+    expect(want('sanity').textContent).toBe('Requested');
+    expect(want('sanity').getAttribute('aria-pressed')).toBe('true');
     expect(want('amazon').textContent).toBe('I want this');
     expect(want('amazon').getAttribute('aria-pressed')).toBe('false');
   });

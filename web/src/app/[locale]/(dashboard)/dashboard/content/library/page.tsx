@@ -42,6 +42,7 @@ import { CMS_PAGES_PER_SEND, type CmsSource } from '@/lib/content/cms-send';
 import {
   readCmsStatuses,
   refreshContentfulPublished,
+  refreshStrapiPublished,
   refreshFramerPublished,
   refreshGhostPublished,
   refreshGitHubPublished,
@@ -273,6 +274,7 @@ export default function ContentLibraryPage() {
   const inGitHub = sentTo('github');
   const inGhost = sentTo('ghost');
   const inContentful = sentTo('contentful');
+  const inStrapi = sentTo('strapi');
   const webflowRead = useRef(new Set<string>());
   const wordpressRead = useRef(new Set<string>());
   const framerRead = useRef(new Set<string>());
@@ -281,6 +283,7 @@ export default function ContentLibraryPage() {
   const githubRead = useRef(new Set<string>());
   const ghostRead = useRef(new Set<string>());
   const contentfulRead = useRef(new Set<string>());
+  const strapiRead = useRef(new Set<string>());
   useEffect(() => {
     if (isLocked || !inWebflow || !activeBrandId || webflowRead.current.has(activeBrandId)) return;
     webflowRead.current.add(activeBrandId);
@@ -352,6 +355,16 @@ export default function ContentLibraryPage() {
       if (published.length) setAttempt((n) => n + 1);
     });
   }, [isLocked, inContentful, activeBrandId]);
+  useEffect(() => {
+    if (isLocked || !inStrapi || !activeBrandId || strapiRead.current.has(activeBrandId)) {
+      return;
+    }
+    strapiRead.current.add(activeBrandId);
+    // As Webflow's: not cancelled with the effect. A published entry is the page published.
+    void refreshStrapiPublished(activeBrandId).then((published) => {
+      if (published.length) setAttempt((n) => n + 1);
+    });
+  }, [isLocked, inStrapi, activeBrandId]);
 
   const reload = () => setAttempt((n) => n + 1);
   const titleOf = (draft: ContentDraftListItem) => draft.title.trim() || t('untitled');

@@ -3,7 +3,7 @@ title: "Send to CMS"
 description: "Send Content Editor pages to Webflow or Framer as draft items, to WordPress or Wix as draft posts, or to your CMS through your workflow tool, and see where they went."
 ---
 
-**Send to CMS** sends a Content Editor page to your CMS in one of eight ways:
+**Send to CMS** sends a Content Editor page to your CMS in one of nine ways:
 
 - **Webflow:** the page goes straight into a collection of your brand's Webflow site as a **draft item**. You publish it in Webflow.
 - **WordPress:** the page goes straight to your brand's WordPress site as a **draft post**. You publish it in WordPress.
@@ -12,9 +12,10 @@ description: "Send Content Editor pages to Webflow or Framer as draft items, to 
 - **GitHub:** for a site built from a repository (Astro, Hugo, Next.js, Docusaurus, Jekyll), the page goes to your brand's repository as a **Markdown file in a pull request**. You review and merge it on GitHub.
 - **Ghost:** the page goes straight to your brand's Ghost site as a **draft post**. You publish it in Ghost.
 - **Contentful:** the page goes straight into your brand's Contentful space as a **draft entry** of the content type you pick. You publish it in Contentful.
+- **Strapi:** the page goes straight to your brand's Strapi as a **draft entry** of the collection type you pick. You publish it in Strapi.
 - **Your workflow:** the page goes to your brand's webhook as a content package (the page ready to publish, its title, slug, meta title, meta description, author and featured image). Your workflow tool (n8n, Make, Zapier or your own endpoint) turns it into a post or page in your CMS, and decides whether it lands as a draft or goes live.
 
-Ansvisor never publishes on its own. When your workflow tells Ansvisor where the page went live, or once you publish the item in Webflow or Framer or the post in WordPress or Wix, or the post in Ghost, or the entry in Contentful, or merge the pull request on GitHub, the draft becomes **Published** and its address shows in the Library.
+Ansvisor never publishes on its own. When your workflow tells Ansvisor where the page went live, or once you publish the item in Webflow or Framer or the post in WordPress or Wix, or the post in Ghost, or the entry in Contentful or Strapi, or merge the pull request on GitHub, the draft becomes **Published** and its address shows in the Library.
 
 ## Connect Webflow
 
@@ -190,6 +191,31 @@ The token is encrypted by the API server before it's kept, never shown again, ne
 **Self-hosting:** Contentful tokens are encrypted with `CONNECTOR_CREDENTIALS_KEY`, as WordPress sign-ins are. Without it, the card says Contentful isn't set up. The API server reaches Contentful at `https://api.contentful.com` or, for EU data residency, `https://api.eu.contentful.com`.
 </Note>
 
+## Connect Strapi
+
+Works with **Strapi 5** and **Strapi 4**, on a public https address.
+
+1. In Strapi, open **Settings → API Tokens** and click **Create new API Token**. Pick **Full access**, or **Custom** with `find`, `create` and `update` on the collection type pages go to. Copy the token.
+2. In Ansvisor, open **Settings → Integrations** with the brand selected. In the **Strapi** card, enter the address your Strapi's API and admin panel are on (https, without a port) and the token, and click **Connect**.
+3. Pick the **collection type** pages go to, and the field for each part of a page: **title** (short or long text) and **body** (rich text in Markdown or Blocks, or long text) are required; **slug** (UID or text), **excerpt**, **meta title**, **meta description** and **structured data** (a JSON or long text field) are optional. Ansvisor guesses fields by their names. Enter the **live address**, with `{slug}`, where a published entry shows on your site, and click **Save**.
+
+Before the token is sent anywhere, Ansvisor checks that Strapi answers at the address (`/_health`, else `/admin/init`). A **Custom** token can't list collection types: type the type's plural API name instead (`articles`, as in `/api/articles`) and click **Check**. Its fields are then read from an entry, so an empty collection type needs a draft in it first. Fields inside a component and custom fields from a plugin (CKEditor, for example) can't be picked. The API must be at `/api`, Strapi's default.
+
+**Draft & Publish must be on** for the collection type. With it off, Strapi puts every entry live as it's written, so Ansvisor refuses to send there. It checks this, and the Strapi version, when you save and again before every send. If it can't tell, it doesn't send. Turn it on in **Content-Type Builder → the type → Edit → Advanced settings**.
+
+Pages go as **draft entries**: Ansvisor never publishes. A Markdown or long text body gets Markdown; a Blocks body gets headings, paragraphs, lists, quotes, links and bold, italic, underlined and code text, with tables as lists and without images. Text is cut to what its field takes (255 characters for short text), but never the body. **Sending again** updates the same entry, leaving the fields Ansvisor doesn't fill. If the entry is published:
+
+- **Strapi 5** keeps the change as a draft until you publish it.
+- **Strapi 4** keeps no draft of a published entry, so the page goes as a new draft entry.
+
+When an entry is **published**, the page becomes **Published** at its live address. Ansvisor checks when the Library opens and once a day. An entry deleted in Strapi marks the send removed.
+
+The token is encrypted by the API server before it's kept, never shown again, never logged and never sent to your browser. Only **admins and managers** can connect Strapi, change the token, pick where pages go or disconnect; members see where the brand's pages go. **Disconnect** removes the token from Ansvisor; delete it in Strapi too.
+
+<Note>
+**Self-hosting:** Strapi tokens are encrypted with `CONNECTOR_CREDENTIALS_KEY`, as WordPress sign-ins are. Without it, the card says Strapi isn't set up. The API server reaches your Strapi at the address you entered; as with WordPress and Ghost, a private address or a Strapi on `localhost:1337` isn't reached.
+</Note>
+
 ## HubSpot site pages and landing pages
 
 HubSpot (Growth plan) is connected on its own card under **Alerts & CRM**. With **Send pages to HubSpot as drafts** on, pages go to the blog picked under **Blog posts go to**, as draft posts. To send them as draft **site pages** or **landing pages** instead, pick the kind under **Pages go to HubSpot as**, then a **Template** and **Save**.
@@ -208,9 +234,9 @@ Only **admins and managers** can send pages.
 
 ## Choose where pages go
 
-Once the brand's Webflow collection is ready, its WordPress site is connected, its Framer collection is ready, its Wix site is connected, its GitHub repository has where pages go saved its Ghost site is connected or its Contentful space has where pages go saved, the Send dialog offers them beside **Your workflow**: Webflow, WordPress, Framer, Wix, HubSpot, GitHub, Ghost, Contentful, then your workflow. Your choice, and where you last sent, is remembered for the brand in your browser. With nothing remembered, or the one remembered no longer connected, the first one ready is picked.
+Once the brand's Webflow collection is ready, its WordPress site is connected, its Framer collection is ready, its Wix site is connected, its GitHub repository has where pages go saved, its Ghost site is connected, or its Contentful space or Strapi has where pages go saved, the Send dialog offers them beside **Your workflow**: Webflow, WordPress, Framer, Wix, HubSpot, GitHub, Ghost, Contentful, Strapi, then your workflow. Your choice, and where you last sent, is remembered for the brand in your browser. With nothing remembered, or the one remembered no longer connected, the first one ready is picked.
 
-A CMS connected but not ready shows but can't be picked, with what to fix, so a page doesn't go to your workflow unnoticed. Webflow isn't ready when its token is refused or no collection is picked; WordPress isn't ready when its sign-in is refused; Framer isn't ready when its key is refused or no collection and fields are picked; Wix isn't ready when its key is refused; GitHub isn't ready when its token is refused or where pages go isn't saved; Ghost isn't ready when its key is refused; Contentful isn't ready when its token is refused or where pages go isn't saved. If you chose that CMS before, the page goes to your workflow, never to another CMS.
+A CMS connected but not ready shows but can't be picked, with what to fix, so a page doesn't go to your workflow unnoticed. Webflow isn't ready when its token is refused or no collection is picked; WordPress isn't ready when its sign-in is refused; Framer isn't ready when its key is refused or no collection and fields are picked; Wix isn't ready when its key is refused; GitHub isn't ready when its token is refused or where pages go isn't saved; Ghost isn't ready when its key is refused; Contentful and Strapi aren't ready when their token is refused or where pages go isn't saved. If you chose that CMS before, the page goes to your workflow, never to another CMS.
 
 If the dialog can't check Webflow, WordPress, Framer or Wix just then, it leaves that one out. If you chose it before, the page goes to your workflow and the dialog says so, with **Try again**.
 

@@ -10,6 +10,7 @@ export const CMS_NAMES: Record<CmsTarget, string> = {
   github: 'GitHub',
   ghost: 'Ghost',
   contentful: 'Contentful',
+  strapi: 'Strapi',
   webhook: 'Webhook',
 };
 
