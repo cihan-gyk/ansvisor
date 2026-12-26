@@ -20636,8 +20636,6 @@
         "filter": "Importación de palabras clave",
         "badge": "Importación de palabras clave",
         "tooltip": "Escrito para tu grupo de palabras clave «{group}»: {keywords}. Cubre {count, plural, one {# palabra clave} other {# palabras clave}} de tu archivo.",
-        "menuItem": "Sus propias palabras clave…",
-        "menuHint": "Pegar o subir",
         "emptyButton": "Usar mis palabras clave",
         "stageAuto": "Automático",
         "stagePick": "Elegir etapas",
@@ -20741,8 +20739,6 @@
         "edited": "Editado"
       },
       "byTopic": {
-        "menuItem": "Por tema…",
-        "menuHint": "Elegir temas",
         "buttonTitle": "Elija temas y obtenga 5, 10 o 25 prompts para cada uno",
         "emptyButton": "Generar por tema",
         "title": "Generar prompts por tema",
@@ -20849,16 +20845,39 @@
         "waiting": "{names} está conectado y su primera sincronización está en curso. Sus sugerencias estarán disponibles al terminar, normalmente en unos minutos."
       },
       "refreshed": "Sugerencias actualizadas",
+      "start": {
+        "label": "Empezar desde",
+        "data": "Datos",
+        "topics": "Temas",
+        "pages": "Páginas",
+        "products": "Productos",
+        "keywords": "Palabras clave",
+        "hint": {
+          "data": "Elegir una fuente",
+          "topics": "Elegir temas",
+          "pages": "Elegir sus URL",
+          "products": "Elegir del catálogo",
+          "keywords": "Pegar o subir"
+        },
+        "picked": "Elegidos: {count}"
+      },
+      "gap": {
+        "badge": "Brecha",
+        "filter": "Brechas",
+        "score": "Competidores {rivals}/{answers} · Usted {you}/{answers}",
+        "tooltip": "En «{prompt}», {rivalAnswers} de {answers} respuestas de IA de los últimos 14 días mencionaron a competidores ({rivals}) y {you} le mencionaron a usted. Esta pregunta plantea de otra forma una necesidad cercana.",
+        "rising": "En alza",
+        "risingTip": "En alza en Google Trends: el interés por «{keyword}» subió un {change} % en los últimos 12 meses.",
+        "risingTipNew": "En alza en Google Trends: «{keyword}» empezó a buscarse en los últimos 12 meses."
+      },
       "from": {
+        "gap": "Brechas",
+        "gapAbout": "prompts cuyas respuestas de IA de los últimos 14 días mencionan una y otra vez a sus competidores y rara vez a usted. Las sugerencias preguntan por una necesidad cercana, nunca el mismo prompt.",
         "label": "Fuente",
         "all": "Todas las fuentes",
         "allHint": "Respuestas de IA, competidores, Search Console, GA y catálogo",
         "catalog": "Solo catálogo",
         "catalogHint": "De tus categorías y productos",
-        "picked": "Elementos elegidos…",
-        "pickedCount": "Elementos elegidos ({count})",
-        "pickedHint": "Elige categorías o productos",
-        "pickedHintPages": "Elige páginas de tu sitio",
         "noCatalog": "Tu catálogo aún no tiene nada para escribir sugerencias.",
         "aboutLabel": "Sobre las fuentes",
         "dataHint": "Search Console, Google Analytics, fan-outs de ChatGPT o preguntas de seguimiento de ChatGPT: una lista solo de esa fuente.",
@@ -20868,6 +20887,8 @@
         "fanout": "Fan-outs de ChatGPT",
         "follow_up": "Seguimientos de ChatGPT",
         "new": "Nuevo",
+        "dataSets": "Ansvisor Prompt Data Sets",
+        "soon": "Próximamente",
         "notConnected": "No conectado",
         "noneYet": "Aún no hay",
         "whyNotConnected": {
@@ -20875,12 +20896,14 @@
           "ga": "Conecta Google Analytics y asigna una propiedad en Ajustes › Integraciones para obtener sugerencias de tus páginas."
         },
         "whyNone": {
+          "gap": "No queda ninguna brecha: las respuestas de IA le mencionan lo suficiente o sus sugerencias se escribieron en los últimos 30 días.",
           "gsc": "Todas las consultas de Search Console ya están cubiertas por tus prompts o sugerencias pendientes.",
           "ga": "Aún no queda ninguna página con ingresos, conversiones o visitas de IA de la que sugerir.",
           "fanout": "No queda ninguna búsqueda que ChatGPT hiciera para tus prompts en los últimos 30 días: el resto se sigue, está pendiente o se descartó.",
           "follow_up": "No queda ninguna pregunta que ChatGPT sugiriera tras al menos dos de tus respuestas en los últimos 30 días."
         },
         "counts": {
+          "gap": "{count} por cerrar",
           "gsc": "{count, plural, one {# búsqueda nueva} other {# búsquedas nuevas}}",
           "ga": "{count, plural, one {# página} other {# páginas}}",
           "fanout": "{count, plural, one {# búsqueda} other {# búsquedas}}",

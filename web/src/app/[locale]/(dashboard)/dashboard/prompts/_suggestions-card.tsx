@@ -24,12 +24,13 @@ import {
   MessageCircleQuestion,
   Tags,
   ChevronDown,
-  ListChecks,
   Check,
   Layers,
+  Library,
   FileUp,
   ScanSearch,
   type LucideIcon,
+  Target,
 } from 'lucide-react';
 import { Filter, Languages } from 'lucide-react';
 import { CollapsedSearch } from '@/components/ui/collapsed-search';
@@ -79,6 +80,7 @@ import {
   fromBusinessHub,
   fromChatGptFanouts,
   fromChatGptFollowUps,
+  fromGap,
   fromCatalog,
   fromKeywordImport,
 } from '@/lib/prompt-suggestion-source';
@@ -128,6 +130,7 @@ import type { ExportTable } from '@/components/google-sheets-export';
 import { BusinessHubTopicsDialog } from './_business-hub-topics-dialog';
 import { GenerateByTopic } from './_topic-prompts';
 import { FindStage } from './_find-stage';
+import { FindStart } from './_find-start';
 import { KeywordImportCard, KeywordImportDialog } from './_keyword-import';
 import { KeywordImportReview } from './_keyword-import-review';
 import { SuggestionRow } from './_suggestion-row';
@@ -156,12 +159,14 @@ type Translate = (key: string, values?: Record<string, string | number>) => stri
 
 /** Each data source's icon in Find New Prompts' source menu, in its label's colour. */
 const DATA_SOURCE_ICONS: Record<DataSource, LucideIcon> = {
+  gap: Target,
   gsc: SearchCheck,
   ga: BarChart3,
   fanout: ScanSearch,
   follow_up: MessageCircleQuestion,
 };
 const DATA_SOURCE_ICON_TONE: Record<DataSource, string> = {
+  gap: LABEL_ICON.gap,
   gsc: LABEL_ICON.searchConsole,
   ga: LABEL_ICON.analytics,
   fanout: LABEL_ICON.chatGptFollowUp,
@@ -175,7 +180,10 @@ const SOURCE_FILTERS = SUGGESTION_SOURCE_FILTERS;
 // Hub's and ChatGPT follow-ups' have their own (catalog.filter,
 // businessHub.filter, chatGptFollowUp.filter).
 const SOURCE_FILTER_LABELS: Record<
-  Exclude<SourceFilter, 'shopping' | 'business_hub' | 'fanout' | 'chatgpt' | 'keyword_import'>,
+  Exclude<
+    SourceFilter,
+    'gap' | 'shopping' | 'business_hub' | 'fanout' | 'chatgpt' | 'keyword_import'
+  >,
   string
 > = {
   all: 'filters.all',
@@ -770,7 +778,9 @@ export function SuggestionsCard({
             ? sourceFilter === 'chatgpt' || suggestions.some(fromChatGptFollowUps)
             : key === 'keyword_import'
               ? sourceFilter === 'keyword_import' || suggestions.some(fromKeywordImport)
-              : true,
+              : key === 'gap'
+                ? sourceFilter === 'gap' || suggestions.some(fromGap)
+                : true,
   );
   const filterLabel = (key: SourceFilter) =>
     key === 'shopping'
@@ -783,7 +793,9 @@ export function SuggestionsCard({
             ? t('chatGptFollowUp.filter')
             : key === 'keyword_import'
               ? t('keywordImport.filter')
-              : t(SOURCE_FILTER_LABELS[key]);
+              : key === 'gap'
+                ? t('gap.filter')
+                : t(SOURCE_FILTER_LABELS[key]);
 
   // Export CSV in the page's header: every open suggestion of the brand, read
   // anew past the list's own read, under the filters shown now (source, stage,
@@ -835,11 +847,9 @@ export function SuggestionsCard({
   const sourceAbout = [
     `${t('from.all')}: ${t('from.allHint')}.`,
     ...(catalogReady ? [`${t('from.catalog')}: ${t('from.catalogHint')}.`] : []),
+    `${t('from.gap')}: ${t('from.gapAbout')}`,
     t('from.dataHint'),
     t('from.gscAbout'),
-    ...(pickTabs.length > 0
-      ? [`${t('from.picked')} ${catalogReady ? t('from.pickedHint') : t('from.pickedHintPages')}.`]
-      : []),
   ];
   const catalogLine =
     sourceStates?.catalog?.sellsOnline && sourceStates.catalog.synced && suggestions.length > 0
@@ -1150,9 +1160,9 @@ export function SuggestionsCard({
                 {canManage && !isLocked && (
                   // Find New Prompts (owner, 11 Dec 2026): a click asks how many
                   // prompts, where from and which ones, Mixed first (a third of
-                  // each stage, each suggestion tagged with its stage). By topic
-                  // and the person's own keywords open their windows from here too
-                  // (owner, 2026-12-26).
+                  // each stage, each suggestion tagged with its stage). Topics,
+                  // pages or products and the person's own keywords open their
+                  // windows from its top (owner, 2026-12-27).
                   <DropdownMenu onOpenChange={(open) => open && readSourceCounts()}>
                     <DropdownMenuTrigger
                       disabled={refreshing}
@@ -1174,6 +1184,20 @@ export function SuggestionsCard({
                       <ChevronDown className="h-3.5 w-3.5 opacity-70" />
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-96" data-slot="find-prompts-menu">
+                      <FindStart
+                        picks={catalogReady ? 'products' : pickTabs.length > 0 ? 'pages' : null}
+                        picked={listSource === 'picked'}
+                        pickedCount={pickedCount}
+                        onData={() => setListSource((prev) => (prev === 'picked' ? 'all' : prev))}
+                        onTopics={guard(() => setByTopicOpen(true), {
+                          action: tActions('generatePrompts'),
+                        })}
+                        onPicks={guard(() => setPicking(true), {
+                          action: tActions('suggestPrompts'),
+                        })}
+                        onKeywords={() => openKeywords(null)}
+                      />
+                      <DropdownMenuSeparator />
                       <div className="flex items-center gap-2 px-2 py-1.5 text-xs">
                         <span id="find-prompts-count" className="font-medium text-muted-foreground">
                           {t('count.label')}
@@ -1239,14 +1263,11 @@ export function SuggestionsCard({
                           const name = (
                             <span className="flex min-w-0 flex-1 items-center gap-1.5 text-[13px] font-medium">
                               <span className="truncate">{t(`from.${source}`)}</span>
-                              {/* ChatGPT's searches are the new source (owner, 2026-12-24). */}
-                              {source === 'fanout' && (
+                              {/* Gaps are the new source (owner, 2026-12-27). */}
+                              {source === 'gap' && (
                                 <Badge
                                   variant="outline"
-                                  className={cn(
-                                    'h-4 px-1 text-[10.5px]',
-                                    LABEL_TONE.chatGptFollowUp,
-                                  )}
+                                  className={cn('h-4 px-1 text-[10.5px]', LABEL_TONE.gap)}
                                 >
                                   {t('from.new')}
                                 </Badge>
@@ -1305,23 +1326,22 @@ export function SuggestionsCard({
                             </DropdownMenuItem>
                           );
                         })}
-                        {pickTabs.length > 0 && (
-                          <DropdownMenuItem
-                            data-source="picked"
-                            className="py-1.5"
-                            onClick={guard(() => setPicking(true), {
-                              action: tActions('suggestPrompts'),
-                            })}
-                          >
-                            <ListChecks className="h-3.5 w-3.5" />
-                            <span className="min-w-0 flex-1 truncate text-[13px] font-medium">
-                              {listSource === 'picked' && pickedCount > 0
-                                ? t('from.pickedCount', { count: pickedCount })
-                                : t('from.picked')}
+                        {/* Next (owner, 2026-12-27): shown already, not to be picked. */}
+                        <div
+                          data-source="data_sets"
+                          aria-disabled="true"
+                          className="flex items-center gap-1.5 rounded-md px-1.5 py-1.5 text-sm"
+                        >
+                          <span className="flex min-w-0 flex-1 items-center gap-1.5 opacity-60">
+                            <Library className="h-3.5 w-3.5" />
+                            <span className="truncate text-[13px] font-medium">
+                              {t('from.dataSets')}
                             </span>
-                            {listSource === 'picked' && <Check className="h-3.5 w-3.5" />}
-                          </DropdownMenuItem>
-                        )}
+                          </span>
+                          <Badge variant="outline" className="h-4 px-1.5 text-[11px]">
+                            {t('from.soon')}
+                          </Badge>
+                        </div>
                       </DropdownMenuGroup>
                       <DropdownMenuSeparator />
                       {listSource === 'fanout' ? (
@@ -1368,38 +1388,6 @@ export function SuggestionsCard({
                           })}
                         />
                       )}
-                      <DropdownMenuSeparator />
-                      {/* These two open a window of their own, so they come after the
-                          part that starts a search: its count and stage aren't theirs
-                          (owner, 2026-12-26). */}
-                      <DropdownMenuItem
-                        data-action="suggestions.openByTopic"
-                        className="py-1.5"
-                        onClick={guard(() => setByTopicOpen(true), {
-                          action: tActions('generatePrompts'),
-                        })}
-                      >
-                        <Tags className="h-3.5 w-3.5" />
-                        <span className="min-w-0 flex-1 truncate text-[13px] font-medium">
-                          {t('byTopic.menuItem')}
-                        </span>
-                        <span className="ms-auto whitespace-nowrap ps-2 text-xs text-muted-foreground">
-                          {t('byTopic.menuHint')}
-                        </span>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        data-action="suggestions.openKeywords"
-                        className="py-1.5"
-                        onClick={() => openKeywords(null)}
-                      >
-                        <FileUp className="h-3.5 w-3.5" />
-                        <span className="min-w-0 flex-1 truncate text-[13px] font-medium">
-                          {t('keywordImport.menuItem')}
-                        </span>
-                        <span className="ms-auto whitespace-nowrap ps-2 text-xs text-muted-foreground">
-                          {t('keywordImport.menuHint')}
-                        </span>
-                      </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 )}

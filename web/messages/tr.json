@@ -20630,8 +20630,6 @@
         "filter": "Anahtar kelime içe aktarma",
         "badge": "Anahtar kelime içe aktarma",
         "tooltip": "“{group}” anahtar kelime grubunuz için yazıldı: {keywords}. Dosyanızdaki {count, plural, one {# anahtar kelimeyi} other {# anahtar kelimeyi}} kapsar.",
-        "menuItem": "Kendi anahtar kelimeleriniz…",
-        "menuHint": "Yapıştırın veya yükleyin",
         "emptyButton": "Anahtar kelimelerimi kullan",
         "stageAuto": "Otomatik",
         "stagePick": "Aşama seç",
@@ -20735,8 +20733,6 @@
         "edited": "Düzenlendi"
       },
       "byTopic": {
-        "menuItem": "Konuya göre…",
-        "menuHint": "Konu seçin",
         "buttonTitle": "Konuları seçin ve her biri için 5, 10 veya 25 Prompt alın",
         "emptyButton": "Konuya göre oluştur",
         "title": "Konuya göre Prompt oluştur",
@@ -20843,16 +20839,39 @@
         "waiting": "{names} bağlandı ve ilk senkronizasyonu sürüyor. Bitince, genellikle birkaç dakika içinde, ondan öneriler gelecek."
       },
       "refreshed": "Öneriler yenilendi",
+      "start": {
+        "label": "Başlangıç noktası",
+        "data": "Veri",
+        "topics": "Konular",
+        "pages": "Sayfalar",
+        "products": "Ürünler",
+        "keywords": "Anahtar kelimeler",
+        "hint": {
+          "data": "Kaynak seçin",
+          "topics": "Konu seçin",
+          "pages": "URL'lerinizi seçin",
+          "products": "Katalogdan seçin",
+          "keywords": "Yapıştırın veya yükleyin"
+        },
+        "picked": "{count} seçildi"
+      },
+      "gap": {
+        "badge": "Boşluk",
+        "filter": "Boşluklar",
+        "score": "Rakipler {rivals}/{answers} · Siz {you}/{answers}",
+        "tooltip": "“{prompt}” için son 14 gündeki {answers} yapay zekâ yanıtından {rivalAnswers} tanesi rakipleri ({rivals}), {you} tanesi sizi andı. Bu öneri yakın bir ihtiyacı başka türlü soruyor.",
+        "rising": "Yükselişte",
+        "risingTip": "Google Trends'te yükselişte: “{keyword}” ilgisi son 12 ayda %{change} arttı.",
+        "risingTipNew": "Google Trends'te yükselişte: “{keyword}” son 12 ayda aranmaya başladı."
+      },
       "from": {
+        "gap": "Boşluklar",
+        "gapAbout": "son 14 gündeki yapay zekâ yanıtlarında rakiplerinizin sık, sizin ise nadiren anıldığınız promptlar. Öneriler yakın bir ihtiyacı sorar, aynı promptu tekrarlamaz.",
         "label": "Kaynak",
         "all": "Tüm kaynaklar",
         "allHint": "Yapay zekâ yanıtları, rakipler, Search Console, GA ve katalog",
         "catalog": "Yalnız katalog",
         "catalogHint": "Kategorilerinizden ve ürünlerinizden",
-        "picked": "Seçilenler…",
-        "pickedCount": "Seçilenler ({count})",
-        "pickedHint": "Kategori ya da ürün seçin",
-        "pickedHintPages": "Sitenizden sayfa seçin",
         "noCatalog": "Kataloğunuzda henüz öneri yazılacak bir şey yok.",
         "aboutLabel": "Kaynaklar hakkında",
         "dataHint": "Search Console, Google Analytics, ChatGPT fan-out'ları ya da ChatGPT takip soruları: yalnız o kaynaktan bir liste.",
@@ -20862,6 +20881,8 @@
         "fanout": "ChatGPT fan-out'ları",
         "follow_up": "ChatGPT takip soruları",
         "new": "Yeni",
+        "dataSets": "Ansvisor Prompt Data Sets",
+        "soon": "Yakında",
         "notConnected": "Bağlı değil",
         "noneYet": "Henüz yok",
         "whyNotConnected": {
@@ -20869,12 +20890,14 @@
           "ga": "Sayfalarınızdan öneri almak için Ayarlar › Entegrasyonlar'da Google Analytics'i bağlayıp bir mülk eşleyin."
         },
         "whyNone": {
+          "gap": "Kapatılacak boşluk kalmadı: yapay zekâ yanıtları sizi yeterince anıyor ya da önerileri son 30 günde yazıldı.",
           "gsc": "Search Console sorgularının hepsi prompt'larınızda ya da bekleyen önerilerde zaten var.",
           "ga": "Henüz öneri alınacak gelir, dönüşüm ya da yapay zekâ ziyareti olan sayfa kalmadı.",
           "fanout": "ChatGPT'nin son 30 günde prompt'larınız için yaptığı aramalardan kalan yok: geri kalanı takipte, bekliyor ya da kaldırıldı.",
           "follow_up": "ChatGPT'nin son 30 günde en az iki cevabınızdan sonra önerdiği sorulardan kalan yok."
         },
         "counts": {
+          "gap": "{count} boşluk",
           "gsc": "{count} yeni arama",
           "ga": "{count} sayfa",
           "fanout": "{count} arama",

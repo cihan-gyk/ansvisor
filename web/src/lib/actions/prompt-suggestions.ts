@@ -332,6 +332,7 @@ export async function getSuggestionSourceCounts(brandId: string): Promise<DataSo
     const body = (await res.json()) as Partial<DataSourceCounts>;
     const count = (n: unknown) => (typeof n === 'number' && n >= 0 ? n : null);
     return {
+      gap: count(body.gap),
       gsc: count(body.gsc),
       ga: count(body.ga),
       fanout: count(body.fanout),

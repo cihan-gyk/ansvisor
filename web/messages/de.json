@@ -20642,8 +20642,6 @@
         "filter": "Keyword-Import",
         "badge": "Keyword-Import",
         "tooltip": "Geschrieben für Ihre Keyword-Gruppe „{group}“: {keywords}. Deckt {count, plural, one {# Keyword} other {# Keywords}} aus Ihrer Datei ab.",
-        "menuItem": "Ihre eigenen Keywords…",
-        "menuHint": "Einfügen oder hochladen",
         "emptyButton": "Meine Keywords verwenden",
         "stageAuto": "Automatisch",
         "stagePick": "Phasen wählen",
@@ -20747,8 +20745,6 @@
         "edited": "Bearbeitet"
       },
       "byTopic": {
-        "menuItem": "Nach Thema…",
-        "menuHint": "Themen wählen",
         "buttonTitle": "Wählen Sie Themen aus und erhalten Sie jeweils 5, 10 oder 25 Prompts",
         "emptyButton": "Nach Thema generieren",
         "title": "Prompts nach Thema generieren",
@@ -20855,16 +20851,39 @@
         "waiting": "{names} ist verbunden, die erste Synchronisierung läuft. Vorschläge daraus sind nach Abschluss verfügbar, meist innerhalb weniger Minuten."
       },
       "refreshed": "Vorschläge aktualisiert",
+      "start": {
+        "label": "Ausgangspunkt",
+        "data": "Daten",
+        "topics": "Themen",
+        "pages": "Seiten",
+        "products": "Produkte",
+        "keywords": "Keywords",
+        "hint": {
+          "data": "Quelle wählen",
+          "topics": "Themen wählen",
+          "pages": "Ihre URLs wählen",
+          "products": "Aus Katalog wählen",
+          "keywords": "Einfügen oder hochladen"
+        },
+        "picked": "{count} ausgewählt"
+      },
+      "gap": {
+        "badge": "Lücke",
+        "filter": "Lücken",
+        "score": "Wettbewerber {rivals}/{answers} · Sie {you}/{answers}",
+        "tooltip": "Bei „{prompt}“ nannten in den letzten 14 Tagen {rivalAnswers} von {answers} KI-Antworten Wettbewerber ({rivals}) und {you} nannten Sie. Dieser Vorschlag fragt anders nach einem verwandten Bedarf.",
+        "rising": "Steigend",
+        "risingTip": "Steigend bei Google Trends: Das Interesse an „{keyword}“ ist in den letzten 12 Monaten um {change} % gestiegen.",
+        "risingTipNew": "Steigend bei Google Trends: Nach „{keyword}“ wird seit den letzten 12 Monaten gesucht."
+      },
       "from": {
+        "gap": "Lücken",
+        "gapAbout": "Prompts, deren KI-Antworten in den letzten 14 Tagen immer wieder Ihre Wettbewerber und selten Sie nennen. Vorschläge fragen nach einem verwandten Bedarf, nie nach demselben Prompt.",
         "label": "Quelle",
         "all": "Alle Quellen",
         "allHint": "KI-Antworten, Wettbewerber, Search Console, GA und Katalog",
         "catalog": "Nur Katalog",
         "catalogHint": "Aus Ihren Kategorien und Produkten",
-        "picked": "Ausgewählte…",
-        "pickedCount": "Ausgewählte ({count})",
-        "pickedHint": "Kategorien oder Produkte wählen",
-        "pickedHintPages": "Seiten Ihrer Website wählen",
         "noCatalog": "Ihr Katalog enthält noch nichts, woraus Vorschläge entstehen können.",
         "aboutLabel": "Über die Quellen",
         "dataHint": "Search Console, Google Analytics, ChatGPT-Fan-outs oder ChatGPT-Folgefragen: eine Liste nur aus dieser Quelle.",
@@ -20874,6 +20893,8 @@
         "fanout": "ChatGPT-Fan-outs",
         "follow_up": "ChatGPT-Folgefragen",
         "new": "Neu",
+        "dataSets": "Ansvisor Prompt Data Sets",
+        "soon": "Demnächst",
         "notConnected": "Nicht verbunden",
         "noneYet": "Noch keine",
         "whyNotConnected": {
@@ -20881,12 +20902,14 @@
           "ga": "Verbinden Sie Google Analytics und ordnen Sie unter Einstellungen › Integrationen eine Property zu, um Vorschläge aus Ihren Seiten zu erhalten."
         },
         "whyNone": {
+          "gap": "Keine Lücke ist übrig: KI-Antworten nennen Sie oft genug, oder die Vorschläge dazu wurden in den letzten 30 Tagen geschrieben.",
           "gsc": "Jede Search-Console-Suchanfrage ist schon durch Ihre Prompts oder wartende Vorschläge abgedeckt.",
           "ga": "Noch keine Seite mit Umsatz, Conversions oder KI-Besuchen übrig, aus der Vorschläge kommen könnten.",
           "fanout": "Keine Suche, die ChatGPT in den letzten 30 Tagen für Ihre Prompts ausgeführt hat, ist übrig: Der Rest wird getrackt, wartet oder wurde verworfen.",
           "follow_up": "Keine Frage, die ChatGPT in den letzten 30 Tagen nach mindestens zwei Ihrer Antworten vorgeschlagen hat, ist übrig."
         },
         "counts": {
+          "gap": "{count} zu schließen",
           "gsc": "{count, plural, one {# neue Suche} other {# neue Suchen}}",
           "ga": "{count, plural, one {# Seite} other {# Seiten}}",
           "fanout": "{count, plural, one {# Suche} other {# Suchen}}",

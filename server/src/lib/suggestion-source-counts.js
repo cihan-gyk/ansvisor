@@ -9,6 +9,7 @@
 import { countGaSuggestionCandidates } from './ga-suggestions.js';
 import { countGscSuggestionCandidates } from './gsc-suggestions.js';
 import { getFollowUpSuggestionCandidates } from './follow-up-suggestions.js';
+import { readGaps } from './gap-suggestions.js';
 import { allBrandPromptTexts, getFanoutSuggestionCandidates } from './fanout-suggestions.js';
 import { waitingSuggestionTexts } from './prompt-suggestion-refresh.js';
 import { logger } from './logger.js';
@@ -18,7 +19,7 @@ const FOLLOW_UPS_COUNTED = 5000;
 
 /**
  * @param {string} brandId
- * @returns {Promise<{ gsc: number | null, ga: number | null, fanout: number | null, followUp: number | null }>}
+ * @returns {Promise<{ gap: number | null, gsc: number | null, ga: number | null, fanout: number | null, followUp: number | null }>}
  */
 export async function suggestionSourceCounts(brandId) {
   const [trackedTexts, waitingTexts] = await Promise.all([
@@ -30,7 +31,8 @@ export async function suggestionSourceCounts(brandId) {
       logger.warn({ err, brandId, source: label }, '[suggestion-source-counts] not counted');
       return null;
     });
-  const [gsc, ga, fanout, followUp] = await Promise.all([
+  const [gap, gsc, ga, fanout, followUp] = await Promise.all([
+    counted('gap', async () => (await readGaps(brandId)).length),
     counted('gsc', () => countGscSuggestionCandidates(brandId, trackedTexts)),
     counted('ga', () => countGaSuggestionCandidates(brandId)),
     counted(
@@ -49,5 +51,5 @@ export async function suggestionSourceCounts(brandId) {
         ).length,
     ),
   ]);
-  return { gsc, ga, fanout, followUp };
+  return { gap, gsc, ga, fanout, followUp };
 }
