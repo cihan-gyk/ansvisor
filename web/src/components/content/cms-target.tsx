@@ -12,6 +12,7 @@ import { contentfulReady, readContentful } from '@/lib/contentful-client';
 import { readGitHub } from '@/lib/github-client';
 import { readHubspot, templateName, type HubspotPageKind } from '@/lib/hubspot-client';
 import { readStrapi, strapiReady } from '@/lib/strapi-client';
+import { readPayloadCms, payloadCmsReady } from '@/lib/payload-cms-client';
 import { readWebflow } from '@/lib/webflow-client';
 import { readWix } from '@/lib/wix-client';
 import { readWordPress } from '@/lib/wordpress-client';
@@ -54,7 +55,8 @@ function remembered(brandId: string): CmsTarget | null {
       value === 'github' ||
       value === 'ghost' ||
       value === 'contentful' ||
-      value === 'strapi'
+      value === 'strapi' ||
+      value === 'payload_cms'
       ? value
       : null;
   } catch {
@@ -185,6 +187,27 @@ function strapiOf(result: Awaited<ReturnType<typeof readStrapi>>): CmsStrapi {
     : { ready: false };
 }
 
+/** The brand's Payload site, as Send to CMS reads it (00737). */
+export type CmsPayload =
+  /** Ready: pages go to this site as draft documents of this collection. */
+  | { ready: true; site: string; type: string }
+  /** Connected, but its key refused, or no collection and fields picked yet. */
+  | { ready: false }
+  /** Not connected, not set up on this server, or not read. */
+  | null;
+
+function payloadCmsOf(result: Awaited<ReturnType<typeof readPayloadCms>>): CmsPayload {
+  const connection = result.ok && result.configured ? result.connection : null;
+  if (!connection) return null;
+  return payloadCmsReady(connection)
+    ? {
+        ready: true,
+        site: connection.siteName || connection.siteUrl,
+        type: connection.collectionId || '',
+      }
+    : { ready: false };
+}
+
 function githubOf(result: Awaited<ReturnType<typeof readGitHub>>): CmsGitHub {
   const connection = result.ok && result.configured ? result.connection : null;
   if (!connection) return null;
@@ -263,6 +286,7 @@ export function useCmsTarget(brandId: string) {
     ghost: CmsGhost;
     contentful: CmsContentful;
     strapi: CmsStrapi;
+    payloadCms: CmsPayload;
     /** The connections that couldn't be read. */
     failed: CmsLocal[];
   } | null>(null);
@@ -282,32 +306,48 @@ export function useCmsTarget(brandId: string) {
       readGhost(brandId),
       readContentful(brandId),
       readStrapi(brandId),
-    ]).then(([webflow, wordpress, framer, wix, hubspot, github, ghost, contentful, strapi]) => {
-      if (cancelled) return;
-      setRead({
-        key,
-        webflow: webflowOf(webflow),
-        wordpress: wordpressOf(wordpress),
-        framer: framerOf(framer),
-        wix: wixOf(wix),
-        hubspot: hubspotOf(hubspot),
-        github: githubOf(github),
-        ghost: ghostOf(ghost),
-        contentful: contentfulOf(contentful),
-        strapi: strapiOf(strapi),
-        failed: [
-          ...(webflow.ok ? [] : ['webflow' as const]),
-          ...(wordpress.ok ? [] : ['wordpress' as const]),
-          ...(framer.ok ? [] : ['framer' as const]),
-          ...(wix.ok ? [] : ['wix' as const]),
-          ...(hubspot.ok ? [] : ['hubspot' as const]),
-          ...(github.ok ? [] : ['github' as const]),
-          ...(ghost.ok ? [] : ['ghost' as const]),
-          ...(contentful.ok ? [] : ['contentful' as const]),
-          ...(strapi.ok ? [] : ['strapi' as const]),
-        ],
-      });
-    });
+      readPayloadCms(brandId),
+    ]).then(
+      ([
+        webflow,
+        wordpress,
+        framer,
+        wix,
+        hubspot,
+        github,
+        ghost,
+        contentful,
+        strapi,
+        payloadCms,
+      ]) => {
+        if (cancelled) return;
+        setRead({
+          key,
+          webflow: webflowOf(webflow),
+          wordpress: wordpressOf(wordpress),
+          framer: framerOf(framer),
+          wix: wixOf(wix),
+          hubspot: hubspotOf(hubspot),
+          github: githubOf(github),
+          ghost: ghostOf(ghost),
+          contentful: contentfulOf(contentful),
+          strapi: strapiOf(strapi),
+          payloadCms: payloadCmsOf(payloadCms),
+          failed: [
+            ...(webflow.ok ? [] : ['webflow' as const]),
+            ...(wordpress.ok ? [] : ['wordpress' as const]),
+            ...(framer.ok ? [] : ['framer' as const]),
+            ...(wix.ok ? [] : ['wix' as const]),
+            ...(hubspot.ok ? [] : ['hubspot' as const]),
+            ...(github.ok ? [] : ['github' as const]),
+            ...(ghost.ok ? [] : ['ghost' as const]),
+            ...(contentful.ok ? [] : ['contentful' as const]),
+            ...(strapi.ok ? [] : ['strapi' as const]),
+            ...(payloadCms.ok ? [] : ['payload_cms' as const]),
+          ],
+        });
+      },
+    );
     return () => {
       cancelled = true;
     };
@@ -323,12 +363,24 @@ export function useCmsTarget(brandId: string) {
   const ghost = current ? current.ghost : undefined;
   const contentful = current ? current.contentful : undefined;
   const strapi = current ? current.strapi : undefined;
+  const payloadCms = current ? current.payloadCms : undefined;
   const chosen = picked?.brandId === brandId ? picked.target : remembered(brandId);
   // Read again after a failure: the note stays, as trying, until the answer.
   const failed = current ? current.failed : read?.key.startsWith(`${brandId}:`) ? read.failed : [];
   const unchecked = chosen && chosen !== 'webhook' && failed.includes(chosen) ? chosen : null;
   const connectionOf = (to: CmsLocal) =>
-    ({ webflow, wordpress, framer, wix, hubspot, github, ghost, contentful, strapi })[to];
+    ({
+      webflow,
+      wordpress,
+      framer,
+      wix,
+      hubspot,
+      github,
+      ghost,
+      contentful,
+      strapi,
+      payload_cms: payloadCms,
+    })[to];
   // The choice stands while it's still connected; ready or not, it's never swapped for another CMS.
   const kept = chosen && (chosen === 'webhook' || connectionOf(chosen)) ? chosen : null;
   const target: CmsTarget | undefined = !current
@@ -357,7 +409,9 @@ export function useCmsTarget(brandId: string) {
                         ? 'contentful'
                         : strapi?.ready
                           ? 'strapi'
-                          : 'webhook';
+                          : payloadCms?.ready
+                            ? 'payload_cms'
+                            : 'webhook';
 
   return {
     /** The brand's Webflow; undefined while read; null without one, or when it couldn't be read. */
@@ -378,6 +432,8 @@ export function useCmsTarget(brandId: string) {
     contentful,
     /** The brand's Strapi site, as `webflow`. */
     strapi,
+    /** The brand's Payload site, as `webflow`. */
+    payloadCms,
     target,
     /**
      * The target the person picked before that couldn't be read: the page
@@ -406,6 +462,7 @@ const TARGETS = [
   'ghost',
   'contentful',
   'strapi',
+  'payload_cms',
   'webhook',
 ] as const;
 
@@ -427,6 +484,7 @@ export function CmsTargetPicker({
   ghost,
   contentful,
   strapi,
+  payloadCms,
   onChange,
   disabled,
 }: {
@@ -440,6 +498,7 @@ export function CmsTargetPicker({
   ghost?: CmsGhost | undefined;
   contentful?: CmsContentful | undefined;
   strapi?: CmsStrapi | undefined;
+  payloadCms?: CmsPayload | undefined;
   onChange: (target: CmsTarget) => void;
   disabled?: boolean;
 }) {
@@ -455,6 +514,7 @@ export function CmsTargetPicker({
     ghost,
     contentful,
     strapi,
+    payload_cms: payloadCms,
   };
   const shown = TARGETS.filter((target) => target === 'webhook' || connections[target]);
   const off = (target: CmsTarget) =>
@@ -510,6 +570,11 @@ export function CmsTargetPicker({
       return strapi?.ready
         ? t('strapi.hint', { type: strapi.type, site: strapi.site })
         : t('strapi.notReady');
+    }
+    if (target === 'payload_cms') {
+      return payloadCms?.ready
+        ? t('payload_cms.hint', { type: payloadCms.type, site: payloadCms.site })
+        : t('payload_cms.notReady');
     }
     if (target === 'github') {
       return github?.ready
@@ -600,7 +665,9 @@ export function CmsTargetUnchecked({
                         ? 'uncheckedContentful'
                         : target === 'strapi'
                           ? 'uncheckedStrapi'
-                          : 'unchecked',
+                          : target === 'payload_cms'
+                            ? 'uncheckedPayload'
+                            : 'unchecked',
         )}
       </span>
       <Button

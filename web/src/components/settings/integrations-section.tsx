@@ -37,6 +37,7 @@ import {
   Database,
   GitPullRequest,
   Globe,
+  Layers,
   LayoutTemplate,
   Loader2,
   MessagesSquare,
@@ -104,6 +105,7 @@ import { FramerCard } from './framer-card';
 import { GhostCard } from './ghost-card';
 import { ContentfulCard } from './contentful-card';
 import { StrapiCard } from './strapi-card';
+import { PayloadCmsCard } from './payload-cms-card';
 import { GitHubCard } from './github-card';
 import { HubspotCard } from './hubspot-card';
 import { IndexNowCard } from './indexnow-card';
@@ -289,6 +291,7 @@ const STATIC_KEYS = new Set([
   'ghost',
   'contentful',
   'strapi',
+  'payload',
   'indexnow',
   'bing-webmaster-tools',
   'slack',
@@ -641,6 +644,19 @@ export function IntegrationsSection() {
           name="Strapi"
           {...integrationLogo('strapi')}
           icon={<Rocket className={ICON} />}
+        />
+      ),
+    },
+    {
+      key: 'payload',
+      name: 'Payload',
+      category: 'cms',
+      description: tCards('items.payload'),
+      mark: (
+        <IntegrationMark
+          name="Payload"
+          {...integrationLogo('payload')}
+          icon={<Layers className={ICON} />}
         />
       ),
     },
@@ -1256,6 +1272,9 @@ export function IntegrationsSection() {
             </Panel>
             <Panel keys={['strapi']} showing={showing}>
               <StrapiCard />
+            </Panel>
+            <Panel keys={['payload']} showing={showing}>
+              <PayloadCmsCard />
             </Panel>
             <Panel keys={['wix']} showing={showing}>
               <WixCard />

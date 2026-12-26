@@ -25,7 +25,8 @@ export type CmsTarget =
   | 'github'
   | 'ghost'
   | 'contentful'
-  | 'strapi';
+  | 'strapi'
+  | 'payload_cms';
 
 /** Why a send didn't go, as the server names it. */
 export type CmsSendError =
@@ -77,6 +78,11 @@ export type CmsSendError =
   | 'no_strapi'
   | 'strapi_refused'
   | 'strapi_not_ready'
+  // Payload (#2162, 00737): not on this server, not connected, its key refused, or no collection.
+  | 'payload_cms_not_configured'
+  | 'no_payload_cms'
+  | 'payload_cms_refused'
+  | 'payload_cms_not_ready'
   | 'in_progress'
   | 'daily_limit'
   | 'forbidden'
@@ -163,6 +169,10 @@ const KNOWN: readonly CmsSendError[] = [
   'no_strapi',
   'strapi_refused',
   'strapi_not_ready',
+  'payload_cms_not_configured',
+  'no_payload_cms',
+  'payload_cms_refused',
+  'payload_cms_not_ready',
   'in_progress',
   'daily_limit',
   'forbidden',
@@ -232,7 +242,8 @@ async function refreshPublished(
     | 'github-status'
     | 'ghost-status'
     | 'contentful-status'
-    | 'strapi-status',
+    | 'strapi-status'
+    | 'payload-cms-status',
   label: string,
 ): Promise<string[]> {
   try {
@@ -297,6 +308,11 @@ export function refreshContentfulPublished(brandId: string): Promise<string[]> {
 /** The brand's pages sent to Strapi as draft entries, published there since (00730). */
 export function refreshStrapiPublished(brandId: string): Promise<string[]> {
   return refreshPublished(brandId, 'strapi-status', 'Strapi');
+}
+
+/** The brand's pages sent to Payload as draft documents, published there since (00737). */
+export function refreshPayloadCmsPublished(brandId: string): Promise<string[]> {
+  return refreshPublished(brandId, 'payload-cms-status', 'Payload');
 }
 
 /** The brand's pages sent to Framer as draft items, published there since (00295). */

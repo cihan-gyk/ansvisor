@@ -14,6 +14,7 @@ import { sendToGitHub } from './cms/github-delivery.js';
 import { sendToGhost } from './cms/ghost-delivery.js';
 import { readyMap, sendToContentful } from './cms/contentful-delivery.js';
 import { readyMap as strapiReady, sendToStrapi } from './cms/strapi-delivery.js';
+import { readyMap as payloadCmsReady, sendToPayloadCms } from './cms/payload-cms-delivery.js';
 import { sendToFramer } from './cms/framer-delivery.js';
 import { sendToWix } from './cms/wix-delivery.js';
 import { brandPlanHasHubspot, sendToHubspot } from './cms/hubspot-delivery.js';
@@ -89,6 +90,7 @@ const DELIVERY_TARGETS = [
   'ghost',
   'contentful',
   'strapi',
+  'payload_cms',
 ];
 
 export const sendInput = z.object({
@@ -112,7 +114,8 @@ export class DeliveryError extends Error {
    *   'hubspot_not_ready'|'github_not_configured'|'no_github'|'github_refused'|
    *   'ghost_not_configured'|'no_ghost'|'ghost_refused'|
    *   'contentful_not_configured'|'no_contentful'|'contentful_refused'|'contentful_not_ready'|
-   *   'strapi_not_configured'|'no_strapi'|'strapi_refused'|'strapi_not_ready'} code
+   *   'strapi_not_configured'|'no_strapi'|'strapi_refused'|'strapi_not_ready'|
+   *   'payload_cms_not_configured'|'no_payload_cms'|'payload_cms_refused'|'payload_cms_not_ready'} code
    */
   constructor(code, message, status) {
     super(message);
@@ -457,6 +460,45 @@ async function strapiFor(brandId) {
 }
 
 /**
+ * The brand's Payload site (00737), its key kept by the API, ready to take
+ * pages once a collection and its title and body fields are picked.
+ */
+async function payloadCmsFor(brandId) {
+  if (!credentialsConfigured()) {
+    throw new DeliveryError(
+      'payload_cms_not_configured',
+      'Payload is not set up on this server.',
+      503,
+    );
+  }
+  const { data, error } = await supabaseAdmin
+    .from('brand_cms_connections')
+    .select('id, brand_id, status, site_url, account, collection_id, field_map, updated_at')
+    .eq('brand_id', brandId)
+    .eq('provider', 'payload_cms')
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!data) {
+    throw new DeliveryError('no_payload_cms', 'Connect Payload in Settings › Integrations.', 409);
+  }
+  if (data.status === 'auth_failed') {
+    throw new DeliveryError(
+      'payload_cms_refused',
+      'Payload refused the API key. Connect it again in Settings › Integrations.',
+      409,
+    );
+  }
+  if (!payloadCmsReady(data)) {
+    throw new DeliveryError(
+      'payload_cms_not_ready',
+      'Pick a collection and its fields for Payload in Settings › Integrations.',
+      409,
+    );
+  }
+  return data;
+}
+
+/**
  * The brand's Framer connection (00295), its key kept by the API, ready to
  * take pages: a collection with its title and body fields.
  */
@@ -583,6 +625,7 @@ const NATIVE = {
   ghost: { label: 'Ghost', connect: ghostFor, send: sendToGhost },
   contentful: { label: 'Contentful', connect: contentfulFor, send: sendToContentful },
   strapi: { label: 'Strapi', connect: strapiFor, send: sendToStrapi },
+  payload_cms: { label: 'Payload', connect: payloadCmsFor, send: sendToPayloadCms },
 };
 
 /**

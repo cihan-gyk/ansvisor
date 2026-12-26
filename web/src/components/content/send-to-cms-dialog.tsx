@@ -123,6 +123,7 @@ export function SendDialog({
     ghost,
     contentful,
     strapi,
+    payloadCms,
     target,
     pick,
     sent: keepTarget,
@@ -151,6 +152,8 @@ export function SendDialog({
   const contentfulType = contentful?.ready ? contentful.type : '';
   const strapiSite = strapi?.ready ? strapi.site : '';
   const strapiType = strapi?.ready ? strapi.type : '';
+  const payloadCmsSite = payloadCms?.ready ? payloadCms.site : '';
+  const payloadCmsType = payloadCms?.ready ? payloadCms.type : '';
 
   useEffect(() => {
     let cancelled = false;
@@ -301,6 +304,16 @@ export function SendDialog({
       toast.success(delivery?.updated ? t('sentStrapiUpdated') : t('sentStrapi'), {
         description: notes.length ? notes.join(' ') : undefined,
       });
+    } else if (target === 'payload_cms') {
+      // Payload keeps a published document's draft apart. Images don't go to rich text.
+      const images = delivery?.changed?.images ?? 0;
+      const notes = [
+        delivery?.live ? t('payloadLive') : null,
+        images ? t('payloadImages', { images }) : null,
+      ].filter((note) => note !== null);
+      toast.success(delivery?.updated ? t('sentPayloadUpdated') : t('sentPayload'), {
+        description: notes.length ? notes.join(' ') : undefined,
+      });
     } else if (target === 'github') {
       // The pull request it opened, or the open one it added a commit to: merging is the person's.
       const link = delivery?.link;
@@ -335,6 +348,7 @@ export function SendDialog({
         ghost: 'errors.ghostFailed',
         contentful: 'errors.contentfulFailed',
         strapi: 'errors.strapiFailed',
+        payload_cms: 'errors.payloadFailed',
         webhook: 'errors.webhookFailed',
       } as const;
       return t(failed[shown.target], { reason: shown.failed });
@@ -354,7 +368,8 @@ export function SendDialog({
       !github?.ready &&
       !ghost?.ready &&
       !contentful?.ready &&
-      !strapi?.ready
+      !strapi?.ready &&
+      !payloadCms?.ready
     ) {
       if (webflow) return t('errors.no_webhookWebflow');
       if (wordpress) return t('errors.no_webhookWordPress');
@@ -365,6 +380,7 @@ export function SendDialog({
       if (ghost) return t('errors.no_webhookGhost');
       if (contentful) return t('errors.no_webhookContentful');
       if (strapi) return t('errors.no_webhookStrapi');
+      if (payloadCms) return t('errors.no_webhookPayload');
     }
     if (code === 'in_progress' && shown.target === 'wordpress') {
       return t('errors.in_progressWordPress');
@@ -390,6 +406,9 @@ export function SendDialog({
     }
     if (code === 'in_progress' && shown.target === 'strapi') {
       return t('errors.in_progressStrapi');
+    }
+    if (code === 'in_progress' && shown.target === 'payload_cms') {
+      return t('errors.in_progressPayload');
     }
     // The server names the path ("pages.0.slug"); the field is its last part.
     if (code === 'invalid' && field) {
@@ -433,7 +452,12 @@ export function SendDialog({
                                 })
                               : target === 'strapi'
                                 ? t('descriptionStrapi', { site: strapiSite, type: strapiType })
-                                : t('description')}
+                                : target === 'payload_cms'
+                                  ? t('descriptionPayload', {
+                                      site: payloadCmsSite,
+                                      type: payloadCmsType,
+                                    })
+                                  : t('description')}
           </DialogDescription>
         </DialogHeader>
 
@@ -445,7 +469,8 @@ export function SendDialog({
           github ||
           ghost ||
           contentful ||
-          strapi) &&
+          strapi ||
+          payloadCms) &&
           target && (
             <CmsTargetPicker
               value={target}
@@ -458,6 +483,7 @@ export function SendDialog({
               ghost={ghost}
               contentful={contentful}
               strapi={strapi}
+              payloadCms={payloadCms}
               disabled={sending}
               onChange={(next) => {
                 pick(next);
@@ -597,7 +623,9 @@ export function SendDialog({
                                 ? `lastContentful.${last.status}`
                                 : last.target === 'strapi'
                                   ? `lastStrapi.${last.status}`
-                                  : `last.${last.status}`,
+                                  : last.target === 'payload_cms'
+                                    ? `lastPayload.${last.status}`
+                                    : `last.${last.status}`,
                 {
                   when: format.dateTime(new Date(last.at), {
                     dateStyle: 'medium',
