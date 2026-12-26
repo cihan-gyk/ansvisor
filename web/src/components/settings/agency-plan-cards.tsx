@@ -243,6 +243,7 @@ export function AgencyPlanCards({
                     tCards('aiUsage', { count: aiMultiple(limits.improveMonthlyBudgetUsd) }),
                     tCards('briefs', { count: limits.maxBriefGenerations }),
                     tCards('audits', { count: limits.maxSiteAudits }),
+                    tCards('lines.activityLog'),
                   ].map((line) => (
                     <li key={line} className="flex items-start gap-2">
                       <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />

@@ -25115,7 +25115,7 @@
     "activityLog": {
       "title": "Activiteitenlog",
       "description": "Wie heeft ingelogd, wie wat in je workspace heeft gewijzigd, en wanneer.",
-      "lockedTitle": "Het activiteitenlog hoort bij het {plan}-abonnement",
+      "lockedTitle": "Het activiteitenlog hoort bij Enterprise- en bureauplannen",
       "lockedDescription": "Zie elke login en wijziging in je workspace, filter op persoon, type en datum en download alles als CSV. Wijzigingen worden al vastgelegd.",
       "contactSales": "Neem contact op met sales",
       "adminOnly": "Alleen Beheerders van je workspace kunnen het activiteitenlog zien.",

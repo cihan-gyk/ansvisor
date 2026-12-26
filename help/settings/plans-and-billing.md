@@ -4,8 +4,8 @@ route: /dashboard/settings/billing
 keywords: [billing, plans, change plan, manage billing, invoices, download invoice, payment method, current plan, ai usage this period, ai usage used up, nightly work paused, enterprise plan, contract plan, agency plan, agency 10, agency 25, buy agency plan]
 synonyms: [my subscription, upgrade plan, update card, billing address, tax id, receipts, how much do I pay, agency pricing]
 plan: starter
-updated: 2026-12-15
-last_checked: 2026-12-15
+updated: 2026-12-26
+last_checked: 2026-12-26
 owner: Cihan
 app_version: 0.4.0
 approved: false
@@ -39,7 +39,7 @@ An Enterprise plan, or another custom plan, is set by your contract, so it can't
 
 ## An agency plan
 
-**Agency 10** and **Agency 25** are plans for agencies that manage many brands. They have Growth's features with room for more brands and prompts. Chat runs on the plan's monthly AI limit; own AI keys come with Enterprise only. The summary, the account menu, Chat's plan card, the prompt usage cards and the add-ons cart all name your agency plan.
+**Agency 10** and **Agency 25** are plans for agencies that manage many brands. They have Growth's features with room for more brands and prompts, plus custom roles and teams, sign-out when idle and the activity log. Chat runs on the plan's monthly AI limit; own AI keys come with Enterprise only. The summary, the account menu, Chat's plan card, the prompt usage cards and the add-ons cart all name your agency plan.
 
 ## Buying an agency plan
 

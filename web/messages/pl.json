@@ -25109,7 +25109,7 @@
     "activityLog": {
       "title": "Dziennik aktywności",
       "description": "Kto się zalogował, kto co zmienił w Twoim obszarze roboczym i kiedy.",
-      "lockedTitle": "Dziennik aktywności jest dostępny w planie {plan}",
+      "lockedTitle": "Dziennik aktywności jest dostępny w planach Enterprise i agencyjnych",
       "lockedDescription": "Zobacz każde logowanie i każdą zmianę w obszarze roboczym, filtruj według osoby, typu i daty oraz pobierz jako CSV. Zmiany są już zapisywane.",
       "contactSales": "Skontaktuj się z działem sprzedaży",
       "adminOnly": "Dziennik aktywności widzą tylko Administratorzy Twojego obszaru roboczego.",

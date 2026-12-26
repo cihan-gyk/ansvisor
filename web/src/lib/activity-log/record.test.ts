@@ -263,7 +263,7 @@ describe('the actions', () => {
   });
 });
 
-describe('the page’s plan (owner, 2026-12-10)', () => {
+describe('the page’s plan (owner, 2026-12-10; the agency plans: agency-plans.test.ts)', () => {
   it('is Enterprise’s, as SSO is, and self-host’s, as white label is', () => {
     expect(hasFeature(PLANS.enterprise, 'audit_log')).toBe(true);
     expect(hasFeature(PLANS.self_hosted, 'audit_log')).toBe(true);

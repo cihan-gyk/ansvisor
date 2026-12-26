@@ -25119,7 +25119,7 @@
     "activityLog": {
       "title": "Aktivitätsprotokoll",
       "description": "Wer sich angemeldet und wer was in Ihrem Workspace geändert hat, und wann.",
-      "lockedTitle": "Das Aktivitätsprotokoll ist im {plan}-Tarif enthalten",
+      "lockedTitle": "Das Aktivitätsprotokoll ist in Enterprise- und Agenturplänen enthalten",
       "lockedDescription": "Sehen Sie jede Anmeldung und Änderung in Ihrem Workspace, filtern Sie nach Person, Art und Datum und laden Sie alles als CSV herunter. Änderungen werden bereits protokolliert.",
       "contactSales": "Vertrieb kontaktieren",
       "adminOnly": "Nur Admins Ihres Workspace sehen das Aktivitätsprotokoll.",

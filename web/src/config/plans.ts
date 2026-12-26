@@ -42,8 +42,9 @@ export const FEATURES = [
   // development behind ADS_ENABLED (lib/ads/flag.ts).
   'ads_read',
   // Settings › Activity log (00602): who changed what, and when. Enterprise
-  // (owner, 2026-12-10), and self-host as white label is; every plan's
-  // changes are logged, only the page is gated.
+  // (owner, 2026-12-10), the agency plans (lib/agency-plans.ts; owner,
+  // 2026-12-26) and self-host. Every plan's changes to settings and access are
+  // logged; the page and the usage rows (lib/activity-log/usage.ts) are gated.
   'audit_log',
   // Visibility › Export › All answers (00633, scale plan PR 9): every AI
   // answer of a range with its full text, written in the background and
@@ -579,7 +580,7 @@ export const PLANS: Record<PlanId, Plan> = {
         'ads_read',
         // Answer exports (00633): Growth and above (owner, 2026-12-15).
         'answer_export',
-        // Settings › Activity log (00602): Enterprise only (owner, 2026-12-10).
+        // Settings › Activity log (00602): Enterprise and the agency plans (owner, 2026-12-26).
         'audit_log',
         // Warehouse exports (00645): Enterprise only (owner, 2026-12-17).
         'warehouse_export',

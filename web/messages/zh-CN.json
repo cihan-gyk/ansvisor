@@ -25063,7 +25063,7 @@
     "activityLog": {
       "title": "活动日志",
       "description": "谁登录过工作区，谁在何时更改了什么。",
-      "lockedTitle": "活动日志包含在 {plan} 套餐中",
+      "lockedTitle": "活动日志包含在 Enterprise 和代理商套餐中",
       "lockedDescription": "查看工作区中的每一次登录和更改，按人员、类型和日期筛选，并下载为 CSV。更改已经在记录中。",
       "contactSales": "联系销售",
       "adminOnly": "只有工作区的管理员可以查看活动日志。",
