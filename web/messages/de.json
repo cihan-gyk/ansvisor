@@ -11119,6 +11119,8 @@
     "runAudit": "Audit ausführen",
     "running": "Audit läuft…",
     "pages": {
+      "count": "{count, plural, one {# Seite} other {# Seiten}}",
+      "shownOf": "{shown, number} von {total, plural, one {# Seite} other {# Seiten}}",
       "title": "Seiten",
       "page": "Seite",
       "score": "Score",
@@ -11401,7 +11403,6 @@
       "scoreRange": "Bereich (±)",
       "failed": "Seiten konnten nicht exportiert werden"
     },
-    "loadMore": "Mehr laden",
     "retry": "Wiederholen",
     "deleteAudit": "Audit löschen",
     "loadFailed": "Dieses Audit konnte nicht geladen werden",
@@ -18842,6 +18843,7 @@
       "addAnother": "Weitere Methode hinzufügen",
       "recommended": "Empfohlen",
       "create": "Verbindung erstellen",
+      "showAll": "Alle Wege anzeigen",
       "notAllowed": "Nur Administratoren und Manager können eine Quelle verbinden.",
       "planLimit": "Der KI-Bot-Bericht ist im Growth-Tarif enthalten.",
       "lastEvent": "Letzte Anfrage {when}",
@@ -18850,6 +18852,16 @@
       "revokeConfirm": "Widerrufen: Nicht mehr lesen",
       "cancel": "Abbrechen",
       "revoked": "Verbindung widerrufen. Ihr Absender wird nicht mehr gelesen.",
+      "replace": {
+        "title": "Neue Einstellungen: {kind}",
+        "what": "Sie erhalten ein neues Secret und neue Einstellungen zum Einfügen, und die alte Verbindung wird geschlossen.",
+        "warning": "Falls Ihre Website die alten Einstellungen bereits verwendet, funktionieren sie nicht mehr: Bis Sie dort die neuen einfügen, wird nichts erfasst.",
+        "confirm": "Neue Einstellungen abrufen",
+        "arrived": "Gerade kam ein KI-Bot über diese Verbindung, sie funktioniert also. Es wurde nichts geändert.",
+        "gone": "Diese Verbindung wurde bereits geschlossen. Es wurde nichts geändert.",
+        "failed": "Neue Einstellungen konnten nicht abgerufen werden. Versuchen Sie es erneut.",
+        "oldKept": "Die neue Verbindung ist bereit, aber die alte konnte nicht geschlossen werden. Widerrufen Sie sie unter Verwalten."
+      },
       "usage": "Diesen Monat: {stored} von {cap} detaillierten Zeilen.",
       "usageNoCap": "Diesen Monat: {stored} detaillierte {count, plural, one {Zeile} other {Zeilen}}.",
       "paused": "Detaillierte Zeilen pausiert bis {day}, Gesamtzahlen werden weiterhin gezählt.",
@@ -18875,6 +18887,18 @@
       "copyLogFilter": "Einschlussfilter",
       "vercelFormat": "Format: JSON. Protokollquellen: {sources}.",
       "done": "Fertig",
+      "wordpress": {
+        "name": "WordPress-Plugin",
+        "what": "Das Plugin Ansvisor AI Bots sendet nur Anfragen von KI-Bots, jeweils nachdem die Seite ausgeliefert wurde. Seiten aus einem Cache oder CDN erreichen es nicht.",
+        "cost": "Das Plugin ist kostenlos.",
+        "link": "Plugin holen",
+        "secret": "Secret",
+        "steps": [
+          "Holen Sie das Plugin Ansvisor AI Bots von GitHub, fügen Sie es Ihrer Website hinzu und aktivieren Sie es.",
+          "Öffnen Sie in WordPress Einstellungen › Ansvisor AI bots und fügen Sie den Endpunkt und das Secret von unten ein.",
+          "Liegt Ihre Website hinter einem Proxy oder CDN, wählen Sie den Header mit der IP-Adresse des Besuchers."
+        ]
+      },
       "kinds": {
         "cloudflare_worker": {
           "name": "Cloudflare Worker",
@@ -19013,13 +19037,83 @@
         "search": "Suchindex",
         "user": "Nutzerabruf"
       },
-      "connectBody": "Verbinden Sie Cloudflare, Vercel oder Fastly in 2 Minuten oder laden Sie das Access-Log Ihres Servers hoch. Nur verifizierte Bots. Keine Auswirkung auf die Geschwindigkeit Ihrer Website.",
       "lockedBody": "Der KI-Bot-Bericht ist im Growth-Tarif enthalten. Nur verifizierte Bots aus Ihren eigenen Cloudflare-, Vercel-, Fastly- oder Server-Logs.",
-      "connect": "Verbinden",
       "preview": "Vorschau mit Beispieldaten",
       "upgrade": "Upgraden",
       "sampleNote": "Beispieldaten: Verbinden Sie Cloudflare, Vercel oder Fastly oder laden Sie eine Log-Datei hoch, um Ihre Daten zu sehen.",
       "waiting": "Warten auf die erste KI-Bot-Anfrage von Cloudflare, Vercel, Fastly oder Ihrem Log-Shipper. Anfragen werden hier angezeigt, sobald sie eintreffen.",
+      "setup": {
+        "title": "Warten auf den ersten KI-Bot von Ihrer Website",
+        "badge": "Noch kein KI-Bot",
+        "body": "{kind} · erstellt am {day}. Die Verbindung ist in Ansvisor bereit, aber bisher kam kein KI-Bot darüber.",
+        "others": "{count, plural, one {# weitere Verbindung wartet ebenfalls.} other {# weitere Verbindungen warten ebenfalls.}}",
+        "createdTitle": "Verbindung erstellt",
+        "createdBody": "Am {day} in Ansvisor erledigt.",
+        "lost": "Secret verloren? Neue Einstellungen ersetzen die alten.",
+        "newSettings": "Neue Einstellungen",
+        "waitTitle": "Auf den ersten KI-Bot warten",
+        "waitBody": "Er erscheint hier von selbst. Bei einer wenig besuchten Website kann das einige Tage dauern.",
+        "uploadHint": "Sie möchten nicht warten? Laden Sie ein Zugriffslog der letzten 7 Tage hoch, um dessen KI-Bots jetzt zu sehen.",
+        "upload": "Log hochladen",
+        "check": {
+          "cloudflare_worker": {
+            "title": "Prüfen Sie den Worker in Cloudflare",
+            "body": "Er braucht den Code und das Secret aus Ansvisor sowie eine Route für Ihre Website, etwa example.com/*."
+          },
+          "cloudflare_logpush": {
+            "title": "Prüfen Sie den Logpush-Job in Cloudflare",
+            "body": "Er braucht das Ziel, die Felder und den Filter aus Ansvisor und muss eingeschaltet sein."
+          },
+          "vercel_drain": {
+            "title": "Prüfen Sie den Drain in Vercel",
+            "body": "Er braucht den Endpunkt und den Header aus Ansvisor, das Format JSON und das Projekt Ihrer Website."
+          },
+          "fastly_log_stream": {
+            "title": "Prüfen Sie den Log-Stream in Fastly",
+            "body": "Er braucht den Endpunkt, den Header und das Logformat aus Ansvisor, und die Service-Version muss aktiv sein."
+          },
+          "netlify_log_drain": {
+            "title": "Prüfen Sie den Log Drain in Netlify",
+            "body": "Er braucht den Endpunkt und den Header aus Ansvisor sowie das Format JSON."
+          },
+          "akamai_datastream": {
+            "title": "Prüfen Sie den Stream in Akamai",
+            "body": "Er braucht den Endpunkt, den Benutzernamen und das Passwort aus Ansvisor sowie die aufgeführten Felder und muss aktiv sein."
+          },
+          "cloudfront_firehose": {
+            "title": "Prüfen Sie die Logübermittlung in AWS",
+            "body": "Der Firehose-Stream braucht den Endpunkt und den Zugriffsschlüssel aus Ansvisor, und Ihre Distribution muss ihre Logs dorthin senden."
+          },
+          "google_cloud_pubsub": {
+            "title": "Prüfen Sie den Logexport in Google Cloud",
+            "body": "Die Senke braucht den Filter aus Ansvisor, das Push-Abo den Endpunkt und die Audience, und für Ihren Load Balancer muss das Logging aktiviert sein."
+          },
+          "log_webhook": {
+            "title": "Prüfen Sie, was Ihre Logs sendet",
+            "body": "Ihr Log-Shipper oder das WordPress-Plugin braucht den Endpunkt und das Secret aus Ansvisor."
+          }
+        }
+      },
+      "picker": {
+        "title": "Welche KI-Bots lesen Ihre Website?",
+        "body": "Wählen Sie, wo Ihre Website läuft. Die Einrichtung erfolgt auf Ihrer Seite und braucht nur eine Verbindung.",
+        "unsure": "Ich bin nicht sicher",
+        "unsureBody": "Fragen Sie, wer Ihre Website betreut, und senden Sie diesen Text. Manche Website-Baukästen geben ihre Logs nicht weiter; was zu prüfen ist, steht in der Anleitung.",
+        "messageLabel": "Text zum Senden",
+        "message": "Hallo, wir möchten mit Ansvisor sehen, welche KI-Bots unsere Website lesen. Können Sie mir sagen, wo die Website läuft (Cloudflare, Vercel, WordPress, AWS CloudFront, Google Cloud, Fastly, Netlify, Akamai oder eigener Server) und ob sie ihr Zugriffslog senden kann? Hier ist die Anleitung: {url}",
+        "guide": "Anleitung öffnen",
+        "sites": {
+          "cloudflare": "Cloudflare",
+          "vercel": "Vercel",
+          "wordpress": "WordPress",
+          "cloudfront": "AWS CloudFront",
+          "googleCloud": "Google Cloud",
+          "fastly": "Fastly",
+          "netlify": "Netlify",
+          "akamai": "Akamai",
+          "server": "Eigener Server"
+        }
+      },
       "emptyRange": "In diesem Zeitraum hat kein KI-Bot Ihre Website gelesen.",
       "failed": "Der KI-Bot-Bericht konnte nicht geladen werden.",
       "morePages": "{shown} von {count} Seiten · der Export enthält alle",

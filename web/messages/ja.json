@@ -11108,6 +11108,8 @@
     "runAudit": "監査を実行",
     "running": "監査中…",
     "pages": {
+      "count": "{count, plural, other {#ページ}}",
+      "shownOf": "{total, plural, other {#ページ}}中{shown, number}ページ",
       "title": "ページ",
       "page": "ページ",
       "score": "スコア",
@@ -11390,7 +11392,6 @@
       "scoreRange": "範囲 (±)",
       "failed": "ページをエクスポートできませんでした"
     },
-    "loadMore": "さらに読み込む",
     "retry": "再試行",
     "deleteAudit": "監査を削除",
     "loadFailed": "この監査を読み込めませんでした",
@@ -18831,6 +18832,7 @@
       "addAnother": "別の方法を追加",
       "recommended": "推奨",
       "create": "接続を作成",
+      "showAll": "すべての方法を表示",
       "notAllowed": "ソースを接続できるのは管理者とマネージャーのみです。",
       "planLimit": "AIボットレポートはGrowthプランでご利用いただけます。",
       "lastEvent": "最後のリクエスト: {when}",
@@ -18839,6 +18841,16 @@
       "revokeConfirm": "取り消し: 読み取りを停止",
       "cancel": "キャンセル",
       "revoked": "接続が取り消されました。送信元からの読み込みは行われなくなりました。",
+      "replace": {
+        "title": "新しい設定: {kind}",
+        "what": "新しいシークレットと貼り付け用の新しい設定が発行され、古い接続は閉じられます。",
+        "warning": "サイトですでに古い設定を使っている場合、その設定は使えなくなります。新しい設定を貼り付けるまで何も記録されません。",
+        "confirm": "新しい設定を取得",
+        "arrived": "この接続をAIボットが通ったばかりで、正常に動作しています。何も変更していません。",
+        "gone": "この接続はすでに閉じられています。何も変更していません。",
+        "failed": "新しい設定を取得できませんでした。もう一度お試しください。",
+        "oldKept": "新しい接続は準備できましたが、古い接続を閉じられませんでした。「管理」から取り消してください。"
+      },
       "usage": "今月：詳細行 {stored} / {cap}",
       "usageNoCap": "今月：詳細行 {stored} {count, plural, other {行}}",
       "paused": "詳細行の収集は{day}まで一時停止中ですが、合計は引き続きカウントされます。",
@@ -18864,6 +18876,18 @@
       "copyLogFilter": "包含フィルタ",
       "vercelFormat": "形式: JSON。ログソース: {sources}。",
       "done": "完了",
+      "wordpress": {
+        "name": "WordPressプラグイン",
+        "what": "Ansvisor AI Botsプラグインは、各ページの送信後にAIボットのリクエストだけを送ります。キャッシュやCDNから配信されたページは対象になりません。",
+        "cost": "プラグインは無料です。",
+        "link": "プラグインを入手",
+        "secret": "シークレット",
+        "steps": [
+          "GitHubからAnsvisor AI Botsプラグインを入手し、サイトに追加して有効化します。",
+          "WordPressで「設定 › Ansvisor AI bots」を開き、下のエンドポイントとシークレットを貼り付けます。",
+          "サイトがプロキシやCDNの背後にある場合は、訪問者のIPアドレスが入るヘッダーを選びます。"
+        ]
+      },
       "kinds": {
         "cloudflare_worker": {
           "name": "Cloudflare Worker",
@@ -19002,13 +19026,83 @@
         "search": "検索インデックス",
         "user": "ユーザー取得"
       },
-      "connectBody": "Cloudflare、Vercel、Fastlyを2分で連携するか、サーバーのアクセスログをアップロードしてください。検証済みボットのみ対象です。サイトの表示速度には影響しません。",
       "lockedBody": "AIボットレポートはGrowthプランでご利用いただけます。Cloudflare、Vercel、Fastly、または独自のサーバーログからの検証済みボットのみを対象とします。",
-      "connect": "連携",
       "preview": "サンプルデータでプレビュー",
       "upgrade": "アップグレード",
       "sampleNote": "サンプルデータ: 自サイトのデータを確認するには、Cloudflare、Vercel、Fastlyを連携するか、ログファイルをアップロードしてください。",
       "waiting": "Cloudflare、Vercel、Fastly、またはログ転送ツールからの最初のAIボットリクエストを待機しています。リクエストが届き次第、ここに表示されます。",
+      "setup": {
+        "title": "サイトからの最初のAIボットを待っています",
+        "badge": "AIボットはまだありません",
+        "body": "{kind} · {day}に作成。Ansvisor側の接続は準備できていますが、この接続を通ったAIボットはまだありません。",
+        "others": "{count, plural, other {ほかに#件の接続も待機中です。}}",
+        "createdTitle": "接続を作成済み",
+        "createdBody": "{day}にAnsvisorで完了しました。",
+        "lost": "シークレットを紛失した場合は、新しい設定が古い設定に置き換わります。",
+        "newSettings": "新しい設定を取得",
+        "waitTitle": "最初のAIボットを待つ",
+        "waitBody": "ここに自動で表示されます。アクセスの少ないサイトでは数日かかることがあります。",
+        "uploadHint": "待たずに確認するには、過去7日間のアクセスログをアップロードすると、その中のAIボットをすぐに見られます。",
+        "upload": "ログをアップロード",
+        "check": {
+          "cloudflare_worker": {
+            "title": "CloudflareのWorkerを確認する",
+            "body": "Ansvisorのコードとシークレット、そしてexample.com/*のようなサイトのルートが必要です。"
+          },
+          "cloudflare_logpush": {
+            "title": "CloudflareのLogpushジョブを確認する",
+            "body": "Ansvisorの送信先、フィールド、フィルターが必要で、ジョブが有効になっている必要があります。"
+          },
+          "vercel_drain": {
+            "title": "VercelのDrainを確認する",
+            "body": "Ansvisorのエンドポイントとヘッダー、JSON形式、サイトのプロジェクトの指定が必要です。"
+          },
+          "fastly_log_stream": {
+            "title": "Fastlyのログストリームを確認する",
+            "body": "Ansvisorのエンドポイント、ヘッダー、ログ形式が必要で、サービスのバージョンが有効になっている必要があります。"
+          },
+          "netlify_log_drain": {
+            "title": "NetlifyのLog Drainを確認する",
+            "body": "Ansvisorのエンドポイントとヘッダー、JSON形式の指定が必要です。"
+          },
+          "akamai_datastream": {
+            "title": "Akamaiのストリームを確認する",
+            "body": "Ansvisorのエンドポイント、ユーザー名、パスワードと指定のフィールドが必要で、ストリームが有効になっている必要があります。"
+          },
+          "cloudfront_firehose": {
+            "title": "AWSのログ配信を確認する",
+            "body": "FirehoseストリームにはAnsvisorのエンドポイントとアクセスキーが必要で、ディストリビューションがログをそこへ送る必要があります。"
+          },
+          "google_cloud_pubsub": {
+            "title": "Google Cloudのログエクスポートを確認する",
+            "body": "シンクにはAnsvisorのフィルター、pushサブスクリプションにはエンドポイントとオーディエンスが必要で、ロードバランサーのログ記録が有効になっている必要があります。"
+          },
+          "log_webhook": {
+            "title": "ログの送信元を確認する",
+            "body": "ログ送信ツールまたはWordPressプラグインに、Ansvisorのエンドポイントとシークレットが必要です。"
+          }
+        }
+      },
+      "picker": {
+        "title": "どのAIボットがサイトを読んでいますか？",
+        "body": "サイトの稼働環境を選んでください。設定はサイト側で行い、接続は1つで済みます。",
+        "unsure": "わからない",
+        "unsureBody": "サイトの管理者にこの文章を送って確認してください。ホスティング型のサイト作成サービスにはログを提供しないものもあります。確認する点はガイドにあります。",
+        "messageLabel": "送る文章",
+        "message": "こんにちは。Ansvisorで、どのAIボットが当社のウェブサイトを読んでいるかを確認したいと考えています。サイトの稼働環境（Cloudflare、Vercel、WordPress、AWS CloudFront、Google Cloud、Fastly、Netlify、Akamai、自社サーバー）と、アクセスログを送信できるかどうかを教えていただけますか。設定ガイドはこちらです: {url}",
+        "guide": "設定ガイドを開く",
+        "sites": {
+          "cloudflare": "Cloudflare",
+          "vercel": "Vercel",
+          "wordpress": "WordPress",
+          "cloudfront": "AWS CloudFront",
+          "googleCloud": "Google Cloud",
+          "fastly": "Fastly",
+          "netlify": "Netlify",
+          "akamai": "Akamai",
+          "server": "自社サーバー"
+        }
+      },
       "emptyRange": "この期間中にサイトを読み込んだAIボットはありません。",
       "failed": "AIボットレポートを読み込めませんでした。",
       "morePages": "{count}ページ中{shown}ページ · エクスポートファイルにはすべて含まれます",

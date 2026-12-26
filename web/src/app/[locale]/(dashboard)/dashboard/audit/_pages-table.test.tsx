@@ -66,7 +66,6 @@ const page = (over: Partial<AuditedPage> = {}): AuditedPage => ({
 
 let container: HTMLDivElement;
 let root: Root;
-const onLoadMore = vi.fn();
 const onDeleteRun = vi.fn();
 const onSelect = vi.fn();
 const openUpgrade = vi.fn();
@@ -81,6 +80,8 @@ function render(
     templates = null as AuditTemplate[] | null,
     isLocked = false,
     canSetWork = false,
+    showTitle = true,
+    loading = false,
   } = {},
 ) {
   act(() => {
@@ -93,8 +94,9 @@ function render(
             pages={pages}
             total={total}
             primaryHost="acme.com"
-            loadingMore={false}
-            onLoadMore={onLoadMore}
+            loading={loading}
+            pager={<div data-testid="pager" />}
+            showTitle={showTitle}
             onDeleteRun={onDeleteRun}
             onWorkStatus={canSetWork ? onWorkStatus : undefined}
             selected={selected}
@@ -357,13 +359,17 @@ describe('AuditPagesTable', () => {
     expect(push).not.toHaveBeenCalled();
   });
 
-  it('loads more pages while some are left', () => {
-    render([page()], 2);
-    act(() => button('Load more').click());
-    expect(onLoadMore).toHaveBeenCalledOnce();
+  it('says how many of the pages are shown where the tab names the list, over its pager', () => {
+    const shown = () => container.querySelector('[data-slot="audit-pages-shown"]');
+    render([page()], 486, { showTitle: false, loading: true });
+    expect(shown()!.textContent).toBe('1 of 486 pages');
+    expect(shown()!.querySelector('.animate-spin')).not.toBeNull();
+    expect(container.querySelector('[data-testid="pager"]')).not.toBeNull();
 
+    render([page()], 1, { showTitle: false });
+    expect(shown()!.textContent).toBe('1 page');
     render([page()], 1);
-    expect(button('Load more')).toBeUndefined();
+    expect(shown()).toBeNull();
   });
 });
 

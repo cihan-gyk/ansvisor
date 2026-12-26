@@ -12,6 +12,8 @@ export const TREND_LIMIT = 500;
 /** Default / maximum page size of the Recent audits list. */
 export const LIST_DEFAULT_LIMIT = 50;
 export const LIST_MAX_LIMIT = 100;
+/** The most audited pages one read of the Pages list returns. */
+export const AUDIT_PAGES_MAX_LIMIT = 250;
 
 function toInt(value) {
   if (value === undefined || value === null || value === '') return null;
@@ -24,11 +26,11 @@ function toInt(value) {
  * values fall back to the first page of LIST_DEFAULT_LIMIT, so callers that
  * pass neither keep the old "newest 50" behaviour.
  */
-export function parseListPage(query = {}) {
+export function parseListPage(query = {}, max = LIST_MAX_LIMIT) {
   const limit = toInt(query.limit);
   const offset = toInt(query.offset);
   return {
-    limit: limit !== null && limit > 0 ? Math.min(limit, LIST_MAX_LIMIT) : LIST_DEFAULT_LIMIT,
+    limit: limit !== null && limit > 0 ? Math.min(limit, max) : LIST_DEFAULT_LIMIT,
     offset: offset !== null && offset > 0 ? offset : 0,
   };
 }

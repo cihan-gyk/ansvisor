@@ -5,7 +5,6 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Bot, TriangleAlert } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { CardImage } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -26,6 +25,7 @@ import {
   botReportState,
   hasWorker,
   logsPausedUntil,
+  newestWaiting,
   rowsPausedUntil,
   sampleBotErrors,
   sampleBotTypes,
@@ -38,7 +38,8 @@ import {
   type TrafficDateWindow,
 } from '@/lib/actions/traffic';
 import { formatTrafficBucketDate } from './_chart-labels';
-import { BotsDialog } from './_bots-connect';
+import { BotsDialog, type BotsDialogStart } from './_bots-connect';
+import { BotsSitePicker, BotsWaitingCard } from './_bots-setup';
 import { BotsStuckCard } from './_bots-stuck';
 import { getBotConnections, getTrafficBotErrors, getTrafficBots } from '@/lib/traffic-reads';
 import { fromKeptRead } from '@/lib/traffic-read-cache';
@@ -194,7 +195,7 @@ function UncrawledAlert({ report }: { report: TrafficBots }) {
   );
 }
 
-/** Sample data under a note: locked (Upgrade) or not connected (Connect, or preview it). */
+/** Sample data under a note, while the plan has no bot report. */
 function Overlay({ body, actions }: { body: string; actions: ReactNode }) {
   const t = useTranslations('traffic.botReport');
   return (
@@ -216,8 +217,9 @@ function Overlay({ body, actions }: { body: string; actions: ReactNode }) {
  * own, so the report never waits for it.
  *
  * Starter sees it locked with sample data and Upgrade; a plan with the
- * report but nothing connected sees sample data under Connect, or can
- * preview it; once connected it waits for the first request.
+ * report but nothing connected is asked where the site runs, and can preview
+ * sample data; once connected, the steps left until the first AI bot
+ * (_bots-setup.tsx).
  */
 export function BotsReportSection({
   brandId,
@@ -266,7 +268,13 @@ export function BotsReportSection({
   );
   const [stuck, setStuck] = useState<{ key: string; errors: TrafficBotErrors | null } | null>(null);
   const [preview, setPreview] = useState(false);
-  const [connectOpen, setConnectOpen] = useState(false);
+  // Each opening is a new dialog (`id`), on what it was opened for.
+  const [dialog, setDialog] = useState<{ id: number; open: boolean; start?: BotsDialogStart }>({
+    id: 0,
+    open: false,
+  });
+  const openDialog = (start?: BotsDialogStart) =>
+    setDialog((prev) => ({ id: prev.id + 1, open: true, start }));
   // Without an active plan the caps read 0: the plan it was on decides the lock.
   const { isLocked } = useUpgradeGate();
   const { planId } = usePlanContext();
@@ -335,8 +343,7 @@ export function BotsReportSection({
   // Past the raw cap log files aren't read: the report stops mid-month.
   const logsPaused = info ? logsPausedUntil(info) : null;
 
-  // Not connected or locked: where bots get stuck, as a sample, under Connect or Upgrade.
-  const sampling = state === 'locked' || state === 'off';
+  const waitingOn = info && state === 'waiting' ? newestWaiting(info.connections) : null;
   const stuckErrors = stuck?.key === key ? stuck.errors : null;
   // The day this month's detailed rows ran out, when the range reaches it.
   const cappedDay = pausedUntil ? (info?.usage.cappedAt?.slice(0, 10) ?? null) : null;
@@ -351,34 +358,11 @@ export function BotsReportSection({
         <BotsStuckCard brandId={brandId} errors={sampleBotErrors()} sample />
       </div>
       <Overlay
-        body={t(state === 'locked' ? 'lockedBody' : 'connectBody')}
+        body={t('lockedBody')}
         actions={
-          state === 'locked' ? (
-            <Link href={PLAN_PAGE} className={cn(buttonVariants({ size: 'sm' }), 'h-7 text-xs')}>
-              {t('upgrade')}
-            </Link>
-          ) : (
-            <>
-              <span title={canConnect ? undefined : tBots('notAllowed')}>
-                <Button
-                  size="sm"
-                  className="h-7 text-xs"
-                  disabled={!canConnect}
-                  onClick={() => setConnectOpen(true)}
-                >
-                  {t('connect')}
-                </Button>
-              </span>
-              <Button
-                size="sm"
-                variant="outline"
-                className="h-7 text-xs"
-                onClick={() => setPreview(true)}
-              >
-                {t('preview')}
-              </Button>
-            </>
-          )
+          <Link href={PLAN_PAGE} className={cn(buttonVariants({ size: 'sm' }), 'h-7 text-xs')}>
+            {t('upgrade')}
+          </Link>
         }
       />
     </div>
@@ -396,21 +380,7 @@ export function BotsReportSection({
   ) : state === 'locked' || state === 'off' ? (
     <TypesTable types={sampleBotTypes()} />
   ) : state === 'waiting' ? (
-    // The way back to the setup: Settings' "Set up" links land here too.
-    <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
-      <p className="min-w-0 flex-1 basis-64 text-sm text-muted-foreground">{t('waiting')}</p>
-      <span title={canConnect ? undefined : tBots('notAllowed')}>
-        <Button
-          size="sm"
-          variant="outline"
-          className="h-7 text-xs"
-          disabled={!canConnect}
-          onClick={() => setConnectOpen(true)}
-        >
-          {t('stuck.manage')}
-        </Button>
-      </span>
-    </div>
+    <p className="px-6 py-4 text-sm text-muted-foreground">{t('waiting')}</p>
   ) : report!.types.length === 0 ? (
     <p className="px-6 py-4 text-sm text-muted-foreground">{t('emptyRange')}</p>
   ) : (
@@ -424,7 +394,7 @@ export function BotsReportSection({
           <Bot className="h-4 w-4 text-muted-foreground" />
           {t('title')}
         </h2>
-        <span className="max-w-full rounded-md border px-1.5 text-[11px] font-medium leading-4 text-muted-foreground sm:whitespace-nowrap">
+        <span className="max-w-full rounded-md border px-1.5 text-[11px] font-medium leading-4 text-muted-foreground">
           {t('needs')}
         </span>
         {preview && state === 'off' && (
@@ -435,8 +405,28 @@ export function BotsReportSection({
         </Badge>
       </div>
 
-      {sampling && !(preview && state === 'off') ? (
+      {state === 'off' && (
+        <BotsSitePicker
+          canConnect={canConnect}
+          previewing={preview}
+          onPreview={() => setPreview(true)}
+          onOpen={openDialog}
+        />
+      )}
+      {state === 'locked' ? (
         sample
+      ) : state === 'off' && !preview ? null : info && waitingOn ? (
+        <BotsWaitingCard
+          connection={waitingOn}
+          others={info.connections.filter((c) => !c.lastEventAt).length - 1}
+          canConnect={canConnect}
+          note={
+            logsPaused && waitingOn.kind !== 'cloudflare_worker'
+              ? tBots('logsPaused', { day: formatTrafficBucketDate(logsPaused, { locale }) })
+              : null
+          }
+          onOpen={openDialog}
+        />
       ) : (
         <>
           {state === 'off' && <BotsStuckCard brandId={brandId} errors={sampleBotErrors()} sample />}
@@ -449,7 +439,7 @@ export function BotsReportSection({
               worker={info ? hasWorker(info) : false}
               cappedOn={cappedOn}
               pausedUntil={pausedUntil}
-              onManage={() => setConnectOpen(true)}
+              onManage={() => openDialog()}
             />
           )}
           <div className={cn('grid grid-cols-1 gap-4', state === 'data' && 'xl:grid-cols-2')}>
@@ -505,11 +495,13 @@ export function BotsReportSection({
 
       {dialogInfo && botReportState(dialogInfo, null, plan) !== 'locked' && (
         <BotsDialog
+          key={dialog.id}
           brandId={brandId}
-          open={connectOpen}
+          open={dialog.open}
+          start={dialog.start}
           info={dialogInfo}
           canConnect={canConnect}
-          onOpenChange={setConnectOpen}
+          onOpenChange={(open) => setDialog((prev) => ({ ...prev, open }))}
           onChanged={() => onChanged?.()}
         />
       )}
