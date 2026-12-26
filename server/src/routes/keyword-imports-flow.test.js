@@ -249,24 +249,112 @@ describe('looking before writing', () => {
     expect(round.groups.map((g) => g.stage)).toEqual(['compare', 'compare']);
   });
 
-  it('offers a short list’s keywords as one group, ticked', async () => {
-    const id = await group(['trail shoes price', 'wool socks']);
+  it('writes for every keyword of a short list, even when none go together', async () => {
+    const texts = ['trail shoes price', 'wool socks', 'camping stove', 'head torch', 'rain jacket'];
+    const id = await group(texts);
     const round = await offerOf(id);
-    expect(round.groups).toEqual([
-      expect.objectContaining({ other: true, size: 2, ticked: true, stage: 'choose' }),
-    ]);
-    expect((await call('GET', `/${id}`)).body.import.groups_waiting).toBe(1);
+    expect(round.groups).toHaveLength(5);
+    expect(round.groups.every((g) => g.ticked && !g.other)).toBe(true);
+    expect((await call('GET', `/${id}`)).body.import.groups_waiting).toBe(5);
+    await call('POST', `/${id}/next`);
+    await settled(id);
+    const asked = generateObject.mock.calls.map(([c]) => c.prompt).join();
+    for (const t of texts) expect(asked).toContain(`"${t}"`);
+    expect(db.prompt_suggestions).toHaveLength(10);
   });
 
-  it('leaves the other group unticked beside real ones, and out of the count', async () => {
+  it("writes a short list's stray keyword beside its real groups", async () => {
     const id = await group([...PRICE, 'wool socks']);
-    const round = await offerOf(id);
-    expect(round.groups.map((g) => [g.other, g.ticked])).toEqual([
-      [false, true],
-      [true, false],
+    expect((await offerOf(id)).groups.map((g) => [g.label, g.ticked])).toEqual([
+      ['Trail shoes', true],
+      ['Wool socks', true],
     ]);
-    expect((await call('GET', `/${id}`)).body.import.groups_waiting).toBe(1);
   });
+});
+
+describe('topics', () => {
+  const SHOES = '44444444-4444-4444-8444-444444444444';
+  const id0 = '55555555-5555-4555-8555-555555555555';
+
+  it("shows each group's topic, and writes under the one picked", async () => {
+    db.topics = [
+      { id: SHOES, name: 'Trail shoes', brand_id: BRAND, is_active: true },
+      { id: id0, name: 'Winter', brand_id: BRAND, is_active: true },
+    ];
+    const id = await group([...PRICE, ...LEARN, ...PLAIN]);
+    const round = await offerOf(id);
+    expect(named(round, 'trail').topicId).toBe(SHOES);
+    expect(named(round, 'boots')).toEqual(
+      expect.objectContaining({ topicId: null, topicName: 'Boots' }),
+    );
+    expect(round.newTopics.sort()).toEqual(['Boots', 'Socks']);
+    await call('POST', `/${id}/next`, {
+      groups: [
+        { id: named(round, 'trail').id, stage: null },
+        { id: named(round, 'boots').id, stage: null, newTopic: 'Socks' },
+        { id: named(round, 'socks').id, stage: null, topicId: id0 },
+      ],
+    });
+    await settled(id);
+    expect(
+      Object.fromEntries(
+        db.prompt_suggestions.map((s) => [s.source_data.groupLabel, [s.topic_id, s.topic_name]]),
+      ),
+    ).toEqual({
+      'Trail shoes': [SHOES, 'Trail shoes'],
+      Boots: [null, 'Socks'],
+      Socks: [id0, 'Winter'],
+    });
+    // No topic is made by the import itself.
+    expect(db.topics).toHaveLength(2);
+  });
+
+  it("takes no topic that isn't the brand's, nor a new one of another name", async () => {
+    db.topics = [{ id: SHOES, name: 'Shoes', brand_id: 'another brand', is_active: true }];
+    const id = await group(LEARN);
+    const [boots] = (await offerOf(id)).groups;
+    for (const pick of [{ topicId: SHOES }, { newTopic: 'Anything' }]) {
+      const res = await call('POST', `/${id}/next`, {
+        groups: [{ id: boots.id, stage: null, ...pick }],
+      });
+      expect([res.status, res.body.code]).toEqual([409, 'groups_changed']);
+    }
+    expect(generateObject).not.toHaveBeenCalled();
+  });
+
+  /** 120 subjects of three keywords with no word in common. */
+  const word = (i) => `zq${'bcdfghjklm'[Math.floor(i / 10) % 10]}${'aeiou'[i % 5]}${i}x`;
+  const big = Array.from({ length: 120 }, (_, i) =>
+    ['alpha', 'beta', 'gamma'].map((c) => `${c}${i}q ${word(i)}`),
+  ).flat();
+
+  it.each([
+    [3, 83],
+    [5, 50],
+  ])(
+    'makes ten new topics at most with 250 prompts at %i a group, over two rounds',
+    async (per, groups) => {
+      const id = await group(big, { promptsPerGroup: per });
+      const first = await offerOf(id);
+      expect(first.groups).toHaveLength(groups);
+      expect(first.newTopics).toHaveLength(10);
+      await call('POST', `/${id}/next`);
+      await settled(id);
+      // One of its topics became the brand's meanwhile: it is that one now, and still counts.
+      db.topics = [{ id: SHOES, name: first.newTopics[0], brand_id: BRAND, is_active: true }];
+      const second = await offerOf(id);
+      expect(second.newTopics).toHaveLength(10);
+      const strayed = second.groups.find((g) => g.ownTopic !== g.topicName);
+      const refused = await call('POST', `/${id}/next`, {
+        groups: [{ id: strayed.id, stage: null, newTopic: strayed.ownTopic }],
+      });
+      expect(refused.body.code).toBe('groups_changed');
+      await call('POST', `/${id}/next`);
+      await settled(id);
+      const names = new Set(db.prompt_suggestions.map((s) => s.topic_name));
+      expect(names.size).toBeLessThanOrEqual(10);
+    },
+  );
 });
 
 describe('limits', () => {

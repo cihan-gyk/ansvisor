@@ -13,7 +13,8 @@
  *      two or one words, the longer first), weighted by search volume. A group past
  *      MAX_GROUP_SIZE is split by its next terms; groups under
  *      MIN_GROUP_SIZE go to one "other" group, which is never written unless
- *      asked for.
+ *      asked for. A short list's go to small groups instead, so each of its
+ *      keywords is written for (smallGroups).
  *   4. Groups are ranked by their keywords' volume (by their count when the
  *      file has none), and each import writes the top ones, as many as the
  *      plan's cap (importCaps).
@@ -31,6 +32,11 @@ export const MAX_GROUP_SIZE = 60;
 export const MAX_SPLITS = 3;
 /** Keywords a group needs; fewer go to the "other" group. */
 export const MIN_GROUP_SIZE = 3;
+/**
+ * A list of this many keywords or fewer is short: someone typed it, and every
+ * keyword on it matters.
+ */
+export const SHORT_LIST = 100;
 /** Keywords of a group the model is shown, the most searched first. */
 export const KEYWORDS_PER_GROUP_SHOWN = 30;
 /** Groups one model call writes for. */
@@ -165,10 +171,15 @@ const termBonus = (term) => [1, 1.5, 2][term.split(' ').length - 1] ?? 2;
 
 /**
  * Keywords grouped by the terms they share, best term first: each keyword
- * goes to the best-ranked term it holds. A term needs MIN_GROUP_SIZE
+ * goes to the best-ranked term it holds. A term needs `min`
  * keywords; a longer term ranks above a shorter one of the same weight.
  */
-function groupByTerms(items, withVolume, exclude = new Set(), split = false) {
+function groupByTerms(
+  items,
+  withVolume,
+  exclude = new Set(),
+  { split = false, min = MIN_GROUP_SIZE } = {},
+) {
   const stats = new Map();
   for (const item of items) {
     for (const term of item.terms) {
@@ -181,7 +192,7 @@ function groupByTerms(items, withVolume, exclude = new Set(), split = false) {
   }
   const ranked = [...stats.entries()]
     // Splitting a group, a term every keyword holds tells none apart.
-    .filter(([, s]) => s.count >= MIN_GROUP_SIZE && (!split || s.count < items.length))
+    .filter(([, s]) => s.count >= min && (!split || s.count < items.length))
     .map(([term, s]) => ({ term, score: (s.weight + s.count) * termBonus(term) }))
     .sort((a, b) => b.score - a.score || a.term.localeCompare(b.term));
   const rank = new Map(ranked.map((r, i) => [r.term, i]));
@@ -240,7 +251,7 @@ function splitLarge(key, label, topic, items, withVolume, used, depth = 0, base 
   if (items.length <= MAX_GROUP_SIZE || depth >= MAX_SPLITS) {
     return [makeGroup(key, label, topic, items, withVolume)];
   }
-  const { byTerm, rest } = groupByTerms(items, withVolume, used, true);
+  const { byTerm, rest } = groupByTerms(items, withVolume, used, { split: true });
   const groups = [];
   const left = [...rest];
   for (const [term, members] of byTerm) {
@@ -264,13 +275,63 @@ function splitLarge(key, label, topic, items, withVolume, used, depth = 0, base 
   return groups;
 }
 
+/** A keyword as a short name: its first words, the common ones out. */
+export function keywordLabel(item) {
+  const tokens = keywordTokens(item.text);
+  const label = tokens.length ? termLabel(tokens.slice(0, 3).join(' '), [item]) : item.text;
+  return label.charAt(0).toLocaleUpperCase() + label.slice(1);
+}
+
+/**
+ * The keywords no group took, in small groups of their own: two sharing a
+ * term together, the others one a group, or a few together when `room` (the
+ * groups a round still has) is short, never more than get a prompt each.
+ * Those past the room stay left, unless `all`.
+ */
+function smallGroups(items, withVolume, { room, promptsPerGroup, all }) {
+  const { byTerm, rest } = groupByTerms(items, withVolume, new Set(), { min: 2 });
+  const single = [...rest];
+  const groups = [];
+  for (const [term, members] of byTerm) {
+    if (members.length < 2) single.push(...members);
+    else
+      groups.push(
+        ...splitLarge(
+          `few:${term}`,
+          termLabel(term, members),
+          null,
+          members,
+          withVolume,
+          new Set([term]),
+        ).map((g) => ({ ...g, few: true })),
+      );
+  }
+  single.sort((a, b) => (b.volume ?? 0) - (a.volume ?? 0));
+  const left = Math.max(1, room - groups.length);
+  const size = Math.min(promptsPerGroup, Math.max(1, Math.ceil(single.length / left)));
+  const taken = all ? single.length : Math.min(single.length, left * size);
+  for (let i = 0; i < taken; i += size) {
+    const part = single.slice(i, Math.min(i + size, taken));
+    const label = part.map(keywordLabel).join(', ');
+    groups.push({
+      ...makeGroup(`few:#${i}`, label.slice(0, 200), null, part, withVolume),
+      few: true,
+    });
+  }
+  return { groups, rest: single.slice(taken) };
+}
+
 /**
  * A keyword file's groups. `keywords`: [{ text, volume }], unique. `topics`:
  * the brand's active topics, [{ id, name }]. `trackedTexts`: the brand's
- * tracked prompts. Returns the groups ranked best first (the "other" group
+ * tracked prompts. `maxGroups` and `promptsPerGroup`: what a round writes at
+ * most, for a list with keywords no group takes. Returns the groups ranked best first (the "other" group
  * last, `other: true`), and how many keywords tracked prompts cover.
  */
-export function groupKeywords(keywords, { topics = [], trackedTexts = [] } = {}) {
+export function groupKeywords(
+  keywords,
+  { topics = [], trackedTexts = [], maxGroups = 50, promptsPerGroup = 5 } = {},
+) {
   const withVolume = keywords.some((k) => typeof k.volume === 'number' && k.volume > 0);
   const covered = coveredByTracked(trackedTexts);
   const topicWords = topics
@@ -312,7 +373,7 @@ export function groupKeywords(keywords, { topics = [], trackedTexts = [] } = {})
   }
 
   const { byTerm, rest } = groupByTerms(loose, withVolume);
-  const other = [...rest];
+  let other = [...rest];
   for (const [term, members] of byTerm) {
     if (members.length < MIN_GROUP_SIZE) other.push(...members);
     else
@@ -326,6 +387,17 @@ export function groupKeywords(keywords, { topics = [], trackedTexts = [] } = {})
           new Set([term]),
         ),
       );
+  }
+
+  const short = keywords.length - coveredCount <= SHORT_LIST;
+  if (other.length && (short || groups.length === 0)) {
+    const few = smallGroups(other, withVolume, {
+      room: maxGroups - groups.length,
+      promptsPerGroup,
+      all: short,
+    });
+    groups.push(...few.groups);
+    other = few.rest;
   }
 
   const ranked = rankGroups(groups);

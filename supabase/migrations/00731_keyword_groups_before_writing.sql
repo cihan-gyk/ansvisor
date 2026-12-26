@@ -12,6 +12,10 @@
 --     the model picks one as it writes the group.
 --   - keyword_import_groups.skipped: unticked in a round; it waits after the
 --     groups nobody passed over.
+--   - keyword_import_groups.topic_name: the new topic its prompts go under
+--     (server/src/lib/keyword-topics.js), when none of the brand's fits; it
+--     becomes a topic only once one of its prompts is tracked. Null beside a
+--     topic_id, and on a group from before this.
 --
 -- Schema only: nullable or defaulted columns on small tables, applies in
 -- seconds. The app before this reads and writes on as it did.
@@ -38,5 +42,14 @@ alter table public.keyword_import_groups
 
 alter table public.keyword_import_groups
   add column if not exists skipped boolean not null default false;
+
+alter table public.keyword_import_groups
+  add column if not exists topic_name text;
+alter table public.keyword_import_groups
+  drop constraint if exists keyword_import_groups_topic_name_check;
+alter table public.keyword_import_groups
+  add constraint keyword_import_groups_topic_name_check check (
+    topic_name is null or char_length(topic_name) <= 60
+  );
 
 notify pgrst, 'reload schema';

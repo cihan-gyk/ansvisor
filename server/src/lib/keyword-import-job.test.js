@@ -37,7 +37,7 @@ describe('batchRequest', () => {
       groups: [group('a', 'Tents', { topic_name: 'Camping' }), group('b', 'Boots "x"')],
     });
     expect(text).toContain('G1: "Tents"');
-    expect(text).toContain('brand\'s topic: "Camping"');
+    expect(text).toContain('topic: "Camping"');
     expect(text).toContain('G2: "Boots \\"x\\""');
     expect(text).toContain('"Tents one", "Tents two"');
   });
@@ -109,6 +109,7 @@ describe('batchSchema', () => {
 });
 
 describe('rowsFromAnswer', () => {
+  const prompt = (text, stage) => ({ text, stage, keywords: [] });
   const topicsByKey = new Map([['camping', { id: 'topic-camping', name: 'Camping' }]]);
 
   it('writes rows with the matched topic, the stage and the keywords each covers', () => {
@@ -152,7 +153,6 @@ describe('rowsFromAnswer', () => {
   });
 
   it("keeps a group's own stage, and the model's only for a group without one", () => {
-    const prompt = (text, stage) => ({ text, stage, keywords: [] });
     const { rows } = rowsFromAnswer({
       answer: {
         groups: [
@@ -177,31 +177,30 @@ describe('rowsFromAnswer', () => {
     expect(rows.map((r) => r.funnel_stage)).toEqual(['choose', 'compare', null]);
   });
 
-  it("uses the brand's topic the model names, else the model's name as a new topic", () => {
+  it("keeps the topic shown beside the group, whatever the model names; one the brand has by now is the brand's", () => {
     const { rows } = rowsFromAnswer({
       answer: {
         groups: [
           {
             group: 'G1',
-            topic: 'camping',
-            prompts: [{ text: 'How do I pick a camping spot?', stage: 'learn', keywords: [] }],
+            topic: 'An eleventh',
+            prompts: [prompt('Which tent keeps rain out?', 'learn')],
           },
-          {
-            group: 'G2',
-            topic: 'Trail Shoes',
-            prompts: [{ text: 'Are trail shoes good for hiking?', stage: 'learn', keywords: [] }],
-          },
+          { group: 'G2', prompts: [prompt('Which shoes grip on mud?', 'learn')] },
         ],
       },
-      groups: [group('a', 'Spots'), group('b', 'Shoes')],
+      groups: [
+        group('a', 'Tents', { topic_name: 'Camping' }),
+        group('b', 'Trail', { topic_name: 'Trail shoes' }),
+      ],
       brandId: 'b1',
-      importId: 'imp1',
+      importId: 'i1',
       topicsByKey,
       seen: new Set(),
     });
     expect(rows.map((r) => [r.topic_id, r.topic_name])).toEqual([
       ['topic-camping', 'Camping'],
-      [null, 'Trail Shoes'],
+      [null, 'Trail shoes'],
     ]);
   });
 

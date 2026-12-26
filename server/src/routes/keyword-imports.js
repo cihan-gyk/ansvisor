@@ -6,6 +6,7 @@ import { requireFeature } from '../lib/plan-guard.js';
 import { isLanguageCode } from '../lib/languages.js';
 import { FUNNEL_STAGES, SUGGESTION_STAGES } from '../lib/suggestion-funnel-stage.js';
 import { IMPORTS_PER_DAY, PROMPTS_PER_GROUP, ROUNDS_PER_DAY } from '../lib/keyword-groups.js';
+import { MAX_NEW_TOPICS, TOPIC_NAME_MAX } from '../lib/keyword-topics.js';
 import {
   STALE_WORK_MS,
   countWaiting,
@@ -28,9 +29,9 @@ import {
  *     a chunk of its keywords, at most MAX_CHUNK, MAX_CHUNKS chunks;
  *   - POST /api/keyword-imports/:id/start: its keywords are all in; they are
  *     grouped in the background (202), with no model, and wait;
- *   - POST /api/keyword-imports/:id/next { groups?: [{ id, stage }] }: a round
+ *   - POST /api/keyword-imports/:id/next { groups?: [{ id, stage, topicId?, newTopic? }] }: a round
  *     of writing, the only step that calls a model: the groups named, each at
- *     its stage (null: the model picks), among the ones the round offers;
+ *     its stage (null: the model picks) and topic, among the ones the round offers;
  *     without a body, every one that starts ticked. It counts toward the
  *     brand's ROUNDS_PER_DAY (429 rounds_per_day);
  *   - POST /api/keyword-imports/:id/stop: the running round stops after its
@@ -82,7 +83,15 @@ const chunkBody = z.object({
 // A round's groups: 500 prompts at 3 a group is the most a plan's cap gives.
 const nextBody = z.object({
   groups: z
-    .array(z.object({ id: z.guid(), stage: z.enum(FUNNEL_STAGES).nullable() }))
+    .array(
+      z.object({
+        id: z.guid(),
+        stage: z.enum(FUNNEL_STAGES).nullable(),
+        // Its topic, when the person changed it: one of the brand's, or a new one's name.
+        topicId: z.guid().optional(),
+        newTopic: z.string().trim().min(1).max(TOPIC_NAME_MAX).optional(),
+      }),
+    )
     .min(1)
     .max(200)
     .optional(),
@@ -235,24 +244,46 @@ router.post('/:id/start', requireFeature('prompt_suggestions'), async (req, res)
 });
 
 /**
- * The groups a round writes, from the ones offered: `picks`, each at its
- * stage, or without them every one that starts ticked. `code` refuses.
+ * The offered group with the topic picked for it: one of the brand's, a new
+ * one the list makes already, or its own name as one more while the list may
+ * (MAX_NEW_TOPICS, `names` holds them). Null: not one it may have.
  */
-function pickGroups(imp, offered, picks) {
+function withTopic(group, pick, offer, names) {
+  if (pick.topicId) {
+    const topic = offer.topics.find((t) => t.id === pick.topicId);
+    return topic ? { ...group, topic_id: topic.id, topic_name: topic.name } : null;
+  }
+  if (!pick.newTopic) return group;
+  if (!names.has(pick.newTopic)) {
+    if (pick.newTopic !== group.own_topic || names.size >= MAX_NEW_TOPICS) return null;
+    names.add(pick.newTopic);
+  }
+  return { ...group, topic_id: null, topic_name: pick.newTopic };
+}
+
+/**
+ * The groups a round writes, from the ones offered: `picks`, each at its
+ * stage and topic, or without them every one that starts ticked. `code` refuses.
+ */
+function pickGroups(imp, offer, picks) {
+  const offered = offer.groups;
   if (!picks) {
     const groups = offered.filter((g) => g.ticked);
     return groups.length ? { groups, skipped: [] } : { status: 409, code: 'no_groups' };
   }
-  const stageOf = new Map(picks.map((p) => [p.id, p.stage]));
+  const pickOf = new Map(picks.map((p) => [p.id, p]));
+  const names = new Set(offer.newTopics);
   const allowed = importStages(imp);
   if (picks.some((p) => p.stage && !allowed.includes(p.stage)))
     return { status: 400, code: 'invalid' };
   const groups = offered
-    .filter((g) => stageOf.has(g.id))
-    .map((g) => ({ ...g, stage: stageOf.get(g.id) }));
-  // One not offered: another import's, past the plan's cap, or written meanwhile.
-  if (groups.length !== stageOf.size) return { status: 409, code: 'groups_changed' };
-  return { groups, skipped: offered.filter((g) => !stageOf.has(g.id)) };
+    .filter((g) => pickOf.has(g.id))
+    .map((g) => withTopic({ ...g, stage: pickOf.get(g.id).stage }, pickOf.get(g.id), offer, names));
+  // One not offered (another import's, past the plan's cap, or written
+  // meanwhile), or a topic it can't have, such as one deleted meanwhile.
+  if (groups.length !== pickOf.size || groups.includes(null))
+    return { status: 409, code: 'groups_changed' };
+  return { groups, skipped: offered.filter((g) => !pickOf.has(g.id)) };
 }
 
 router.post('/:id/next', requireFeature('prompt_suggestions'), async (req, res) => {
@@ -265,7 +296,7 @@ router.post('/:id/next', requireFeature('prompt_suggestions'), async (req, res) 
       return res.status(409).json({ error: 'Not ready', code: 'not_ready' });
     if (running(imp)) return res.status(409).json({ error: 'Already running', code: 'running' });
     const offer = await readOffer(imp);
-    const { groups, skipped, status, code } = pickGroups(imp, offer.groups, parsed.data.groups);
+    const { groups, skipped, status, code } = pickGroups(imp, offer, parsed.data.groups);
     if (code) return res.status(status).json({ error: 'Invalid groups', code });
     const round = await claimRound(imp);
     if (!round)
@@ -345,6 +376,9 @@ router.get('/:id', async (req, res) => {
       round: offer && {
         max: offer.max,
         stages: importStages(imp),
+        topics: offer.topics,
+        newTopics: offer.newTopics,
+        maxNewTopics: MAX_NEW_TOPICS,
         groups: offer.groups.map((g) => ({
           id: g.id,
           label: g.label,
@@ -352,6 +386,9 @@ router.get('/:id', async (req, res) => {
           volume: g.volume,
           other: g.other,
           stage: g.stage,
+          topicId: g.topic_id,
+          topicName: g.topic_name,
+          ownTopic: g.own_topic,
           ticked: g.ticked,
           sample: (g.keywords ?? []).slice(0, SAMPLE).map((k) => k.text),
         })),
