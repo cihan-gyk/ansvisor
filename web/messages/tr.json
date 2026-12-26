@@ -18171,7 +18171,8 @@
         "pickFirst": "Benim için {count} sayfa seç",
         "pickNone": "Burada seçilecek sayfa yok: SSS'leri var ya da üzerlerinde çalışılıyor.",
         "orderLabel": "Sıralama hakkında",
-        "orderHint": "SSS'si olmadığı bilinen sayfalar önce gelir. Bunların içinde önce yapay zekanın alıntıladığı, sonra ziyaret edilen (son 30 gün), sonra Google'ın gösterdiği (bildirdiği son 28 gün) sayfalar yer alır. Düğme, buradaki SSS'si olduğu bilinmeyen ilk sayfaları işaretler. Siz soru önerisi istemeden hiçbir şey başlamaz.",
+        "orderHint": "SSS'si olmadığı bilinen sayfalar önce gelir. Bunların içinde önce yapay zekanın alıntıladığı, sonra ziyaret edilen (son 30 gün), sonra Google'ın gösterdiği (bildirdiği son 28 gün) sayfalar yer alır.",
+        "pickHint": "Düğme, buradaki SSS'si olduğu bilinmeyen ilk sayfaları işaretler. Siz soru önerisi istemeden hiçbir şey başlamaz.",
         "reasons": {
           "citations": "Yapay zeka alıntılıyor",
           "visits": "{count, plural, one {# ziyaret} other {# ziyaret}}",

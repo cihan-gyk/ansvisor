@@ -18183,7 +18183,8 @@
         "pickFirst": "{count} für mich auswählen",
         "pickNone": "Hier gibt es keine Seite zum Auswählen: Sie haben ein FAQ oder sind in Arbeit.",
         "orderLabel": "Zur Reihenfolge",
-        "orderHint": "Seiten, die bekanntlich kein FAQ haben, stehen zuerst. Darunter zuerst Seiten, die KI zitiert, dann besuchte Seiten (letzte 30 Tage), dann Seiten, die Google anzeigt (die letzten 28 gemeldeten Tage). Die Schaltfläche markiert die ersten hier, von denen kein FAQ bekannt ist. Nichts beginnt, bevor Sie auf „Fragen vorschlagen“ klicken.",
+        "orderHint": "Seiten, die bekanntlich kein FAQ haben, stehen zuerst. Darunter zuerst Seiten, die KI zitiert, dann besuchte Seiten (letzte 30 Tage), dann Seiten, die Google anzeigt (die letzten 28 gemeldeten Tage).",
+        "pickHint": "Die Schaltfläche markiert die ersten hier, von denen kein FAQ bekannt ist. Nichts beginnt, bevor Sie auf „Fragen vorschlagen“ klicken.",
         "reasons": {
           "citations": "Von KI zitiert",
           "visits": "{count, plural, one {# Besuch} other {# Besuche}}",

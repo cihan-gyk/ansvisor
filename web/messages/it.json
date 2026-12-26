@@ -18179,7 +18179,8 @@
         "pickFirst": "Scegline {count} per me",
         "pickNone": "Nessuna pagina da scegliere qui: hanno una FAQ o sono in lavorazione.",
         "orderLabel": "Informazioni sull'ordine",
-        "orderHint": "Prima vengono le pagine che risultano senza FAQ. Tra queste, quelle citate dall'IA, poi quelle visitate (ultimi 30 giorni), poi quelle mostrate da Google (gli ultimi 28 giorni comunicati). Il pulsante seleziona le prime qui di cui non risulta una FAQ. Non parte nulla finché non chiedi di suggerire le domande.",
+        "orderHint": "Prima vengono le pagine che risultano senza FAQ. Tra queste, quelle citate dall'IA, poi quelle visitate (ultimi 30 giorni), poi quelle mostrate da Google (gli ultimi 28 giorni comunicati).",
+        "pickHint": "Il pulsante seleziona le prime qui di cui non risulta una FAQ. Non parte nulla finché non chiedi di suggerire le domande.",
         "reasons": {
           "citations": "Citata dall'IA",
           "visits": "{count, plural, one {# visita} other {# visite}}",

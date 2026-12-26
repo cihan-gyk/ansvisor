@@ -1,7 +1,7 @@
 ---
 title: Add FAQs to your pages
 route: /dashboard/content/faqs
-keywords: [faq, faqs, no faq, rows per page, large site, faq page, frequently asked questions, bulk faq, product faq, category faq, faq draft, faq results, regenerate faq]
+keywords: [faq, faqs, no faq, rows per page, pick pages, page order, large site, faq page, frequently asked questions, bulk faq, product faq, category faq, faq draft, faq results, regenerate faq]
 synonyms: [questions and answers, add questions to pages, faq generator, faq limit]
 plan: all
 updated: 2026-12-26
@@ -20,6 +20,18 @@ sources: [web/messages/en.json]
 Tick up to 50 pages and click **Suggest questions** in the bar at the bottom, which stays in view as you scroll. Ansvisor prepares 10 questions and 5 spares for each page in the background, so you can leave. Suggestions don't use your content allowance.
 
 Up to 50 pages of a workspace can wait for approval at a time. Approve or discard some to make room.
+
+## Which pages come first
+
+Pages you added yourself stay on top, then pages known to have no FAQ. These are ordered by what Ansvisor has measured, and the row says what put the page there:
+
+- **Cited by AI**: AI answers cited it in the last 30 days.
+- **Visits**: visits from Google Analytics in the last 30 days.
+- **Google views**: how often Google showed it in the last 28 days Search Console reported.
+
+Cited pages come before visited ones, and those before pages seen on Google. The pages not checked yet follow in the same order. A page with nothing measured says nothing.
+
+**Pick 10 for me** ticks the first 10 pages not known to have a FAQ, or fewer when there are fewer. With a filter or a search on, it picks from those pages only. Change the ticks as you like: nothing starts until you click **Suggest questions**.
 
 ## How pages are checked for a FAQ
 

@@ -17562,7 +17562,8 @@
         "pickFirst": "Pick {count} for me",
         "pickNone": "No page to pick here: they have a FAQ or are in the works.",
         "orderLabel": "About the order",
-        "orderHint": "Pages known to have no FAQ come first. Within them, pages AI cites, then pages people visit (last 30 days), then pages Google shows (last 28 days it reported). The button ticks the first ones here not known to have a FAQ. Nothing starts until you click Suggest questions.",
+        "orderHint": "Pages known to have no FAQ come first. Within them, pages AI cites, then pages people visit (last 30 days), then pages Google shows (last 28 days it reported).",
+        "pickHint": "The button ticks the first ones here not known to have a FAQ. Nothing starts until you click Suggest questions.",
         "reasons": {
           "citations": "Cited by AI",
           "visits": "{count, plural, one {# visit} other {# visits}}",

@@ -231,7 +231,7 @@ export function PagesStep({ brandId, canManage, go, onChange }: StepProps) {
               : t('pages.sitemapMore', { kept: list.sitemap.kept })}
           </p>
         )}
-        <div className="flex items-start gap-2 border-b px-4 py-3">
+        <div className="flex flex-wrap items-start gap-2 border-b px-4 py-3">
           {canManage && (
             <Checkbox
               aria-label={t('pages.selectAll')}
@@ -245,7 +245,7 @@ export function PagesStep({ brandId, canManage, go, onChange }: StepProps) {
           <div
             role="group"
             aria-label={t('pages.filter')}
-            className="flex min-w-0 flex-wrap gap-0.5"
+            className="flex min-w-0 flex-1 basis-72 flex-wrap gap-0.5"
           >
             {VIEWS.map((value) => (
               <button
@@ -274,8 +274,8 @@ export function PagesStep({ brandId, canManage, go, onChange }: StepProps) {
               </button>
             ))}
           </div>
-          {canManage && (
-            <div className="ms-auto flex shrink-0 items-center gap-1.5">
+          <div className="ms-auto flex shrink-0 items-center gap-1.5">
+            {canManage && (
               <Button
                 variant="outline"
                 size="sm"
@@ -285,9 +285,12 @@ export function PagesStep({ brandId, canManage, go, onChange }: StepProps) {
                 {picking && <LoadingDots />}
                 {t('pages.pickFirst', { count: PICK })}
               </Button>
-              <InfoTip label={t('pages.orderLabel')} text={t('pages.orderHint')} />
-            </div>
-          )}
+            )}
+            <InfoTip
+              label={t('pages.orderLabel')}
+              text={[t('pages.orderHint'), ...(canManage ? [t('pages.pickHint')] : [])]}
+            />
+          </div>
         </div>
         {list === null ? (
           failed ? (
@@ -480,11 +483,11 @@ const PageRow = memo(function PageRow({
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium">{row.name}</p>
         <p className="flex gap-1 text-xs text-muted-foreground">
-          <span className="truncate" dir="ltr">
+          <span className="min-w-0 shrink-[999] truncate" dir="ltr">
             {pathOf(row.url)}
           </span>
           {row.reason && (
-            <span className="shrink-0">
+            <span className="min-w-0 truncate">
               {'· '}
               {t(`pages.reasons.${row.reason.kind}`, { count: row.reason.count })}
             </span>

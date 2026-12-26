@@ -18177,7 +18177,8 @@
         "pickFirst": "Elegir {count} por mí",
         "pickNone": "No hay páginas que elegir aquí: ya tienen FAQ o están en curso.",
         "orderLabel": "Sobre el orden",
-        "orderHint": "Primero van las páginas que se sabe que no tienen FAQ. Entre ellas, las que cita la IA, luego las que reciben visitas (últimos 30 días) y luego las que muestra Google (los últimos 28 días informados). El botón marca las primeras de aquí de las que no se conoce un FAQ. Nada empieza hasta que pulse el botón para sugerir preguntas.",
+        "orderHint": "Primero van las páginas que se sabe que no tienen FAQ. Entre ellas, las que cita la IA, luego las que reciben visitas (últimos 30 días) y luego las que muestra Google (los últimos 28 días informados).",
+        "pickHint": "El botón marca las primeras de aquí de las que no se conoce un FAQ. Nada empieza hasta que pulse el botón para sugerir preguntas.",
         "reasons": {
           "citations": "Citada por la IA",
           "visits": "{count, plural, one {# visita} other {# visitas}}",

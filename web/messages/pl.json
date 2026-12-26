@@ -18173,7 +18173,8 @@
         "pickFirst": "Wybierz {count} za mnie",
         "pickNone": "Nie ma tu stron do wybrania: mają FAQ albo są w toku.",
         "orderLabel": "O kolejności",
-        "orderHint": "Najpierw strony, o których wiadomo, że nie mają FAQ. Wśród nich te cytowane przez AI, potem odwiedzane (ostatnie 30 dni), a potem wyświetlane przez Google (ostatnie 28 zgłoszonych dni). Przycisk zaznacza pierwsze strony, o których nie wiadomo, by miały FAQ. Nic się nie zacznie, dopóki nie poprosisz o propozycje pytań.",
+        "orderHint": "Najpierw strony, o których wiadomo, że nie mają FAQ. Wśród nich te cytowane przez AI, potem odwiedzane (ostatnie 30 dni), a potem wyświetlane przez Google (ostatnie 28 zgłoszonych dni).",
+        "pickHint": "Przycisk zaznacza pierwsze strony, o których nie wiadomo, by miały FAQ. Nic się nie zacznie, dopóki nie poprosisz o propozycje pytań.",
         "reasons": {
           "citations": "Cytowana przez AI",
           "visits": "{count, plural, one {# wizyta} few {# wizyty} many {# wizyt} other {# wizyty}}",

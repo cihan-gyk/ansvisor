@@ -18179,7 +18179,8 @@
         "pickFirst": "Kies er {count} voor mij",
         "pickNone": "Hier is geen pagina om te kiezen: ze hebben een FAQ of zijn in behandeling.",
         "orderLabel": "Over de volgorde",
-        "orderHint": "Pagina's waarvan bekend is dat ze geen FAQ hebben, staan vooraan. Daarbinnen eerst pagina's die AI citeert, dan bezochte pagina's (laatste 30 dagen), dan pagina's die Google toont (de laatste 28 gemelde dagen). De knop vinkt de eerste hier aan waarvan geen FAQ bekend is. Er begint niets totdat u vragen laat voorstellen.",
+        "orderHint": "Pagina's waarvan bekend is dat ze geen FAQ hebben, staan vooraan. Daarbinnen eerst pagina's die AI citeert, dan bezochte pagina's (laatste 30 dagen), dan pagina's die Google toont (de laatste 28 gemelde dagen).",
+        "pickHint": "De knop vinkt de eerste hier aan waarvan geen FAQ bekend is. Er begint niets totdat u vragen laat voorstellen.",
         "reasons": {
           "citations": "Geciteerd door AI",
           "visits": "{count, plural, one {# bezoek} other {# bezoeken}}",
