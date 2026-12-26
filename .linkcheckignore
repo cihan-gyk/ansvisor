@@ -1,0 +1,11 @@
+# Outside addresses the link check doesn't open (scripts/links/check.mjs).
+# One regular expression a line, matched against the whole address.
+
+# Need a sign-in
+^https://app\.ansvisor\.com/dashboard
+# GitHub answers 404 for any repo's stargazers when signed out
+^https://github\.com/[^/]+/[^/]+/stargazers$
+
+# This computer, and addresses made up for an example
+^https?://(localhost|127\.0\.0\.1|0\.0\.0\.0)([:/]|$)
+^https?://([^/]+\.)?example\.(com|org|net)([:/]|$)
