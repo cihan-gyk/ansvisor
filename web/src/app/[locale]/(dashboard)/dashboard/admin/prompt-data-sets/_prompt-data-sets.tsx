@@ -165,7 +165,7 @@ export function PromptDataSetsAdmin({
         </CardHeader>
         <CardContent className="space-y-3 text-sm">
           <div className="flex flex-wrap items-end gap-3">
-            <div className="space-y-1.5">
+            <div className="flex flex-col gap-1.5">
               <Label htmlFor="data-set-industry">{t('new.industry')}</Label>
               <Select
                 items={INDUSTRY_ITEMS}
@@ -184,7 +184,7 @@ export function PromptDataSetsAdmin({
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-1.5">
+            <div className="flex flex-col gap-1.5">
               <Label htmlFor="data-set-language">{t('new.language')}</Label>
               <Select
                 items={LANGUAGE_ITEMS}
@@ -203,7 +203,7 @@ export function PromptDataSetsAdmin({
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-1.5">
+            <div className="flex flex-col gap-1.5">
               <Label htmlFor="data-set-file">{t('new.file')}</Label>
               <Input
                 id="data-set-file"

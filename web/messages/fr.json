@@ -20834,6 +20834,13 @@
         },
         "picked": "Sélection : {count}"
       },
+      "dataSet": {
+        "badge": "Jeu de prompts",
+        "filter": "Jeux de prompts",
+        "searches": "{searches} recherches Google/mois",
+        "tipTitle": "Recherches Google derrière ce prompt",
+        "tipNote": "Recherches Google mensuelles, dans le monde entier. Les moteurs d’IA ne partagent pas les leurs."
+      },
       "gap": {
         "badge": "Écart",
         "filter": "Écarts",
@@ -20861,6 +20868,10 @@
         "follow_up": "Suivis ChatGPT",
         "new": "Nouveau",
         "dataSets": "Ansvisor Prompt Data Sets",
+        "dataSetsAbout": "des prompts pour votre secteur, écrits à partir de ce que les gens cherchent sur Google. Seuls ceux qui correspondent à votre marque sont ajoutés.",
+        "dataSetsCount": "{count, plural, one {# prompt} other {# prompts}}",
+        "industry": "Secteur",
+        "pickIndustry": "Choisissez un secteur",
         "soon": "Bientôt",
         "notConnected": "Non connecté",
         "noneYet": "Aucune pour l’instant",

@@ -20778,6 +20778,13 @@
         },
         "picked": "已选 {count} 项"
       },
+      "dataSet": {
+        "badge": "提示词数据集",
+        "filter": "提示词数据集",
+        "searches": "每月 {searches} 次 Google 搜索",
+        "tipTitle": "此提示词背后的 Google 搜索",
+        "tipNote": "全球每月 Google 搜索量。AI 引擎不公开其搜索量。"
+      },
       "gap": {
         "badge": "差距",
         "filter": "差距",
@@ -20805,6 +20812,10 @@
         "follow_up": "ChatGPT 追问",
         "new": "新",
         "dataSets": "Ansvisor Prompt Data Sets",
+        "dataSetsAbout": "根据人们在 Google 上的搜索为您的行业编写的提示词。只会加入适合您品牌的内容。",
+        "dataSetsCount": "{count, plural, other {# 条提示词}}",
+        "industry": "行业",
+        "pickIndustry": "选择行业",
         "soon": "即将推出",
         "notConnected": "未连接",
         "noneYet": "暂无",

@@ -20828,6 +20828,13 @@
         },
         "picked": "Elegidos: {count}"
       },
+      "dataSet": {
+        "badge": "Conjunto de prompts",
+        "filter": "Conjuntos de prompts",
+        "searches": "{searches} búsquedas de Google/mes",
+        "tipTitle": "Búsquedas de Google detrás de este prompt",
+        "tipNote": "Búsquedas mensuales de Google en todo el mundo. Los motores de IA no comparten las suyas."
+      },
       "gap": {
         "badge": "Brecha",
         "filter": "Brechas",
@@ -20855,6 +20862,10 @@
         "follow_up": "Seguimientos de ChatGPT",
         "new": "Nuevo",
         "dataSets": "Ansvisor Prompt Data Sets",
+        "dataSetsAbout": "prompts para su sector, escritos a partir de lo que la gente busca en Google. Solo llegan los que encajan con su marca.",
+        "dataSetsCount": "{count, plural, one {# prompt} other {# prompts}}",
+        "industry": "Sector",
+        "pickIndustry": "Elija un sector",
         "soon": "Próximamente",
         "notConnected": "No conectado",
         "noneYet": "Aún no hay",

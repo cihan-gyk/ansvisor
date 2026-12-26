@@ -20824,6 +20824,13 @@
         },
         "picked": "Wybrano: {count}"
       },
+      "dataSet": {
+        "badge": "Zestaw promptów",
+        "filter": "Zestawy promptów",
+        "searches": "{searches} wyszukiwań Google/mies.",
+        "tipTitle": "Wyszukiwania Google stojące za tym promptem",
+        "tipNote": "Miesięczne wyszukiwania Google na całym świecie. Silniki AI nie udostępniają swoich."
+      },
       "gap": {
         "badge": "Luka",
         "filter": "Luki",
@@ -20851,6 +20858,10 @@
         "follow_up": "Pytania uzupełniające ChatGPT",
         "new": "Nowe",
         "dataSets": "Ansvisor Prompt Data Sets",
+        "dataSetsAbout": "prompty dla Twojej branży, napisane na podstawie tego, czego ludzie szukają w Google. Trafiają tu tylko te, które pasują do Twojej marki.",
+        "dataSetsCount": "{count, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}}",
+        "industry": "Branża",
+        "pickIndustry": "Wybierz branżę",
         "soon": "Wkrótce",
         "notConnected": "Niepołączone",
         "noneYet": "Jeszcze brak",

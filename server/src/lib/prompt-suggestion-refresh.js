@@ -14,6 +14,7 @@ import { withRetry } from './retry.js';
 import { getGscSuggestionCandidates } from './gsc-suggestions.js';
 import { getGaSuggestionCandidates } from './ga-suggestions.js';
 import { followUpKey, getFollowUpSuggestionCandidates } from './follow-up-suggestions.js';
+import { DATA_SET_SOURCE, chooseFromDataSet, dataSetSourceData } from './data-set-suggestions.js';
 import {
   MAX_GAPS,
   SUGGESTIONS_PER_GAP,
@@ -239,7 +240,8 @@ export const LARGE_LIST_MIN_PROMPTS = 1000;
  * Where Find New Prompts writes a list from (owner, 2026-12-22, option A):
  * every source, the catalog alone or the items picked; or one of the brand's
  * data sources alone (owner, 2026-12-24): its visibility gaps, Search Console,
- * Analytics, ChatGPT's fan-out searches or its follow-up questions.
+ * Analytics, ChatGPT's fan-out searches or its follow-up questions; or an
+ * Ansvisor Prompt Data Set (owner, 2026-12-27).
  */
 export const SUGGESTION_SOURCES = [
   'all',
@@ -250,6 +252,7 @@ export const SUGGESTION_SOURCES = [
   'ga',
   'fanout',
   'follow_up',
+  DATA_SET_SOURCE,
 ];
 /** The sources a model writes a list from alone, and the source their rows keep. */
 export const DATA_ONLY_SOURCES = { gap: 'gap', gsc: 'gsc', ga: 'ga', follow_up: 'chatgpt' };
@@ -1178,6 +1181,58 @@ async function writeFanoutSuggestions(brandId, { log, target, waitingTexts, keep
 }
 
 /**
+ * A list from an Ansvisor Prompt Data Set (00740): the prompts of the
+ * industry's published set that fit the brand (data-set-suggestions.js), each
+ * with the Google searches it was written from. `industry`: the one picked in
+ * the menu, else the brand's. Throws 409 `no_source_data` when none fits.
+ */
+async function writeDataSetSuggestions(
+  brandId,
+  { log, target, language, stage, industry, waitingTexts, keep },
+) {
+  const [ctx, trackedTexts, topicIds, { data: brand, error }] = await Promise.all([
+    loadSuggestionContext(brandId),
+    allBrandPromptTexts(brandId),
+    brandTopicIds(brandId, log),
+    supabaseAdmin.from('brands').select('industry').eq('id', brandId).single(),
+  ]);
+  if (error) throw error;
+  const from = industry || brand.industry;
+  const chosen = from
+    ? await chooseFromDataSet({
+        ctx,
+        industry: from,
+        language: language || ctx.brand.language || 'en',
+        stage,
+        count: target,
+        takenTexts: [...trackedTexts, ...waitingTexts],
+        log,
+      })
+    : [];
+  if (chosen.length === 0) {
+    throw Object.assign(new Error('No new prompt in this data set fits your brand.'), {
+      status: 409,
+      code: NO_SOURCE_DATA,
+    });
+  }
+  const expiresAt = new Date(Date.now() + SUGGESTION_TTL_HOURS * 60 * 60 * 1000).toISOString();
+  const rows = chosen.map(({ prompt, text, topic }) => ({
+    brand_id: brandId,
+    suggested_text: text,
+    topic_name: topic || prompt.topic,
+    topic_id: topicIds.get(topicKey(topic || prompt.topic)) ?? null,
+    reason: null,
+    est_volume: prompt.volume ?? null,
+    source: DATA_SET_SOURCE,
+    source_data: dataSetSourceData(prompt, from),
+    funnel_stage: prompt.stage,
+    status: 'new',
+    expires_at: expiresAt,
+  }));
+  return replaceNewSuggestions(brandId, rows, log, { keep });
+}
+
+/**
  * Generates a fresh batch of prompt suggestions for the brand and puts it in
  * place of its undecided ones (replaceNewSuggestions), or, with `append`,
  * on top of them. Shared by the Prompts page's Find New Prompts
@@ -1206,13 +1261,14 @@ async function writeFanoutSuggestions(brandId, { log, target, waitingTexts, keep
  *   from, before any model call. One data source alone ('gap', 'gsc', 'ga',
  *   'follow_up', DATA_ONLY_SOURCES): only its candidates, one suggestion
  *   each (SUGGESTIONS_PER_GAP for a gap) up to the list's size; 'fanout': ChatGPT's searches as it ran them,
- *   with no model call (writeFanoutSuggestions). Either throws 409
- *   `no_source_data` when its source has nothing.
+ *   with no model call (writeFanoutSuggestions); 'data_set': the prompts of
+ *   `industry`'s data set that fit the brand (writeDataSetSuggestions). Each
+ *   throws 409 `no_source_data` when its source has nothing.
  * @returns {Promise<object[]>} the brand's undecided suggestions now
  */
 export async function refreshBrandSuggestions(
   brandId,
-  { orgId, log, plan, language, stage, keeping, append = false, count, source, picks },
+  { orgId, log, plan, language, stage, keeping, append = false, count, source, picks, industry },
 ) {
   // The organization's plan sets the list's size; unread, the full list.
   const orgPlan = plan ?? (await getOrgPlan(orgId).catch(() => null));
@@ -1239,6 +1295,17 @@ export async function refreshBrandSuggestions(
       : fullList;
   if (source === FANOUT_SOURCE) {
     return writeFanoutSuggestions(brandId, { log, target, waitingTexts, keep });
+  }
+  if (source === DATA_SET_SOURCE) {
+    return writeDataSetSuggestions(brandId, {
+      log,
+      target,
+      language,
+      stage,
+      industry,
+      waitingTexts,
+      keep,
+    });
   }
   const {
     suggestions,

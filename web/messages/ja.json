@@ -20823,6 +20823,13 @@
         },
         "picked": "{count}件選択中"
       },
+      "dataSet": {
+        "badge": "プロンプトデータセット",
+        "filter": "プロンプトデータセット",
+        "searches": "Google検索 月{searches}回",
+        "tipTitle": "このプロンプトの元になったGoogle検索",
+        "tipNote": "世界全体の月間Google検索数。AIエンジンは検索数を公開していません。"
+      },
       "gap": {
         "badge": "ギャップ",
         "filter": "ギャップ",
@@ -20850,6 +20857,10 @@
         "follow_up": "ChatGPT のフォローアップ",
         "new": "新規",
         "dataSets": "Ansvisor Prompt Data Sets",
+        "dataSetsAbout": "Googleで検索されている内容から作成した、業界向けのプロンプト。ブランドに合うものだけが追加されます。",
+        "dataSetsCount": "{count, plural, other {#件のプロンプト}}",
+        "industry": "業界",
+        "pickIndustry": "業界を選択",
         "soon": "近日公開",
         "notConnected": "未接続",
         "noneYet": "まだなし",

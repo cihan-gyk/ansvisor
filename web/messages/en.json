@@ -20809,6 +20809,13 @@
         },
         "picked": "{count} picked"
       },
+      "dataSet": {
+        "badge": "Prompt Data Set",
+        "filter": "Prompt Data Sets",
+        "searches": "{searches} Google searches/mo",
+        "tipTitle": "Google searches behind this prompt",
+        "tipNote": "Monthly Google searches, worldwide. AI engines don’t share theirs."
+      },
       "gap": {
         "badge": "Gap",
         "filter": "Gaps",
@@ -20836,6 +20843,10 @@
         "follow_up": "ChatGPT follow-ups",
         "new": "New",
         "dataSets": "Ansvisor Prompt Data Sets",
+        "dataSetsAbout": "prompts for your industry, written from what people search on Google. Only the ones that fit your brand come in.",
+        "dataSetsCount": "{count, plural, one {# prompt} other {# prompts}}",
+        "industry": "Industry",
+        "pickIndustry": "Pick an industry",
         "soon": "Soon",
         "notConnected": "Not connected",
         "noneYet": "None yet",

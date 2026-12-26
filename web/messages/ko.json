@@ -20805,6 +20805,13 @@
         },
         "picked": "{count}개 선택됨"
       },
+      "dataSet": {
+        "badge": "프롬프트 데이터 세트",
+        "filter": "프롬프트 데이터 세트",
+        "searches": "Google 검색 월 {searches}회",
+        "tipTitle": "이 프롬프트의 바탕이 된 Google 검색",
+        "tipNote": "전 세계 월간 Google 검색량입니다. AI 엔진은 검색량을 공개하지 않습니다."
+      },
       "gap": {
         "badge": "격차",
         "filter": "격차",
@@ -20832,6 +20839,10 @@
         "follow_up": "ChatGPT 후속 질문",
         "new": "새로움",
         "dataSets": "Ansvisor Prompt Data Sets",
+        "dataSetsAbout": "사람들이 Google에서 검색하는 내용으로 작성한 업종별 프롬프트입니다. 브랜드에 맞는 것만 추가됩니다.",
+        "dataSetsCount": "{count, plural, other {프롬프트 #개}}",
+        "industry": "업종",
+        "pickIndustry": "업종 선택",
         "soon": "출시 예정",
         "notConnected": "연결 안 됨",
         "noneYet": "아직 없음",

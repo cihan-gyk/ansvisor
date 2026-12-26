@@ -20822,6 +20822,13 @@
         },
         "picked": "{count} seçildi"
       },
+      "dataSet": {
+        "badge": "Prompt veri seti",
+        "filter": "Prompt veri setleri",
+        "searches": "Ayda {searches} Google araması",
+        "tipTitle": "Bu promptun arkasındaki Google aramaları",
+        "tipNote": "Dünya genelinde aylık Google aramaları. Yapay zekâ motorları kendi sayılarını paylaşmıyor."
+      },
       "gap": {
         "badge": "Boşluk",
         "filter": "Boşluklar",
@@ -20849,6 +20856,10 @@
         "follow_up": "ChatGPT takip soruları",
         "new": "Yeni",
         "dataSets": "Ansvisor Prompt Data Sets",
+        "dataSetsAbout": "sektörünüz için, insanların Google’da aradıklarından yazılmış promptlar. Yalnızca markanıza uyanlar gelir.",
+        "dataSetsCount": "{count, plural, one {# prompt} other {# prompt}}",
+        "industry": "Sektör",
+        "pickIndustry": "Sektör seçin",
         "soon": "Yakında",
         "notConnected": "Bağlı değil",
         "noneYet": "Henüz yok",

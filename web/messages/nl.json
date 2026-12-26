@@ -20830,6 +20830,13 @@
         },
         "picked": "{count} gekozen"
       },
+      "dataSet": {
+        "badge": "Promptset",
+        "filter": "Promptsets",
+        "searches": "{searches} Google-zoekopdrachten/mnd",
+        "tipTitle": "Google-zoekopdrachten achter deze prompt",
+        "tipNote": "Maandelijkse Google-zoekopdrachten, wereldwijd. AI-zoekmachines delen die van hen niet."
+      },
       "gap": {
         "badge": "Hiaat",
         "filter": "Hiaten",
@@ -20857,6 +20864,10 @@
         "follow_up": "ChatGPT-vervolgvragen",
         "new": "Nieuw",
         "dataSets": "Ansvisor Prompt Data Sets",
+        "dataSetsAbout": "prompts voor uw branche, geschreven op basis van wat mensen op Google zoeken. Alleen de prompts die bij uw merk passen komen erbij.",
+        "dataSetsCount": "{count, plural, one {# prompt} other {# prompts}}",
+        "industry": "Branche",
+        "pickIndustry": "Kies een branche",
         "soon": "Binnenkort",
         "notConnected": "Niet verbonden",
         "noneYet": "Nog geen",

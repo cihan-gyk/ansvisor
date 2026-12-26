@@ -20830,6 +20830,13 @@
         },
         "picked": "Selezionati: {count}"
       },
+      "dataSet": {
+        "badge": "Set di prompt",
+        "filter": "Set di prompt",
+        "searches": "{searches} ricerche Google/mese",
+        "tipTitle": "Ricerche Google dietro questo prompt",
+        "tipNote": "Ricerche Google mensili in tutto il mondo. I motori di IA non condividono le loro."
+      },
       "gap": {
         "badge": "Divario",
         "filter": "Divari",
@@ -20857,6 +20864,10 @@
         "follow_up": "Follow-up di ChatGPT",
         "new": "Nuovo",
         "dataSets": "Ansvisor Prompt Data Sets",
+        "dataSetsAbout": "prompt per il tuo settore, scritti da ciò che le persone cercano su Google. Arrivano solo quelli adatti al tuo brand.",
+        "dataSetsCount": "{count, plural, one {# prompt} other {# prompt}}",
+        "industry": "Settore",
+        "pickIndustry": "Scegli un settore",
         "soon": "Presto",
         "notConnected": "Non collegato",
         "noneYet": "Ancora nessuno",

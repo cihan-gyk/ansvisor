@@ -20834,6 +20834,13 @@
         },
         "picked": "{count} ausgewählt"
       },
+      "dataSet": {
+        "badge": "Prompt-Datensatz",
+        "filter": "Prompt-Datensätze",
+        "searches": "{searches} Google-Suchen/Monat",
+        "tipTitle": "Google-Suchen hinter diesem Prompt",
+        "tipNote": "Monatliche Google-Suchen weltweit. KI-Suchmaschinen veröffentlichen ihre nicht."
+      },
       "gap": {
         "badge": "Lücke",
         "filter": "Lücken",
@@ -20861,6 +20868,10 @@
         "follow_up": "ChatGPT-Folgefragen",
         "new": "Neu",
         "dataSets": "Ansvisor Prompt Data Sets",
+        "dataSetsAbout": "Prompts für Ihre Branche, geschrieben aus dem, was Menschen bei Google suchen. Es kommen nur die, die zu Ihrer Marke passen.",
+        "dataSetsCount": "{count, plural, one {# Prompt} other {# Prompts}}",
+        "industry": "Branche",
+        "pickIndustry": "Branche wählen",
         "soon": "Demnächst",
         "notConnected": "Nicht verbunden",
         "noneYet": "Noch keine",
