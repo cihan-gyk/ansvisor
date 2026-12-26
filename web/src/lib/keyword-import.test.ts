@@ -153,6 +153,84 @@ describe('readKeywords', () => {
   });
 });
 
+describe('readKeywordText on a paste', () => {
+  const texts = (paste: string) => readKeywordText(paste).keywords.map((k) => k.text);
+
+  test('reads every keyword on a line of commas', () => {
+    const file = readKeywordText('running shoes, trail shoes, flat feet');
+    expect(file.keywords).toEqual([
+      { text: 'running shoes', volume: null },
+      { text: 'trail shoes', volume: null },
+      { text: 'flat feet', volume: null },
+    ]);
+    expect(file.skipped).toBe(0);
+  });
+
+  test('reads several lines, with commas on some, and leaves empty places out', () => {
+    expect(texts('running shoes, trail shoes,\r\nboots\n\n, sandals,, clogs,')).toEqual([
+      'running shoes',
+      'trail shoes',
+      'boots',
+      'sandals',
+      'clogs',
+    ]);
+    expect(readKeywordText('running shoes,').rows).toBe(1);
+  });
+
+  test.each([
+    ['semicolons', 'tents; boots;pads'],
+    ['Arabic commas', 'tents، boots؛ pads،'],
+    ['Chinese and Japanese commas', 'tents，boots、pads；'],
+    ['a mix', 'tents, boots; pads'],
+  ])('reads %s between keywords', (_, paste) => {
+    expect(texts(paste)).toEqual(['tents', 'boots', 'pads']);
+  });
+
+  test('counts a repeat on the same line once', () => {
+    const file = readKeywordText('tents, Tents, boots');
+    expect(file.keywords).toHaveLength(2);
+    expect(file.repeated).toBe(1);
+  });
+
+  test('keeps a keyword in quotes whole, and an inch mark as typed', () => {
+    expect(texts('"tents, 2 person", boots')).toEqual(['tents, 2 person', 'boots']);
+    expect(texts('27" monitor, 32" monitor')).toEqual(['27" monitor', '32" monitor']);
+  });
+
+  test('keeps the comma of a number inside a keyword', () => {
+    expect(texts('1,000 piece puzzle, 2,5 mm wetsuit, jigsaw')).toEqual([
+      '1,000 piece puzzle',
+      '2,5 mm wetsuit',
+      'jigsaw',
+    ]);
+  });
+
+  test('keeps a keyword that is a number, before others on its line', () => {
+    expect(texts('501, trail shoes')).toEqual(['501', 'trail shoes']);
+  });
+
+  test.each([
+    ['tents,1200\nboots,900', ['tents', 'boots']],
+    ['tents,1,200\nboots,900', ['tents', 'boots']],
+    ['tents;1.200', ['tents']],
+    ['iphone 15,90500', ['iphone 15']],
+    ['tents, 1.5K', ['tents']],
+  ])('reads a keyword and its volume as a table: %j', (paste, expected) => {
+    expect(texts(paste)).toEqual(expected);
+    expect(readKeywordText(paste)).toEqual(readKeywords(keywordCells(paste)));
+  });
+
+  test('reads a header or a tab as a table', () => {
+    const file = readKeywordText('Keyword,Intent,Volume\ntents,buy,1200\nboots,learn,900');
+    expect(file.keywords).toEqual([
+      { text: 'tents', volume: 1200 },
+      { text: 'boots', volume: 900 },
+    ]);
+    expect(texts('Keyword,Intent\ntents,buy')).toEqual(['tents']);
+    expect(texts('tents, 2 person\tbuy')).toEqual(['tents, 2 person']);
+  });
+});
+
 describe('keywordKey', () => {
   test('folds case the Turkish way and collapses spaces', () => {
     expect(keywordKey('  İzmir  Kamp ')).toBe('izmir kamp');

@@ -84,6 +84,7 @@ export function KeywordImportDialog({
   const tFunnel = useTranslations('insights.funnel');
   const failed = useImportFailure();
   const stagesId = useId();
+  const pasteHintId = useId();
   // The list sent from this window, while its groups show.
   const [sentId, setSentId] = useState<string | null>(null);
   const [mode, setMode] = useState<Mode>('paste');
@@ -204,7 +205,7 @@ export function KeywordImportDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-1.5">
             {t('title')}
-            <InfoTip label={t('infoLabel')} text={[t('info'), t('infoLimit')]} />
+            <InfoTip label={t('infoLabel')} text={[t('info'), t('infoVolume'), t('infoLimit')]} />
           </DialogTitle>
           <DialogDescription>{t('description')}</DialogDescription>
         </DialogHeader>
@@ -267,14 +268,20 @@ export function KeywordImportDialog({
             />
           </button>
         ) : (
-          <textarea
-            value={pasted}
-            onChange={(e) => onPaste(e.target.value)}
-            rows={6}
-            placeholder={t('pastePlaceholder')}
-            aria-label={t('modePaste')}
-            className="w-full rounded-lg border bg-transparent p-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          />
+          <div className="space-y-1.5">
+            <textarea
+              value={pasted}
+              onChange={(e) => onPaste(e.target.value)}
+              rows={6}
+              placeholder={t('pastePlaceholder')}
+              aria-label={t('modePaste')}
+              aria-describedby={pasteHintId}
+              className="block w-full rounded-lg border bg-transparent p-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            />
+            <p id={pasteHintId} className="text-xs text-muted-foreground">
+              {t('pasteHint')}
+            </p>
+          </div>
         )}
 
         {unreadable && <p className="text-sm text-destructive">{t('unreadable')}</p>}

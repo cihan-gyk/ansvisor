@@ -102,10 +102,14 @@ A prompt added from suggestions gets its first results with the next daily run.
 
 - **All sources**: your AI answers, rivals, Search Console, GA and the catalog, as before.
 - **Catalog only** (online shops): every suggestion from your catalog's categories and products.
-- **Search Console**, **Google Analytics**, **ChatGPT fan-outs** or **ChatGPT follow-ups**: that source alone, with how many items it has. One not connected or with nothing new is faded; its **i** says why.
+- **Google Search Console**, **Google Analytics**, **ChatGPT fan-outs** or **ChatGPT follow-ups**: that source alone, with how many items it has. One not connected or with nothing new is faded; its **i** says why.
 - **Picked items…** opens a window with **Categories** and **Products** tabs. Tick up to 25 in all, then **Find** writes the list from those only. A site's **Pages** tab lists its pages from Analytics, most visited first: the list asks the questions they answer, marked **Picked page**.
 
 The choice lasts while the page is open. It uses as much AI as any list, except **ChatGPT fan-outs**, which use none: pick it, then **As ChatGPT searched them**.
+
+## What "8 new searches" means
+
+The number beside **Google Search Console** in the **Find New Prompts** menu counts Google searches that showed your site in the last 28 days and that no prompt covers yet. It is 20 at most, as a list takes up to 20 of them. Searches seen only a few times are left out.
 
 ## Start from your own keywords
 

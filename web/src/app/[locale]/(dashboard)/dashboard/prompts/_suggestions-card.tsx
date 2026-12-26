@@ -836,6 +836,7 @@ export function SuggestionsCard({
     `${t('from.all')}: ${t('from.allHint')}.`,
     ...(catalogReady ? [`${t('from.catalog')}: ${t('from.catalogHint')}.`] : []),
     t('from.dataHint'),
+    t('from.gscAbout'),
     ...(pickTabs.length > 0
       ? [`${t('from.picked')} ${catalogReady ? t('from.pickedHint') : t('from.pickedHintPages')}.`]
       : []),

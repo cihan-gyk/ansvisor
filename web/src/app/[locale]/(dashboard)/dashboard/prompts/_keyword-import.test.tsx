@@ -164,6 +164,23 @@ describe('KeywordImportDialog', () => {
     actions.writeKeywordGroups.mockResolvedValue({ ok: true });
   });
 
+  it('says how to paste several keywords, and still does once there is text', async () => {
+    await render();
+    const area = dialog().querySelector('textarea')!;
+    expect(area.placeholder.split('\n')).toHaveLength(3);
+    const hint = () => document.getElementById(area.getAttribute('aria-describedby')!)?.textContent;
+    expect(hint()).toBe('One keyword per line. Commas work too.');
+    paste('running shoes, trail shoes, flat feet');
+    expect(hint()).toBe('One keyword per line. Commas work too.');
+    expect(dialog().textContent).toContain('3 keywords ready to group');
+    await act(async () => button('Group keywords').click());
+    expect(actions.sendKeywordImportChunk).toHaveBeenCalledWith('imp1', 0, [
+      { text: 'running shoes', volume: null },
+      { text: 'trail shoes', volume: null },
+      { text: 'flat feet', volume: null },
+    ]);
+  });
+
   it('has a pasted list grouped, on Auto, and shows the groups with nothing written', async () => {
     await render();
     expect(dialog().textContent).toContain('Prompts from your keywords');

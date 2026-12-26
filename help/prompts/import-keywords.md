@@ -1,7 +1,7 @@
 ---
 title: Prompts from your own keywords
 route: /dashboard/prompts/suggestions
-keywords: [your own keywords, use my keywords, group keywords, keyword funnel stage, keyword topics, too many topics, new topics, pick stages, auto stage, untick group, import keywords, keyword file, keyword list, upload keywords, paste keywords, rank tracker export, search console queries, google ads keywords, keyword groups, keywords to prompts, write next, keyword import, review keywords, track keyword prompts]
+keywords: [your own keywords, commas between keywords, one keyword per line, paste several keywords, use my keywords, group keywords, keyword funnel stage, keyword topics, too many topics, new topics, pick stages, auto stage, untick group, import keywords, keyword file, keyword list, upload keywords, paste keywords, rank tracker export, search console queries, google ads keywords, keyword groups, keywords to prompts, write next, keyword import, review keywords, track keyword prompts]
 synonyms: [turn keywords into prompts, seo keywords to ai prompts, upload a csv of keywords, bring my keyword research, convert search terms to questions]
 plan: all
 updated: 2026-12-26
@@ -19,7 +19,13 @@ On the **Suggestions** tab of the **Prompts** page, open **Find New Prompts** an
 
 ## What list works
 
-A pasted list with one keyword a line, or a CSV, TSV, TXT or XLSX file, with up to 50,000 keywords. Ansvisor finds the keyword column by its name (Keyword, Query, Search term, Top queries) and a volume column if there is one (Volume, Search volume, Avg. monthly searches, Impressions, Clicks). Repeated keywords are merged. The window shows how many keywords it read, how many repeats it merged, and which column it ranks them by. Search numbers only ever come from your own file.
+Up to 50,000 keywords, pasted or in a CSV, TSV, TXT or XLSX file.
+
+**Paste a list**: one keyword per line, or several on a line with commas or semicolons between them. Put a keyword that has a comma of its own in quotes: "tents, 2 person". The window counts the keywords as you type.
+
+**A table or a file**: Ansvisor finds the keyword column by its name (Keyword, Query, Search term, Top queries) and a volume column if there is one (Volume, Search volume, Avg. monthly searches, Impressions, Clicks). To rank groups by searches, paste both columns with their headers.
+
+Repeated keywords are merged, and the window shows which column it ranks by. Search numbers only ever come from your own file.
 
 ## Funnel stage
 

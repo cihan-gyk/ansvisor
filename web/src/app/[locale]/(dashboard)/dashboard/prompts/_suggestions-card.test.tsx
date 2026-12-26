@@ -1140,6 +1140,28 @@ describe('SuggestionsCard — shopping questions from the catalog (ECOM-003)', (
     expect(actions.getSuggestionSourceCounts).toHaveBeenCalledWith('b1');
   });
 
+  it.each([
+    [1, '1 new search'],
+    [8, '8 new searches'],
+  ])('names Google Search Console, with %i as %s', async (n, label) => {
+    actions.getSuggestionSourceCounts.mockResolvedValue({
+      gsc: n,
+      ga: null,
+      fanout: null,
+      followUp: null,
+    });
+    const gsc = { ...off, configured: true, connected: true, mapped: true };
+    await show('', [], { ...store, gsc });
+    await act(async () =>
+      container
+        .querySelector<HTMLButtonElement>('[data-action="suggestions.findPrompts"]')!
+        .click(),
+    );
+    const row = document.body.querySelector<HTMLElement>('[data-source="gsc"]')!;
+    expect(row.getAttribute('role')).toBe('menuitem');
+    expect(row.textContent).toBe(`Google Search Console${label}`);
+  });
+
   it('brings ChatGPT fan-outs in as searched, with no stage to pick', async () => {
     actions.getSuggestionSourceCounts.mockResolvedValue({
       gsc: null,

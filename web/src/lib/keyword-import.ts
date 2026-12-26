@@ -4,7 +4,8 @@
  * Google Ads, to be grouped by topic and turned into prompts on the server.
  *
  * A file is CSV, TSV or plain text (one keyword a line), or a spreadsheet read
- * into cells by the dialog; pasted text is read as a file is. The keyword
+ * into cells by the dialog; pasted text is read as a file is, but for a plain
+ * list with several keywords on a line (readKeywordText). The keyword
  * column is found by its header (the names those exports use), else it is the
  * first column with no header; a volume column, when the header names one,
  * ranks the groups. Bytes are decoded here too: UTF-8, UTF-16 with its mark,
@@ -211,7 +212,43 @@ export function readKeywords(sheet: string[][]): KeywordFile {
   };
 }
 
-/** A text file's or a paste's keywords. */
+// ─── A pasted list ───────────────────────────────────────────────────────────
+
+/** Commas and semicolons, with the Arabic and Chinese/Japanese ones. */
+const SEPARATORS = ',;،؛，、；';
+/** A line's keywords: one in quotes whole, else what stands between separators. */
+const LIST_CELL = new RegExp(
+  `\\s*"((?:[^"]|"")*)"\\s*(?=[${SEPARATORS}]|$)|[^${SEPARATORS}]+`,
+  'g',
+);
+/** "1,000 piece puzzle", "2,5 mm wetsuit": a number's comma, with a word after it. */
+const NUMBER_COMMA = /(^|\D)(\d{1,3}(?:,\d{3})*,\d{1,3})(?=\s*[\p{L}%°"])/gu;
+/** Holds a number's comma while a line is split; a private-use character. */
+const HELD_COMMA = '\ue000';
+
+const listCells = (line: string): string[] =>
+  [
+    ...line
+      .replace(NUMBER_COMMA, (_, before: string, n: string) => before + n.replace(/,/g, HELD_COMMA))
+      .matchAll(LIST_CELL),
+  ]
+    .map((m) => (m[1]?.replace(/""/g, '"') ?? m[0]).replaceAll(HELD_COMMA, ',').trim())
+    .filter((c) => c !== '');
+
+/**
+ * A paste's keywords. A plain list may hold several on a line, between commas:
+ * read as a CSV, all but the first would be lost. One with a tab, a header
+ * naming a column, or a volume after a keyword ("tents,1200") is a table,
+ * and is read as a file is.
+ */
 export function readKeywordText(text: string): KeywordFile {
-  return readKeywords(keywordCells(text));
+  const table = readKeywords(keywordCells(text));
+  if (text.includes('\t') || table.keywordHeader !== null) return table;
+  const lines = text
+    .replace(/^\ufeff/, '')
+    .split(/\r\n|\r|\n/)
+    .map(listCells);
+  // A number before any keyword on its line ("501, trail shoes") is no volume.
+  if (lines.some((cells) => cells.slice(1).some((c) => parseVolume(c) !== null))) return table;
+  return readKeywords(lines.flat().map((c) => [c]));
 }
