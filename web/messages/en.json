@@ -18810,6 +18810,8 @@
       "copyAccessKey": "Access key",
       "copyCloudFrontFields": "Log fields to select",
       "cloudFrontSettings": "Firehose stream in {region}. Content encoding: GZIP. Buffer hints: {size} MiB, {interval} seconds. CloudFront output format: JSON.",
+      "copyAudience": "Audience",
+      "copyLogFilter": "Inclusion filter",
       "vercelFormat": "Format: JSON. Log sources: {sources}.",
       "done": "Done",
       "kinds": {
@@ -18847,6 +18849,11 @@
           "name": "AWS CloudFront",
           "what": "CloudFront sends your distribution's standard logs through Amazon Data Firehose to Ansvisor over HTTPS; only AI bots with a verified user agent and source IP are counted.",
           "cost": "AWS bills CloudFront log delivery and Firehose by volume. All incoming log records count toward the monthly raw-log cap, including requests that are not AI bots."
+        },
+        "google_cloud_pubsub": {
+          "name": "Google Cloud CDN",
+          "what": "A Cloud Logging sink sends your load balancer's AI bot requests through Pub/Sub to Ansvisor over HTTPS; only AI bots with a verified user agent and source IP are counted.",
+          "cost": "Google bills request logs and Pub/Sub by volume. The filter sends only requests that name an AI bot, so only those count toward the monthly raw-log cap."
         },
         "log_webhook": {
           "name": "Any server (webhook)",
@@ -18890,6 +18897,14 @@
           "In the AWS console, switch to US East (N. Virginia) and create an Amazon Data Firehose stream with Direct PUT as the source and HTTP endpoint as the destination.",
           "Paste the endpoint URL and access key below, set content encoding to GZIP and the buffer hints below, and choose an S3 bucket for failed deliveries.",
           "In CloudFront, open your distribution's Logging tab, add an Amazon Data Firehose destination and choose that stream. Set the output format to JSON and select the log fields below."
+        ],
+        "google_cloud_pubsub": [
+          "In Google Cloud, open Load balancing, edit your load balancer and turn on Enable logging, with a sample rate of 1, for each backend service. Backend buckets are logged already.",
+          "In Pub/Sub, create a topic and clear Add a default subscription.",
+          "In Logging, open Log Router and create a sink. Choose Pub/Sub topic as the destination, pick the topic, and paste the inclusion filter below.",
+          "In IAM & Admin, open Service Accounts and create a service account in the same project. It needs no roles.",
+          "Back in Pub/Sub, create a subscription on the topic. Set the delivery type to Push with the endpoint URL below, turn on Enable authentication, choose the service account and paste the audience below. If Google asks to grant a role, click Grant.",
+          "Under Expiration period choose Never expire, and under Retry policy choose exponential backoff. Then create the subscription."
         ],
         "log_webhook": [
           "In your log shipper (Vector, Fluent Bit, Logstash or your own script), add an HTTP output that POSTs to the endpoint below.",
@@ -27873,7 +27888,6 @@
           "payload": "Send to CMS as draft documents.",
           "directus": "Send to CMS as draft items.",
           "posthog": "Product usage signals next to AI Search opportunities.",
-          "google-cloud-cdn": "AI bot visits from your CDN logs.",
           "zapier": "Connect Ansvisor to thousands of apps."
         }
       },

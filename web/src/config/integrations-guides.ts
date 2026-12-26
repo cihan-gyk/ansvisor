@@ -27,6 +27,15 @@ export interface GuideIntegration {
   enterprise?: true;
 }
 
+/**
+ * The plan a card's integration starts at on Ansvisor Cloud, or null when
+ * every plan has it. The AI bot report its logs feed starts at Growth.
+ */
+export function guidePlan(item: GuideIntegration): 'growth' | 'enterprise' | null {
+  if (item.enterprise) return 'enterprise';
+  return item.href === BOT_LOGS ? 'growth' : null;
+}
+
 export const GUIDE_LINES = [
   'dashboards',
   'weeklyReport',
@@ -115,6 +124,13 @@ export const GUIDE_INTEGRATIONS: readonly GuideIntegration[] = [
   {
     key: 'aws-cloudfront',
     name: 'AWS CloudFront',
+    category: 'data',
+    line: 'botLogs',
+    href: BOT_LOGS,
+  },
+  {
+    key: 'google-cloud-cdn',
+    name: 'Google Cloud CDN',
     category: 'data',
     line: 'botLogs',
     href: BOT_LOGS,
@@ -268,6 +284,7 @@ export const SEARCH_WORDS: Readonly<Record<string, string>> = {
   'google-search-console': 'GSC',
   'google-analytics': 'GA4',
   'webhook-logs': 'Nginx Apache',
+  'google-cloud-cdn': 'GCP',
   'ansvisor-cli': 'terminal command line',
   'chrome-extension': 'browser Edge Brave',
 };

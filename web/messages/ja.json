@@ -18824,6 +18824,8 @@
       "copyAccessKey": "アクセスキー",
       "copyCloudFrontFields": "選択するログフィールド",
       "cloudFrontSettings": "Firehose ストリームは {region}。コンテンツエンコーディング: GZIP。バッファ: {size} MiB、{interval} 秒。CloudFront の出力形式: JSON。",
+      "copyAudience": "Audience（対象）",
+      "copyLogFilter": "包含フィルタ",
       "vercelFormat": "形式: JSON。ログソース: {sources}。",
       "done": "完了",
       "kinds": {
@@ -18861,6 +18863,11 @@
           "name": "AWS CloudFront",
           "what": "CloudFront はディストリビューションの標準ログを Amazon Data Firehose 経由で HTTPS により Ansvisor に送ります。ユーザーエージェントと送信元 IP が検証された AI ボットだけがカウントされます。",
           "cost": "CloudFront のログ配信と Firehose は AWS が量に応じて課金します。AI ボット以外のリクエストも含め、受信したすべてのログレコードが月間の生ログ上限に数えられます。"
+        },
+        "google_cloud_pubsub": {
+          "name": "Google Cloud CDN",
+          "what": "Cloud Logging のシンクが、ロードバランサへの AI ボットのリクエストを Pub/Sub 経由で HTTPS により Ansvisor に送ります。ユーザーエージェントと送信元 IP が検証された AI ボットだけがカウントされます。",
+          "cost": "リクエストログと Pub/Sub は Google が量に応じて課金します。フィルタは AI ボットを名乗るリクエストだけを送るため、月間の生ログ上限に数えられるのもそれだけです。"
         },
         "log_webhook": {
           "name": "任意のサーバー（Webhook）",
@@ -18904,6 +18911,14 @@
           "AWS コンソールで US East (N. Virginia) に切り替え、ソースを Direct PUT、送信先を HTTP endpoint にした Amazon Data Firehose ストリームを作成します。",
           "下のエンドポイント URL とアクセスキーを貼り付け、コンテンツエンコーディングを GZIP に、バッファを下の値に設定し、配信失敗時の S3 バケットを選びます。",
           "CloudFront でディストリビューションの Logging タブを開き、Amazon Data Firehose の送信先を追加してそのストリームを選びます。出力形式を JSON にし、下のログフィールドを選択します。"
+        ],
+        "google_cloud_pubsub": [
+          "Google Cloud で Load balancing を開いてロードバランサを編集し、各バックエンドサービスで Enable logging をオンにしてサンプルレートを 1 にします。バックエンドバケットは初めから記録されています。",
+          "Pub/Sub でトピックを作成し、Add a default subscription のチェックを外します。",
+          "Logging で Log Router を開き、シンクを作成します。宛先に Pub/Sub topic を選んでそのトピックを指定し、下の包含フィルタを貼り付けます。",
+          "IAM & Admin で Service Accounts を開き、同じプロジェクトにサービスアカウントを作成します。ロールは不要です。",
+          "Pub/Sub に戻り、そのトピックのサブスクリプションを作成します。配信タイプを Push にして下のエンドポイント URL を入力し、Enable authentication をオンにしてサービスアカウントを選び、下の Audience を貼り付けます。ロールの付与を求められたら Grant をクリックします。",
+          "Expiration period で Never expire を、Retry policy で指数バックオフを選び、サブスクリプションを作成します。"
         ],
         "log_webhook": [
           "ログシッパー（Vector、Fluent Bit、Logstash、または独自のスクリプト）で、以下のエンドポイントにPOSTするHTTP出力を追加します。",
@@ -27889,7 +27904,6 @@
           "payload": "Send to CMSで下書きドキュメントとして送信。",
           "directus": "Send to CMSで下書きアイテムとして送信。",
           "posthog": "プロダクト利用シグナルをAI Searchのオポチュニティと並べて表示。",
-          "google-cloud-cdn": "CDNログからのAIボット訪問。",
           "zapier": "Ansvisorを数千のアプリに連携。"
         }
       },

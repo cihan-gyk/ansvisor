@@ -143,6 +143,7 @@ describe('BotsSource', () => {
       netlifyDrain: null,
       akamaiStream: null,
       cloudFrontFirehose: null,
+      googleCloudPubSub: null,
     };
     createBotConnection.mockResolvedValue(created);
     const vercel = [...document.querySelectorAll('[role="radio"]')].find((r) =>
@@ -187,6 +188,7 @@ describe('BotsSource', () => {
         outputFormat: 'JSON',
         fields: ['timestamp(ms)', 'c-ip', 'cs(User-Agent)'],
       },
+      googleCloudPubSub: null,
     } satisfies NewBotConnection);
     const cloudFront = [...document.querySelectorAll('[role="radio"]')].find((r) =>
       r.textContent?.includes('AWS CloudFront'),
@@ -201,6 +203,46 @@ describe('BotsSource', () => {
     );
     const key = [...document.querySelectorAll('pre')].find((pre) => pre.textContent === 'abot_cf');
     expect(key?.closest('.ph-no-capture')).not.toBeNull();
+  });
+
+  it('shows the log filter, endpoint and audience for Google Cloud CDN (#2168)', async () => {
+    await render();
+    await act(async () => button('Connect')!.click());
+    expect(page()).toContain('Google bills request logs and Pub/Sub by volume');
+    const logFilter =
+      'resource.type="http_load_balancer"\nhttpRequest.userAgent:("GPTBot" OR "ClaudeBot")';
+    createBotConnection.mockResolvedValue({
+      connection: { id: 'g1', kind: 'google_cloud_pubsub', createdAt: 't', lastEventAt: null },
+      secret: 'abot_gcp',
+      endpoint: 'https://api.example/bots/ingest',
+      workerScript: null,
+      workerSecretName: null,
+      logpushJob: null,
+      vercelDrain: null,
+      fastlyLogFormat: null,
+      netlifyDrain: null,
+      akamaiStream: null,
+      cloudFrontFirehose: null,
+      googleCloudPubSub: {
+        endpoint: 'https://api.example/bots/ingest',
+        audience: 'abot_gcp',
+        logFilter,
+      },
+    } satisfies NewBotConnection);
+    const google = [...document.querySelectorAll('[role="radio"]')].find((r) =>
+      r.textContent?.includes('Google Cloud CDN'),
+    ) as HTMLElement;
+    await act(async () => google.click());
+    await act(async () => button('Create connection')!.click());
+    expect(createBotConnection).toHaveBeenCalledWith('b1', 'google_cloud_pubsub');
+    expect(page()).toContain('turn on Enable authentication');
+    const blocks = [...document.querySelectorAll('pre')];
+    expect(blocks.map((pre) => pre.textContent)).toEqual([
+      logFilter,
+      'https://api.example/bots/ingest',
+      'abot_gcp',
+    ]);
+    expect(blocks[2].closest('.ph-no-capture')).not.toBeNull();
   });
 
   // The server reads caps of 0 without an active plan (noPlan): the plan it was on decides.
@@ -263,6 +305,7 @@ describe('BotsSource', () => {
       netlifyDrain: null,
       akamaiStream: null,
       cloudFrontFirehose: null,
+      googleCloudPubSub: null,
     } satisfies NewBotConnection);
     getBotConnections.mockResolvedValue({ error: 'Server error: 502' });
     await act(async () => button('Create connection')!.click());
@@ -290,6 +333,7 @@ describe('BotsSource', () => {
       netlifyDrain: null,
       akamaiStream: null,
       cloudFrontFirehose: null,
+      googleCloudPubSub: null,
     } satisfies NewBotConnection);
     await act(async () => button('Create connection')!.click());
     expect(createBotConnection).toHaveBeenCalledWith('b1', 'cloudflare_worker');
@@ -317,6 +361,7 @@ describe('BotsSource', () => {
       netlifyDrain: null,
       akamaiStream: null,
       cloudFrontFirehose: null,
+      googleCloudPubSub: null,
     } satisfies NewBotConnection);
     const logpush = [...document.querySelectorAll('[role="radio"]')].find((r) =>
       r.textContent?.includes('Cloudflare Logpush'),
@@ -434,6 +479,7 @@ describe('BotsDialog: any server, by webhook or a log file (#2170)', () => {
       netlifyDrain: null,
       akamaiStream: null,
       cloudFrontFirehose: null,
+      googleCloudPubSub: null,
     } satisfies NewBotConnection);
     const webhook = [...document.querySelectorAll('[role="radio"]')].find((r) =>
       r.textContent?.includes('Any server (webhook)'),
@@ -474,6 +520,7 @@ describe('BotsDialog: any server, by webhook or a log file (#2170)', () => {
       },
       akamaiStream: null,
       cloudFrontFirehose: null,
+      googleCloudPubSub: null,
     } satisfies NewBotConnection);
     await act(async () => {
       root.render(

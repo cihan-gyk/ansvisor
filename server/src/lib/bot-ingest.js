@@ -38,6 +38,8 @@ export const CONNECTION_KINDS = [
   'akamai_datastream',
   // AWS CloudFront standard logs v2 through Amazon Data Firehose (#2166, 00700).
   'cloudfront_firehose',
+  // Google Cloud CDN's request logs through a Pub/Sub push subscription (#2168, 00729).
+  'google_cloud_pubsub',
   // A generic sender of JSON lines (#2170, 00492).
   'log_webhook',
 ];

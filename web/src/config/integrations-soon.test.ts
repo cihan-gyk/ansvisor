@@ -48,6 +48,7 @@ const LIVE = [
   'looker-studio',
   'akamai',
   'aws-cloudfront',
+  'google-cloud-cdn',
   'wordpress-plugin',
   'mcp',
   'dataforseo',

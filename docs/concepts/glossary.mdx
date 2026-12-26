@@ -11,7 +11,7 @@ Every definition below reflects how Ansvisor defines and measures the term in th
 The practice of earning mentions and citations inside direct AI answers rather than ranking only among traditional search results. AEO focuses on topical authority, citation-friendly content structure, and third-party validation. See [What is AEO?](/concepts/what-is-aeo).
 
 ### AI Bot Logs
-Verified requests from AI crawlers and user-fetch bots read from your CDN or server logs (such as Cloudflare, Vercel, Fastly, Netlify, Akamai, or a webhook/upload). Ansvisor verifies both the user agent and the operator's published IP range, then groups hits into **Training**, **Search index**, and **User fetch**. See [AI Traffic & Revenue](/guides/ai-traffic-analytics#ai-bots-reading-your-site).
+Verified requests from AI crawlers and user-fetch bots read from your CDN or server logs (such as Cloudflare, Vercel, Fastly, Netlify, Akamai, AWS CloudFront, Google Cloud CDN, or a webhook/upload). Ansvisor verifies both the user agent and the operator's published IP range, then groups hits into **Training**, **Search index**, and **User fetch**. See [AI Traffic & Revenue](/guides/ai-traffic-analytics#ai-bots-reading-your-site).
 
 ### AI Mode (Google AI Mode)
 Google's conversational search experience that returns a full synthesized answer naming brands and citing sources, often without traditional blue links above it. Ansvisor tracks Google AI Mode daily by country, US state, or city, since it can recommend different brands than AI Overviews for the same query. See [Track Google AI Mode](/guides/track-google-ai-mode).

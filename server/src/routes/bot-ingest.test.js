@@ -12,11 +12,12 @@ const connectionForSecret = vi.fn();
 const ingestBotRequests = vi.fn();
 const ingestLogFile = vi.fn();
 const logFileRead = vi.fn();
+const logFileHash = vi.fn(() => 'hash-1');
 vi.mock('../lib/bot-ingest.js', () => ({
   connectionForSecret: (...a) => connectionForSecret(...a),
   ingestBotRequests: (...a) => ingestBotRequests(...a),
   ingestLogFile: (...a) => ingestLogFile(...a),
-  logFileHash: () => 'hash-1',
+  logFileHash: (...a) => logFileHash(...a),
   logFileRead: (...a) => logFileRead(...a),
 }));
 vi.mock('../lib/logger.js', () => ({ logger: { warn: vi.fn(), error: vi.fn() } }));
@@ -211,6 +212,62 @@ describe('POST /bots/ingest', () => {
       connectionForSecret.mockResolvedValue({ id: 'c1', kind: 'cloudflare_worker' });
       const answer = await (await post('abot_x', { requests: [] })).json();
       expect(answer).not.toHaveProperty('requestId');
+    });
+  });
+
+  describe('Google Cloud CDN through a Pub/Sub push subscription (#2168)', () => {
+    const connection = { id: 'g1', organizationId: 'o1', kind: 'google_cloud_pubsub' };
+    const part = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
+    const token = (aud) =>
+      `${part({ alg: 'RS256', typ: 'JWT' })}.${part({ aud, iss: 'https://accounts.google.com' })}.c2ln`;
+    const entry = {
+      logName: 'projects/example-project/logs/requests',
+      insertId: 'i1',
+      timestamp: new Date().toISOString(),
+      httpRequest: {
+        userAgent: 'GPTBot/1.2',
+        remoteIp: '20.171.206.9',
+        requestUrl: 'https://acme.example/menu',
+        status: 200,
+      },
+    };
+    const push = (over = {}) => ({
+      message: { data: Buffer.from(JSON.stringify(entry)).toString('base64'), messageId: '1' },
+      subscription: 'projects/example-project/subscriptions/ansvisor',
+      ...over,
+    });
+
+    it("finds the connection by the token's audience and reads the entry", async () => {
+      connectionForSecret.mockResolvedValue(connection);
+      const res = await post(token('abot_gcp'), push());
+      expect(res.status).toBe(200);
+      expect(connectionForSecret).toHaveBeenCalledWith('abot_gcp');
+      const [, , parsed] = ingestLogFile.mock.calls[0];
+      expect(parsed.records).toBe(1);
+      expect(parsed.requests[0]).toMatchObject({ url: 'https://acme.example/menu', status: 200 });
+    });
+
+    it('claims a second try of the same message under the same key', async () => {
+      connectionForSecret.mockResolvedValue(connection);
+      logFileHash.mockClear();
+      await post(token('abot_gcp'), push());
+      await post(token('abot_gcp'), push({ deliveryAttempt: 2 }));
+      const [[first], [second]] = logFileHash.mock.calls;
+      expect(second).toEqual(first);
+    });
+
+    it("answers 200 to a message it can't read, so Pub/Sub doesn't send it for days", async () => {
+      connectionForSecret.mockResolvedValue(connection);
+      const res = await post(token('abot_gcp'), { message: { data: 'bm9wZQ==', messageId: '2' } });
+      expect(res.status).toBe(200);
+      expect(await res.json()).toMatchObject({ stored: 0, records: 0 });
+    });
+
+    it('refuses a token without a secret as its audience', async () => {
+      connectionForSecret.mockResolvedValue(null);
+      expect((await post(token('https://api.example/bots/ingest'), push())).status).toBe(401);
+      expect(senderSecret(`Bearer ${token(['abot_a', 'abot_b'])}`)).not.toMatch(/^abot_/);
+      expect(senderSecret('Bearer a.b.c')).toBe('a.b.c');
     });
   });
 

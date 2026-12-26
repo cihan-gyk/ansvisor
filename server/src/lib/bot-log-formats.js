@@ -27,6 +27,12 @@
  *     is Firehose's envelope, { requestId, timestamp, records: [{ data }] },
  *     each record's data a base64 chunk of CloudFront JSON lines with the
  *     fields in CLOUDFRONT_LOG_FIELDS (bot-sender-setup.js).
+ *   * Google Cloud CDN (google_cloud_pubsub, #2168): the load balancer's
+ *     request logs, sent by a Cloud Logging sink to a Pub/Sub topic whose push
+ *     subscription posts one LogEntry a request. The body is Pub/Sub's
+ *     envelope, { message: { data, messageId, … }, subscription }, data being
+ *     the LogEntry's JSON in base64; or the LogEntry itself, when the
+ *     subscription has payload unwrapping on.
  *   * An uploaded access log (log_upload, #2170, #3456): the combined log
  *     format (Apache's and nginx's default), the common log format, IIS W3C
  *     extended logs (`#Fields:` header), Caddy JSON access logs, or the same
@@ -552,6 +558,58 @@ export async function readCloudFrontBody(text) {
   return { records: lines.length, requests };
 }
 
+/**
+ * The Cloud Logging entry a Pub/Sub push holds (#2168), wrapped in Pub/Sub's
+ * envelope or not, with the message's id; null when there is none to read.
+ */
+function pubSubLogEntry(text) {
+  try {
+    const body = JSON.parse(text);
+    const { message } = body ?? {};
+    const entry =
+      typeof message?.data === 'string'
+        ? JSON.parse(Buffer.from(message.data, 'base64').toString('utf8'))
+        : body;
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return null;
+    return { entry, messageId: message?.messageId };
+  } catch {
+    return null;
+  }
+}
+
+/** HttpRequest.remoteIp without the port it may carry: "1.2.3.4:80", "[2001:db8::1]:443". */
+function withoutPort(ip) {
+  if (typeof ip !== 'string') return ip;
+  return /^\[([^\]]+)\](?::\d+)?$/.exec(ip)?.[1] ?? /^([\d.]+):\d+$/.exec(ip)?.[1] ?? ip;
+}
+
+/**
+ * Google Cloud CDN through a Pub/Sub push subscription (#2168): one LogEntry
+ * a request. A message that isn't a request log reads as no requests rather
+ * than an error: Pub/Sub sends again whatever isn't answered with a success.
+ */
+export function readGoogleCloudBody(text) {
+  const entry = pubSubLogEntry(text)?.entry;
+  if (!entry) return { records: 0, requests: [] };
+  const http = entry.httpRequest;
+  const at = typeof entry.timestamp === 'string' ? isoTime(entry.timestamp) : undefined;
+  if (!http || typeof http !== 'object' || at === undefined) return { records: 1, requests: [] };
+  return {
+    records: 1,
+    requests: [
+      {
+        userAgent: http.userAgent,
+        ip: withoutPort(http.remoteIp),
+        url: http.requestUrl,
+        status: http.status,
+        at,
+        // The load balancer's log names no country.
+        country: null,
+      },
+    ],
+  };
+}
+
 const READERS = {
   cloudflare_worker: readWorkerBody,
   cloudflare_logpush: readLogpushBody,
@@ -561,6 +619,7 @@ const READERS = {
   netlify_log_drain: readNetlifyBody,
   akamai_datastream: readAkamaiBody,
   cloudfront_firehose: readCloudFrontBody,
+  google_cloud_pubsub: readGoogleCloudBody,
   log_upload: readUploadBody,
 };
 
@@ -569,4 +628,22 @@ export async function readSenderBody(kind, buffer) {
   const read = READERS[kind];
   if (!read) return { records: 0, requests: [] };
   return read(await bodyText(buffer));
+}
+
+/**
+ * What tells one delivery from another, for the file hash that keeps a resent
+ * one from being counted twice. A log file is its own bytes. A Pub/Sub push
+ * isn't: the envelope can change between tries (deliveryAttempt), and Logging
+ * may publish an entry twice under two message ids. So it is the entry's log,
+ * time and insertId, which Cloud Logging itself tells duplicates by, or else
+ * the message's id.
+ */
+export function deliveryBytes(kind, buffer) {
+  if (kind !== 'google_cloud_pubsub' || !Buffer.isBuffer(buffer)) return buffer;
+  const read = pubSubLogEntry(buffer.toString('utf8'));
+  const { logName, timestamp, insertId } = read?.entry ?? {};
+  if (insertId && timestamp) {
+    return Buffer.from(JSON.stringify(['entry', logName ?? null, timestamp, insertId]));
+  }
+  return read?.messageId ? Buffer.from(JSON.stringify(['message', read.messageId])) : buffer;
 }

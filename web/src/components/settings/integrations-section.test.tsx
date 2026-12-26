@@ -818,6 +818,11 @@ describe('IntegrationsSection Built in and Coming soon', () => {
       '/dashboard/traffic?tab=bots',
     );
     expect(card('okta').textContent).toContain('Enterprise plan');
+    // The AI bot report comes with Growth: only Starter reads the plan on a log source.
+    expect(card('google-cloud-cdn').querySelector('a')!.getAttribute('href')).toBe(
+      '/dashboard/traffic?tab=bots',
+    );
+    expect(card('google-cloud-cdn').textContent).not.toContain('Growth plan');
     await act(async () => filter('builders').click());
     expect(
       [...container.querySelectorAll<HTMLElement>('[data-built-in]')].map((b) => b.dataset.builtIn),
@@ -826,6 +831,19 @@ describe('IntegrationsSection Built in and Coming soon', () => {
     await act(async () => (card('bolt') as HTMLButtonElement).click());
     expect(document.querySelector('[data-ai-builder="bolt"]')).not.toBeNull();
     expect(new URL(window.location.href).searchParams.get('integration')).toBe('bolt');
+  });
+
+  it('says on Starter that AI bot logs need Growth, and never on a self-hosted server', async () => {
+    const card = () => container.querySelector('[data-built-in="google-cloud-cdn"]')!;
+    plan.ownPlanId = 'starter';
+    await render();
+    expect(card().textContent).toContain('Growth plan');
+    await act(async () => root.unmount());
+    root = createRoot(container);
+    plan.isCloud = false;
+    await render();
+    expect(card().textContent).not.toContain('Growth plan');
+    plan.ownPlanId = 'growth';
   });
 
   it('searches every card from any tab, by name or by what it covers, and says when none matches', async () => {

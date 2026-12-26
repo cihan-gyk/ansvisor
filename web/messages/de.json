@@ -18835,6 +18835,8 @@
       "copyAccessKey": "Zugriffsschlüssel",
       "copyCloudFrontFields": "Auszuwählende Logfelder",
       "cloudFrontSettings": "Firehose-Stream in {region}. Inhaltskodierung: GZIP. Puffer: {size} MiB, {interval} Sekunden. CloudFront-Ausgabeformat: JSON.",
+      "copyAudience": "Audience (Zielgruppe)",
+      "copyLogFilter": "Einschlussfilter",
       "vercelFormat": "Format: JSON. Protokollquellen: {sources}.",
       "done": "Fertig",
       "kinds": {
@@ -18872,6 +18874,11 @@
           "name": "AWS CloudFront",
           "what": "CloudFront sendet die Standard-Logs Ihrer Distribution über Amazon Data Firehose per HTTPS an Ansvisor; gezählt werden nur KI-Bots mit verifiziertem User-Agent und verifizierter Quell-IP.",
           "cost": "AWS berechnet CloudFront-Logzustellung und Firehose nach Volumen. Alle eingehenden Logeinträge zählen zum monatlichen Rohlog-Limit, auch Anfragen, die keine KI-Bots sind."
+        },
+        "google_cloud_pubsub": {
+          "name": "Google Cloud CDN",
+          "what": "Eine Cloud-Logging-Senke sendet die KI-Bot-Anfragen an Ihren Load Balancer über Pub/Sub per HTTPS an Ansvisor; gezählt werden nur KI-Bots mit verifiziertem User-Agent und verifizierter Quell-IP.",
+          "cost": "Google berechnet Anfragelogs und Pub/Sub nach Volumen. Der Filter sendet nur Anfragen, die einen KI-Bot nennen, daher zählen nur diese zum monatlichen Rohlog-Limit."
         },
         "log_webhook": {
           "name": "Beliebiger Server (Webhook)",
@@ -18915,6 +18922,14 @@
           "Wechseln Sie in der AWS-Konsole zu US East (N. Virginia) und erstellen Sie einen Amazon-Data-Firehose-Stream mit Direct PUT als Quelle und HTTP-Endpunkt als Ziel.",
           "Fügen Sie die Endpunkt-URL und den Zugriffsschlüssel unten ein, setzen Sie die Inhaltskodierung auf GZIP und die Puffer-Werte unten, und wählen Sie einen S3-Bucket für fehlgeschlagene Zustellungen.",
           "Öffnen Sie in CloudFront den Tab „Logging“ Ihrer Distribution, fügen Sie ein Amazon-Data-Firehose-Ziel hinzu und wählen Sie diesen Stream. Setzen Sie das Ausgabeformat auf JSON und wählen Sie die Logfelder unten aus."
+        ],
+        "google_cloud_pubsub": [
+          "Öffnen Sie in Google Cloud „Load balancing“, bearbeiten Sie Ihren Load Balancer und aktivieren Sie für jeden Backend-Dienst „Enable logging“ mit der Abtastrate 1. Backend-Buckets werden bereits protokolliert.",
+          "Erstellen Sie in Pub/Sub ein Thema (Topic) und deaktivieren Sie „Add a default subscription“.",
+          "Öffnen Sie in Logging den „Log Router“ und erstellen Sie eine Senke (Sink). Wählen Sie „Pub/Sub topic“ als Ziel und Ihr Thema aus und fügen Sie den Einschlussfilter unten ein.",
+          "Öffnen Sie unter „IAM & Admin“ die „Service Accounts“ und erstellen Sie ein Dienstkonto im selben Projekt. Es braucht keine Rollen.",
+          "Erstellen Sie in Pub/Sub ein Abo (Subscription) für das Thema. Wählen Sie „Push“ als Zustellungsart mit der Endpunkt-URL unten, aktivieren Sie „Enable authentication“, wählen Sie das Dienstkonto und fügen Sie die Audience unten ein. Wenn Google eine Rolle zuweisen möchte, klicken Sie auf „Grant“.",
+          "Wählen Sie unter „Expiration period“ die Option „Never expire“ und unter „Retry policy“ den exponentiellen Backoff. Erstellen Sie dann das Abo."
         ],
         "log_webhook": [
           "Fügen Sie in Ihrem Log-Shipper (Vector, Fluent Bit, Logstash oder Ihrem eigenen Skript) eine HTTP-Ausgabe hinzu, die per POST an den unten stehenden Endpunkt sendet.",
@@ -27900,7 +27915,6 @@
           "payload": "Als Entwurfsdokumente an CMS senden.",
           "directus": "Als Entwurfselemente an CMS senden.",
           "posthog": "Produktnutzungssignale neben KI-Search-Chancen.",
-          "google-cloud-cdn": "Besuche von KI-Bots aus Ihren CDN-Protokollen.",
           "zapier": "Ansvisor mit Tausenden Apps verbinden."
         }
       },

@@ -31,7 +31,7 @@ Each store, such as **Shopify** (once it’s open to your workspace), **WooComme
 
 ## More tools
 
-**More tools** lists what is set up somewhere else. **Open the guide** goes to our docs: **Looker Studio**, **Tableau**, **Power BI**, **Grafana**, **GitHub Actions** and **Screaming Frog**. **Set up** goes to the page in Ansvisor: **Cloudflare**, **Vercel**, **Fastly**, **Netlify**, **Akamai** and **AWS CloudFront** to AI Traffic's bots, **Okta**, **Microsoft Entra ID** and **Google Workspace** to your team, **Splunk**, **Datadog** and **Elastic** to the activity log. The last two groups come with Enterprise.
+**More tools** lists what is set up somewhere else. **Open the guide** goes to our docs: **Looker Studio**, **Tableau**, **Power BI**, **Grafana**, **GitHub Actions** and **Screaming Frog**. **Set up** goes to the page in Ansvisor: **Cloudflare**, **Vercel**, **Fastly**, **Netlify**, **Akamai**, **AWS CloudFront** and **Google Cloud CDN** to AI Traffic's bots, **Okta**, **Microsoft Entra ID** and **Google Workspace** to your team, **Splunk**, **Datadog** and **Elastic** to the activity log. The bot logs come with Growth and above, the last two groups with Enterprise.
 
 ## Tools you run yourself
 

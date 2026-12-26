@@ -18835,6 +18835,8 @@
       "copyAccessKey": "Clé d'accès",
       "copyCloudFrontFields": "Champs de journal à sélectionner",
       "cloudFrontSettings": "Flux Firehose dans {region}. Encodage du contenu : GZIP. Tampon : {size} Mio, {interval} secondes. Format de sortie CloudFront : JSON.",
+      "copyAudience": "Audience",
+      "copyLogFilter": "Filtre d'inclusion",
       "vercelFormat": "Format : JSON. Sources de logs : {sources}.",
       "done": "Terminé",
       "kinds": {
@@ -18872,6 +18874,11 @@
           "name": "AWS CloudFront",
           "what": "CloudFront envoie les journaux standard de votre distribution à Ansvisor en HTTPS via Amazon Data Firehose ; seuls les bots IA dont l'agent utilisateur et l'IP source sont vérifiés sont comptés.",
           "cost": "AWS facture la livraison des journaux CloudFront et Firehose au volume. Tous les enregistrements reçus comptent dans le plafond mensuel de journaux bruts, y compris les requêtes qui ne viennent pas de bots IA."
+        },
+        "google_cloud_pubsub": {
+          "name": "Google Cloud CDN",
+          "what": "Un récepteur Cloud Logging envoie à Ansvisor en HTTPS, via Pub/Sub, les requêtes de bots IA reçues par votre équilibreur de charge ; seuls les bots IA dont l'agent utilisateur et l'IP source sont vérifiés sont comptés.",
+          "cost": "Google facture les journaux de requêtes et Pub/Sub au volume. Le filtre n'envoie que les requêtes qui nomment un bot IA ; seules celles-ci comptent dans le plafond mensuel de journaux bruts."
         },
         "log_webhook": {
           "name": "N'importe quel serveur (webhook)",
@@ -18915,6 +18922,14 @@
           "Dans la console AWS, passez sur US East (N. Virginia) et créez un flux Amazon Data Firehose avec Direct PUT comme source et HTTP endpoint comme destination.",
           "Collez l'URL du point de terminaison et la clé d'accès ci-dessous, réglez l'encodage du contenu sur GZIP et le tampon comme ci-dessous, puis choisissez un compartiment S3 pour les livraisons échouées.",
           "Dans CloudFront, ouvrez l'onglet Logging de votre distribution, ajoutez une destination Amazon Data Firehose et choisissez ce flux. Réglez le format de sortie sur JSON et sélectionnez les champs de journal ci-dessous."
+        ],
+        "google_cloud_pubsub": [
+          "Dans Google Cloud, ouvrez Load balancing, modifiez votre équilibreur de charge et activez Enable logging, avec un taux d'échantillonnage de 1, pour chaque service de backend. Les buckets de backend sont déjà journalisés.",
+          "Dans Pub/Sub, créez un sujet (topic) et décochez Add a default subscription.",
+          "Dans Logging, ouvrez Log Router et créez un récepteur (sink). Choisissez Pub/Sub topic comme destination, sélectionnez le sujet et collez le filtre d'inclusion ci-dessous.",
+          "Dans IAM & Admin, ouvrez Service Accounts et créez un compte de service dans le même projet. Il n'a besoin d'aucun rôle.",
+          "De retour dans Pub/Sub, créez un abonnement au sujet. Choisissez Push comme type de distribution avec l'URL du point de terminaison ci-dessous, activez Enable authentication, choisissez le compte de service et collez l'audience ci-dessous. Si Google vous propose d'attribuer un rôle, cliquez sur Grant.",
+          "Sous Expiration period, choisissez Never expire et, sous Retry policy, l'intervalle exponentiel. Créez ensuite l'abonnement."
         ],
         "log_webhook": [
           "Dans votre collecteur de journaux (Vector, Fluent Bit, Logstash ou votre propre script), ajoutez une sortie HTTP qui effectue un POST vers le point de terminaison ci-dessous.",
@@ -27900,7 +27915,6 @@
           "payload": "Envoyer au CMS en brouillons de documents.",
           "directus": "Envoyer au CMS en brouillons d'éléments.",
           "posthog": "Signaux d'usage produit à côté des opportunités AI Search.",
-          "google-cloud-cdn": "Visites de robots IA issues de vos logs CDN.",
           "zapier": "Connectez Ansvisor à des milliers d'apps."
         }
       },

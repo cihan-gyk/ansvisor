@@ -18806,6 +18806,8 @@
       "copyAccessKey": "액세스 키",
       "copyCloudFrontFields": "선택할 로그 필드",
       "cloudFrontSettings": "{region}의 Firehose 스트림. 콘텐츠 인코딩: GZIP. 버퍼: {size} MiB, {interval}초. CloudFront 출력 형식: JSON.",
+      "copyAudience": "Audience(대상)",
+      "copyLogFilter": "포함 필터",
       "vercelFormat": "형식: JSON. 로그 소스: {sources}.",
       "done": "완료",
       "kinds": {
@@ -18843,6 +18845,11 @@
           "name": "AWS CloudFront",
           "what": "CloudFront가 배포의 표준 로그를 Amazon Data Firehose를 통해 HTTPS로 Ansvisor에 보냅니다. 사용자 에이전트와 출발지 IP가 검증된 AI 봇만 집계됩니다.",
           "cost": "AWS는 CloudFront 로그 전송과 Firehose를 사용량에 따라 청구합니다. AI 봇이 아닌 요청을 포함해 들어오는 모든 로그 레코드가 월간 원시 로그 한도에 포함됩니다."
+        },
+        "google_cloud_pubsub": {
+          "name": "Google Cloud CDN",
+          "what": "Cloud Logging 싱크가 부하 분산기에 들어온 AI 봇 요청을 Pub/Sub를 통해 HTTPS로 Ansvisor에 보냅니다. 사용자 에이전트와 출발지 IP가 검증된 AI 봇만 집계됩니다.",
+          "cost": "Google은 요청 로그와 Pub/Sub를 사용량에 따라 청구합니다. 필터는 AI 봇 이름이 있는 요청만 보내므로 그 요청만 월간 원시 로그 한도에 포함됩니다."
         },
         "log_webhook": {
           "name": "모든 서버(웹훅)",
@@ -18886,6 +18893,14 @@
           "AWS 콘솔에서 US East (N. Virginia)로 전환하고 소스는 Direct PUT, 대상은 HTTP endpoint인 Amazon Data Firehose 스트림을 만듭니다.",
           "아래 엔드포인트 URL과 액세스 키를 붙여 넣고, 콘텐츠 인코딩을 GZIP으로, 버퍼를 아래 값으로 설정한 뒤 전송 실패용 S3 버킷을 선택합니다.",
           "CloudFront에서 배포의 Logging 탭을 열고 Amazon Data Firehose 대상을 추가해 그 스트림을 선택합니다. 출력 형식을 JSON으로 설정하고 아래 로그 필드를 선택합니다."
+        ],
+        "google_cloud_pubsub": [
+          "Google Cloud에서 Load balancing을 열고 부하 분산기를 수정해 각 백엔드 서비스의 Enable logging을 켜고 샘플링 비율을 1로 설정합니다. 백엔드 버킷은 이미 로깅됩니다.",
+          "Pub/Sub에서 주제(topic)를 만들고 Add a default subscription을 선택 해제합니다.",
+          "Logging에서 Log Router를 열고 싱크를 만듭니다. 대상으로 Pub/Sub topic을 선택해 해당 주제를 지정하고 아래 포함 필터를 붙여 넣습니다.",
+          "IAM & Admin에서 Service Accounts를 열고 같은 프로젝트에 서비스 계정을 만듭니다. 역할은 필요 없습니다.",
+          "Pub/Sub로 돌아가 주제의 구독을 만듭니다. 전송 유형을 Push로 하고 아래 엔드포인트 URL을 입력한 뒤 Enable authentication을 켜고 서비스 계정을 선택해 아래 Audience를 붙여 넣습니다. Google이 역할 부여를 요청하면 Grant를 클릭합니다.",
+          "Expiration period에서 Never expire를, Retry policy에서 지수 백오프를 선택한 다음 구독을 만듭니다."
         ],
         "log_webhook": [
           "로그 전달 도구(Vector, Fluent Bit, Logstash 또는 자체 스크립트)에서 아래 엔드포인트로 POST 요청을 보내는 HTTP 출력을 추가하세요.",
@@ -27871,7 +27886,6 @@
           "payload": "CMS로 전송: 초안 문서.",
           "directus": "CMS로 전송: 초안 항목.",
           "posthog": "제품 사용 신호를 AI Search 기회와 함께 확인.",
-          "google-cloud-cdn": "CDN 로그에서 확인하는 AI 봇 방문.",
           "zapier": "Ansvisor를 수천 개의 앱과 연결."
         }
       },

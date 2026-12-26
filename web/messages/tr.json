@@ -18823,6 +18823,8 @@
       "copyAccessKey": "Erişim anahtarı",
       "copyCloudFrontFields": "Seçilecek log alanları",
       "cloudFrontSettings": "Firehose akışı {region} bölgesinde. İçerik kodlaması: GZIP. Arabellek ayarları: {size} MiB, {interval} saniye. CloudFront çıktı biçimi: JSON.",
+      "copyAudience": "Audience (hedef kitle)",
+      "copyLogFilter": "Dahil etme filtresi (inclusion filter)",
       "vercelFormat": "Biçim: JSON. Günlük kaynakları: {sources}.",
       "done": "Bitti",
       "kinds": {
@@ -18860,6 +18862,11 @@
           "name": "AWS CloudFront",
           "what": "CloudFront, dağıtımınızın standart loglarını Amazon Data Firehose üzerinden HTTPS ile Ansvisor'a gönderir; yalnızca kullanıcı aracısı ve kaynak IP'si doğrulanan AI botları sayılır.",
           "cost": "AWS, CloudFront log teslimatını ve Firehose'u hacme göre ücretlendirir. Gelen tüm log kayıtları, AI botu olmayan istekler dahil, aylık ham log sınırına sayılır."
+        },
+        "google_cloud_pubsub": {
+          "name": "Google Cloud CDN",
+          "what": "Bir Cloud Logging havuzu (sink), yük dengeleyicinize gelen AI botu isteklerini Pub/Sub üzerinden HTTPS ile Ansvisor'a gönderir; yalnızca kullanıcı aracısı ve kaynak IP'si doğrulanan AI botları sayılır.",
+          "cost": "Google, istek loglarını ve Pub/Sub'ı hacme göre ücretlendirir. Filtre yalnızca bir AI botunun adını taşıyan istekleri gönderir; aylık ham log sınırına da yalnızca bunlar sayılır."
         },
         "log_webhook": {
           "name": "Herhangi bir sunucu (webhook)",
@@ -18903,6 +18910,14 @@
           "AWS konsolunda US East (N. Virginia) bölgesine geçin ve kaynağı Direct PUT, hedefi HTTP endpoint olan bir Amazon Data Firehose akışı oluşturun.",
           "Aşağıdaki endpoint URL'sini ve erişim anahtarını yapıştırın, içerik kodlamasını GZIP yapın, aşağıdaki arabellek ayarlarını girin ve başarısız teslimatlar için bir S3 klasörü seçin.",
           "CloudFront'ta dağıtımınızın Logging sekmesini açın, Amazon Data Firehose hedefi ekleyip bu akışı seçin. Çıktı biçimini JSON yapın ve aşağıdaki log alanlarını seçin."
+        ],
+        "google_cloud_pubsub": [
+          "Google Cloud'da Load balancing sayfasını açın, yük dengeleyicinizi düzenleyin ve her backend service için Enable logging'i örnekleme oranı 1 olacak şekilde açın. Backend bucket'lar zaten loglanır.",
+          "Pub/Sub'da bir konu (topic) oluşturun ve Add a default subscription işaretini kaldırın.",
+          "Logging'de Log Router'ı açıp bir sink oluşturun. Hedef olarak Pub/Sub topic'i ve oluşturduğunuz konuyu seçin, aşağıdaki dahil etme filtresini yapıştırın.",
+          "IAM & Admin'de Service Accounts'u açın ve aynı projede bir hizmet hesabı oluşturun. Hiçbir role ihtiyacı yoktur.",
+          "Pub/Sub'a dönüp konu için bir abonelik (subscription) oluşturun. Teslimat türünü Push yapıp aşağıdaki uç nokta URL'sini girin, Enable authentication'ı açın, hizmet hesabını seçin ve aşağıdaki Audience değerini yapıştırın. Google bir rol vermenizi isterse Grant'e tıklayın.",
+          "Expiration period altında Never expire'ı, Retry policy altında exponential backoff'u seçin. Ardından aboneliği oluşturun."
         ],
         "log_webhook": [
           "Günlük ileticinizde (Vector, Fluent Bit, Logstash veya kendi betiğiniz), aşağıdaki uç noktaya POST isteği gönderen bir HTTP çıktısı ekleyin.",
@@ -27888,7 +27903,6 @@
           "payload": "CMS'e taslak belge olarak gönderin.",
           "directus": "CMS'e taslak öğe olarak gönderin.",
           "posthog": "AI Search fırsatlarının yanında ürün kullanım sinyalleri.",
-          "google-cloud-cdn": "CDN günlüklerinizden AI botu ziyaretleri.",
           "zapier": "Ansvisor'ı binlerce uygulamaya bağlayın."
         }
       },
