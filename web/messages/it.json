@@ -18137,7 +18137,37 @@
         "you": "Tua",
         "volume": "{volume} al mese"
       },
+      "intro": {
+        "title": "Aggiungi FAQ alle tue pagine",
+        "why": "Le pagine che rispondono alle domande degli acquirenti danno all’IA qualcosa da citare.",
+        "hide": "Nascondi",
+        "pick": {
+          "title": "Scegli le tue pagine",
+          "text": "Inizia da quelle senza FAQ."
+        },
+        "approve": {
+          "title": "Approva le domande",
+          "text": "Suggeriamo ciò che i tuoi acquirenti chiedono a Google e all’IA."
+        },
+        "send": {
+          "title": "Invia o scarica",
+          "text": "Le risposte arrivano sul tuo sito come bozza, oppure le scarichi."
+        }
+      },
       "pages": {
+        "title": "{count, plural, one {# pagina} other {# pagine}} su {site}",
+        "titleNoSite": "{count, plural, one {# pagina} other {# pagine}} sul tuo sito",
+        "fromCatalog": "Le tue pagine di prodotto, categoria e servizio, dalla tua sitemap e dal tuo catalogo prodotti",
+        "fromSite": "Le tue pagine di prodotto, categoria e servizio, dalla tua sitemap",
+        "withoutFaq": "{count, plural, =0 {nessuna senza FAQ} one {# non ha FAQ} other {# non hanno FAQ}}",
+        "noFaqSoFar": "finora {count, number} senza FAQ, {unread, number} non ancora controllate",
+        "unreadLabel": "Informazioni sulle pagine non ancora controllate",
+        "unreadHint": "Ansvisor apre ogni pagina quando compare qui sullo schermo e conta le domande a cui risponde già. Non viene usata l’IA.",
+        "sitemapOf": "La tua sitemap contiene circa {listed, number} indirizzi e Ansvisor ne conserva {kept, number}. Se manca una pagina, usa Aggiungi indirizzo.",
+        "sitemapMore": "Ansvisor conserva {kept, number} indirizzi della tua sitemap, che ne contiene altri. Se manca una pagina, usa Aggiungi indirizzo.",
+        "noneYet": "Finora nessuna pagina senza FAQ. Le pagine vengono controllate mentre scorri Tutte.",
+        "notChecked": "Non ancora controllata",
+        "noFaqYet": "Ancora nessuna FAQ",
         "selectAll": "Seleziona tutte le pagine mostrate",
         "filter": "Tipo di pagina",
         "search": "Cerca pagine",
@@ -18150,12 +18180,9 @@
         "noFaq": "Nessuna FAQ",
         "existing": "{count, plural, one {Ha # domanda} other {Ha # domande}}",
         "results": "Risultati",
-        "range": "{from}–{to} di {total}",
-        "previous": "Precedente",
-        "next": "Successiva",
         "picked": "{count, plural, one {# pagina selezionata} other {# pagine selezionate}}",
-        "each": "Per ogni pagina vengono preparate {chosen} domande e {spares} di riserva",
-        "most": "Al massimo {max} pagine alla volta",
+        "each": "{chosen} domande per pagina, {spares} di riserva · nulla arriva sul tuo sito finché non lo invii",
+        "most": "È il massimo per volta. Suggerisci domande per queste, poi scegline altre.",
         "suggest": "Suggerisci domande"
       },
       "questions": {

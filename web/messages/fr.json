@@ -18141,7 +18141,37 @@
         "you": "La vôtre",
         "volume": "{volume} par mois"
       },
+      "intro": {
+        "title": "Ajoutez des FAQ à vos propres pages",
+        "why": "Les pages qui répondent aux questions des acheteurs donnent à l’IA de quoi citer.",
+        "hide": "Masquer",
+        "pick": {
+          "title": "Choisissez vos pages",
+          "text": "Commencez par celles qui n’ont pas de FAQ."
+        },
+        "approve": {
+          "title": "Approuvez les questions",
+          "text": "Nous suggérons ce que vos acheteurs demandent à Google et à l’IA."
+        },
+        "send": {
+          "title": "Envoyez ou téléchargez",
+          "text": "Les réponses arrivent sur votre site en brouillon, ou vous les téléchargez."
+        }
+      },
       "pages": {
+        "title": "{count, plural, one {# page} other {# pages}} sur {site}",
+        "titleNoSite": "{count, plural, one {# page} other {# pages}} sur votre site",
+        "fromCatalog": "Vos propres pages de produits, de catégories et de services, issues de votre sitemap et de votre catalogue de produits",
+        "fromSite": "Vos propres pages de produits, de catégories et de services, issues de votre sitemap",
+        "withoutFaq": "{count, plural, =0 {aucune sans FAQ} one {# n’a pas de FAQ} other {# n’ont pas de FAQ}}",
+        "noFaqSoFar": "{count, number} sans FAQ pour l’instant, {unread, number} pas encore vérifiées",
+        "unreadLabel": "À propos des pages pas encore vérifiées",
+        "unreadHint": "Ansvisor ouvre chaque page lorsqu’elle apparaît ici à l’écran et compte les questions auxquelles elle répond déjà. Cela n’utilise pas d’IA.",
+        "sitemapOf": "Votre sitemap contient environ {listed, number} adresses et Ansvisor en conserve {kept, number}. S’il manque une page, utilisez Ajouter une adresse.",
+        "sitemapMore": "Ansvisor conserve {kept, number} adresses de votre sitemap, qui en contient davantage. S’il manque une page, utilisez Ajouter une adresse.",
+        "noneYet": "Aucune page sans FAQ trouvée pour l’instant. Les pages sont vérifiées à mesure que vous parcourez Toutes.",
+        "notChecked": "Pas encore vérifiée",
+        "noFaqYet": "Pas encore de FAQ",
         "selectAll": "Sélectionner toutes les pages affichées",
         "filter": "Type de page",
         "search": "Rechercher des pages",
@@ -18154,12 +18184,9 @@
         "noFaq": "Pas de FAQ",
         "existing": "{count, plural, one {A # question} other {A # questions}}",
         "results": "Résultats",
-        "range": "{from}–{to} sur {total}",
-        "previous": "Précédent",
-        "next": "Suivant",
         "picked": "{count, plural, one {# page sélectionnée} other {# pages sélectionnées}}",
-        "each": "{chosen} questions et {spares} de réserve sont préparées pour chaque page",
-        "most": "{max} pages au maximum à la fois",
+        "each": "{chosen} questions par page, {spares} de réserve · rien n’arrive sur votre site avant que vous l’envoyiez",
+        "most": "C’est le maximum à la fois. Suggérez des questions pour celles-ci, puis choisissez-en d’autres.",
         "suggest": "Suggérer des questions"
       },
       "questions": {

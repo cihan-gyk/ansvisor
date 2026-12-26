@@ -216,6 +216,42 @@ export async function sitemapPages(brandId, { db = supabaseAdmin } = {}) {
 }
 
 /**
+ * What a brand's kept sitemap addresses leave out: { kept, listed } when its
+ * sitemap holds more than them (`listed` null when it wasn't read to its
+ * end), or null when they are all of it, or none was read yet.
+ *
+ * @param {string} brandId
+ */
+export async function sitemapNote(brandId, { db = supabaseAdmin } = {}) {
+  const { data, error } = await db
+    .from('site_sitemap_reads')
+    .select('has_more, listed')
+    .eq('brand_id', brandId)
+    .maybeSingle();
+  if (error) throw new Error(`sitemap read note: ${error.message}`);
+  if (data && !data.has_more) return null;
+  const { count, error: failed } = await db
+    .from('site_sitemap_urls')
+    .select('url', { count: 'exact', head: true })
+    .eq('brand_id', brandId);
+  if (failed) throw new Error(`sitemap urls count: ${failed.message}`);
+  // Read last before the note was kept (00732): a full list is a cut one.
+  if (!data && (count ?? 0) < MAX_SITEMAP_URLS) return null;
+  return { kept: count ?? 0, listed: data?.listed ?? null };
+}
+
+/** Keeps how the sitemap's read went (site_sitemap_reads). */
+async function writeSitemapNote(brandId, { more, listed }, stamp) {
+  const { error } = await supabaseAdmin
+    .from('site_sitemap_reads')
+    .upsert(
+      { brand_id: brandId, has_more: more, listed, read_at: stamp },
+      { onConflict: 'brand_id' },
+    );
+  if (error) throw new Error(error.message);
+}
+
+/**
  * Keeps the sitemap's addresses (site_sitemap_urls): writes this read's and
  * drops the ones it no longer lists. A sitemap that couldn't be read leaves
  * the last list as it was.
@@ -314,31 +350,66 @@ export async function fetchSitemap(url, opts = {}) {
   }
 }
 
-/** Page entries from the site's sitemaps, following one level of sitemap index. */
-async function readSitemaps(domain) {
-  const robots = await fetchDirect(`https://${domain}/robots.txt`, { kind: 'robots' });
+/** Whether a sitemap was cut at the most that is read of one: its closing tag is missing. */
+const cutShort = (xml) =>
+  Buffer.byteLength(xml) >= SITEMAP_MAX_BYTES - 4 &&
+  !/<\/(?:[\w.-]+:)?(?:urlset|sitemapindex)>/i.test(xml.slice(-2000));
+
+/**
+ * Page entries from the site's sitemaps, following one level of sitemap
+ * index, MAX_SITEMAP_URLS at most. `more`: they list others, left out here;
+ * `listed`: how many they list, known only when every file was read whole.
+ *
+ * @param {string} domain
+ * @param {{ direct?: typeof fetchDirect, read?: typeof fetchSitemap }} [opts] for tests
+ */
+export async function readSitemaps(domain, { direct = fetchDirect, read = fetchSitemap } = {}) {
+  const robots = await direct(`https://${domain}/robots.txt`, { kind: 'robots' });
   let queue = robots.ok ? robotsSitemaps(robots.body) : [];
-  if (!queue.length)
-    queue = [`https://${domain}/sitemap.xml`, `https://${domain}/sitemap_index.xml`];
+  const guessed = [`https://${domain}/sitemap.xml`, `https://${domain}/sitemap_index.xml`];
+  if (!queue.length) queue = [...guessed];
 
   const urls = [];
   const seen = new Set();
   let children = 0;
+  // A declared file left unread says there may be more; one that failed, only
+  // that the total isn't known.
+  let unread = false;
+  let missed = false;
   while (queue.length && urls.length < MAX_SITEMAP_URLS) {
     const next = queue.shift();
     if (seen.has(next)) continue;
     seen.add(next);
-    const xml = await fetchSitemap(next);
-    if (!xml) continue;
+    const xml = await read(next);
+    if (!xml) {
+      if (!guessed.includes(next)) missed = true;
+      continue;
+    }
+    if (cutShort(xml)) unread = true;
     const parsed = parseSitemap(xml);
     urls.push(...parsed.urls);
     for (const child of parsed.sitemaps) {
-      if (children >= MAX_CHILD_SITEMAPS) break;
+      if (seen.has(child)) continue;
+      if (children >= MAX_CHILD_SITEMAPS) {
+        unread = true;
+        break;
+      }
       children += 1;
       queue.push(child);
     }
   }
-  return urls.slice(0, MAX_SITEMAP_URLS);
+  if (queue.some((url) => !seen.has(url) && !guessed.includes(url))) unread = true;
+  // Two files often list the same pages: each counts once.
+  const pages = new Map();
+  for (const u of urls) {
+    const page = normalizePageUrl(u.loc, domain);
+    if (page && !pages.has(page)) pages.set(page, u);
+  }
+  return {
+    urls: [...pages.values()].slice(0, MAX_SITEMAP_URLS),
+    more: unread || pages.size > MAX_SITEMAP_URLS,
+    listed: unread || missed ? null : pages.size,
+  };
 }
 
 /** Read one page's head: directly, then through Scrape.do if the direct request was blocked. */
@@ -373,7 +444,7 @@ export async function refreshSitePages(brandId) {
 
   const now = Date.now();
   const since = new Date(now - WINDOW_DAYS * 86_400_000);
-  const [sitemap, gaRes, citeRes, existingRes] = await Promise.all([
+  const [{ urls: sitemap, more, listed }, gaRes, citeRes, existingRes] = await Promise.all([
     readSitemaps(domain),
     supabaseAdmin.rpc('brand_landing_page_sessions', {
       p_brand_id: brandId,
@@ -403,6 +474,7 @@ export async function refreshSitePages(brandId) {
   const stamp = new Date(now).toISOString();
   const sitemapUrls = sitemapRows(sitemap, domain);
   await writeSitemapUrls(brandId, sitemapUrls, stamp);
+  if (sitemapUrls.length) await writeSitemapNote(brandId, { more, listed }, stamp);
   if (selected.length) {
     const { error } = await supabaseAdmin.from('site_pages').upsert(
       selected.map((p) => ({ brand_id: brandId, ...p, updated_at: stamp })),
@@ -443,6 +515,7 @@ export async function refreshSitePages(brandId) {
       domain,
       sitemapUrls: sitemap.length,
       sitemapKept: sitemapUrls.length,
+      sitemapMore: more,
       pages: selected.length,
       dropped: dropped.length,
       read: stale.length,

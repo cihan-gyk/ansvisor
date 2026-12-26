@@ -18135,7 +18135,37 @@
         "you": "Suya",
         "volume": "{volume} al mes"
       },
+      "intro": {
+        "title": "Añada FAQ a sus propias páginas",
+        "why": "Las páginas que responden a las preguntas de los compradores dan a la IA algo que citar.",
+        "hide": "Ocultar",
+        "pick": {
+          "title": "Elija sus páginas",
+          "text": "Empiece por las que no tienen FAQ."
+        },
+        "approve": {
+          "title": "Apruebe las preguntas",
+          "text": "Sugerimos lo que sus compradores preguntan a Google y a la IA."
+        },
+        "send": {
+          "title": "Envíe o descargue",
+          "text": "Las respuestas llegan a su sitio como borrador, o puede descargarlas."
+        }
+      },
       "pages": {
+        "title": "{count, plural, one {# página} other {# páginas}} en {site}",
+        "titleNoSite": "{count, plural, one {# página} other {# páginas}} en su sitio",
+        "fromCatalog": "Sus propias páginas de producto, categoría y servicio, de su sitemap y su catálogo de productos",
+        "fromSite": "Sus propias páginas de producto, categoría y servicio, de su sitemap",
+        "withoutFaq": "{count, plural, =0 {ninguna sin FAQ} one {# no tiene FAQ} other {# no tienen FAQ}}",
+        "noFaqSoFar": "{count, number} sin FAQ hasta ahora, {unread, number} aún sin revisar",
+        "unreadLabel": "Sobre las páginas aún sin revisar",
+        "unreadHint": "Ansvisor abre cada página cuando aparece aquí en pantalla y cuenta las preguntas que ya responde. Esto no usa IA.",
+        "sitemapOf": "Su sitemap contiene unas {listed, number} direcciones y Ansvisor guarda {kept, number} de ellas. Si falta una página, use Añadir dirección.",
+        "sitemapMore": "Ansvisor guarda {kept, number} direcciones de su sitemap, y su sitemap contiene más. Si falta una página, use Añadir dirección.",
+        "noneYet": "Hasta ahora no se ha encontrado ninguna página sin FAQ. Las páginas se revisan a medida que se desplaza por Todas.",
+        "notChecked": "Aún sin revisar",
+        "noFaqYet": "Aún sin FAQ",
         "selectAll": "Seleccionar todas las páginas mostradas",
         "filter": "Tipo de página",
         "search": "Buscar páginas",
@@ -18148,12 +18178,9 @@
         "noFaq": "Sin FAQ",
         "existing": "{count, plural, one {Tiene # pregunta} other {Tiene # preguntas}}",
         "results": "Resultados",
-        "range": "{from}–{to} de {total}",
-        "previous": "Anterior",
-        "next": "Siguiente",
         "picked": "{count, plural, one {# página seleccionada} other {# páginas seleccionadas}}",
-        "each": "Se preparan {chosen} preguntas y {spares} de reserva para cada página",
-        "most": "{max} páginas como máximo a la vez",
+        "each": "{chosen} preguntas por página, {spares} de reserva · nada llega a su sitio hasta que lo envíe",
+        "most": "Es el máximo a la vez. Sugiera preguntas para estas y luego elija más.",
         "suggest": "Sugerir preguntas"
       },
       "questions": {

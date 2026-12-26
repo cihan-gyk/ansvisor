@@ -18129,7 +18129,37 @@
         "you": "Sizin sorunuz",
         "volume": "ayda {volume}"
       },
+      "intro": {
+        "title": "Kendi sayfalarınıza SSS ekleyin",
+        "why": "Alıcıların sorularını yanıtlayan sayfalar, yapay zekaya alıntılayacak bir şey verir.",
+        "hide": "Gizle",
+        "pick": {
+          "title": "Sayfalarınızı seçin",
+          "text": "SSS'si olmayanlardan başlayın."
+        },
+        "approve": {
+          "title": "Soruları onaylayın",
+          "text": "Alıcılarınızın Google'a ve yapay zekaya sorduklarını öneririz."
+        },
+        "send": {
+          "title": "Gönderin veya indirin",
+          "text": "Yanıtlar sitenize taslak olarak gider ya da indirirsiniz."
+        }
+      },
       "pages": {
+        "title": "{site} sitesinde {count, plural, one {# sayfa} other {# sayfa}}",
+        "titleNoSite": "Sitenizde {count, plural, one {# sayfa} other {# sayfa}}",
+        "fromCatalog": "Site haritanızdan ve ürün kataloğunuzdan gelen kendi ürün, kategori ve hizmet sayfalarınız",
+        "fromSite": "Site haritanızdan gelen kendi ürün, kategori ve hizmet sayfalarınız",
+        "withoutFaq": "{count, plural, =0 {SSS'siz sayfa yok} one {# sayfada SSS yok} other {# sayfada SSS yok}}",
+        "noFaqSoFar": "şu ana kadar {count, number} sayfada SSS yok, {unread, number} sayfaya henüz bakılmadı",
+        "unreadLabel": "Henüz bakılmayan sayfalar hakkında",
+        "unreadHint": "Ansvisor, bu listede ekrana gelen her sayfayı açar ve sayfanın zaten yanıtladığı soruları sayar. Bunun için yapay zeka kullanılmaz.",
+        "sitemapOf": "Site haritanızda yaklaşık {listed, number} adres var, Ansvisor bunların {kept, number} tanesini tutuyor. Burada olmayan bir sayfa için Adres ekle'yi kullanın.",
+        "sitemapMore": "Ansvisor site haritanızdan {kept, number} adres tutuyor, haritanızda daha fazlası var. Burada olmayan bir sayfa için Adres ekle'yi kullanın.",
+        "noneYet": "Şu ana kadar SSS'si olmayan sayfa bulunmadı. Tümü listesinde ilerledikçe sayfalara bakılır.",
+        "notChecked": "Henüz bakılmadı",
+        "noFaqYet": "Henüz SSS yok",
         "selectAll": "Görünen tüm sayfaları seç",
         "filter": "Sayfa türü",
         "search": "Sayfa ara",
@@ -18142,12 +18172,9 @@
         "noFaq": "SSS yok",
         "existing": "{count, plural, one {# soru var} other {# soru var}}",
         "results": "Sonuç",
-        "range": "{total} içinden {from}–{to}",
-        "previous": "Önceki",
-        "next": "Sonraki",
         "picked": "{count, plural, one {# sayfa seçili} other {# sayfa seçili}}",
-        "each": "Her sayfa için {chosen} soru ve {spares} yedek hazırlanır",
-        "most": "Tek seferde en fazla {max} sayfa",
+        "each": "Her biri için {chosen} soru, {spares} yedek · siz gönderene kadar sitenize hiçbir şey gitmez",
+        "most": "Tek seferde en fazla bu kadar. Önce bunlar için soru önerin, sonra yenilerini seçin.",
         "suggest": "Soru öner"
       },
       "questions": {

@@ -18112,7 +18112,37 @@
         "you": "내 질문",
         "volume": "월 {volume}회"
       },
+      "intro": {
+        "title": "내 페이지에 FAQ 추가",
+        "why": "구매자의 질문에 답하는 페이지는 AI가 인용할 거리를 제공합니다.",
+        "hide": "숨기기",
+        "pick": {
+          "title": "페이지 선택",
+          "text": "FAQ가 없는 페이지부터 시작하세요."
+        },
+        "approve": {
+          "title": "질문 승인",
+          "text": "구매자가 Google과 AI에 묻는 질문을 제안합니다."
+        },
+        "send": {
+          "title": "전송 또는 다운로드",
+          "text": "답변을 사이트에 초안으로 보내거나 다운로드하세요."
+        }
+      },
       "pages": {
+        "title": "{site}의 페이지 {count, plural, other {#개}}",
+        "titleNoSite": "내 사이트의 페이지 {count, plural, other {#개}}",
+        "fromCatalog": "사이트맵과 제품 카탈로그에서 가져온 내 제품, 카테고리, 서비스 페이지",
+        "fromSite": "사이트맵에서 가져온 내 제품, 카테고리, 서비스 페이지",
+        "withoutFaq": "{count, plural, =0 {FAQ 없는 페이지가 없음} other {FAQ 없는 페이지 #개}}",
+        "noFaqSoFar": "지금까지 FAQ 없는 페이지 {count, number}개, 아직 확인하지 않은 페이지 {unread, number}개",
+        "unreadLabel": "아직 확인하지 않은 페이지 안내",
+        "unreadHint": "Ansvisor는 이 목록에서 화면에 보이는 페이지를 열어 이미 답변하고 있는 질문 수를 셉니다. AI는 사용하지 않습니다.",
+        "sitemapOf": "사이트맵에 주소가 약 {listed, number}개 있으며, Ansvisor는 그중 {kept, number}개를 보관합니다. 여기에 없는 페이지는 주소 추가를 이용하세요.",
+        "sitemapMore": "Ansvisor는 사이트맵의 주소 {kept, number}개를 보관하며, 사이트맵에는 더 많은 주소가 있습니다. 여기에 없는 페이지는 주소 추가를 이용하세요.",
+        "noneYet": "아직 FAQ 없는 페이지를 찾지 못했습니다. 전체 목록을 스크롤하면 페이지가 확인됩니다.",
+        "notChecked": "아직 확인하지 않음",
+        "noFaqYet": "아직 FAQ 없음",
         "selectAll": "표시된 페이지 모두 선택",
         "filter": "페이지 유형",
         "search": "페이지 검색",
@@ -18125,12 +18155,9 @@
         "noFaq": "FAQ 없음",
         "existing": "{count, plural, other {질문 #개 있음}}",
         "results": "결과",
-        "range": "{total}개 중 {from}–{to}",
-        "previous": "이전",
-        "next": "다음",
         "picked": "{count, plural, other {페이지 #개 선택됨}}",
-        "each": "페이지마다 질문 {chosen}개와 예비 {spares}개를 준비합니다",
-        "most": "한 번에 최대 {max}페이지",
+        "each": "페이지마다 질문 {chosen}개, 예비 {spares}개 · 전송하기 전에는 사이트에 아무것도 반영되지 않습니다",
+        "most": "한 번에 선택할 수 있는 최대치입니다. 먼저 이 페이지의 질문을 제안받은 다음 더 선택하세요.",
         "suggest": "질문 제안"
       },
       "questions": {

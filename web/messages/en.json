@@ -17520,7 +17520,37 @@
         "you": "Yours",
         "volume": "{volume} a month"
       },
+      "intro": {
+        "title": "Add FAQs to your own pages",
+        "why": "Pages that answer buyers' questions give AI something to quote.",
+        "hide": "Hide",
+        "pick": {
+          "title": "Pick your pages",
+          "text": "Start with the ones that have no FAQ."
+        },
+        "approve": {
+          "title": "Approve the questions",
+          "text": "We suggest what your buyers ask Google and AI."
+        },
+        "send": {
+          "title": "Send or download",
+          "text": "Answers go to your site as a draft, or download them."
+        }
+      },
       "pages": {
+        "title": "{count, plural, one {# page} other {# pages}} on {site}",
+        "titleNoSite": "{count, plural, one {# page} other {# pages}} on your site",
+        "fromCatalog": "Your own product, category and service pages, from your sitemap and product catalog",
+        "fromSite": "Your own product, category and service pages, from your sitemap",
+        "withoutFaq": "{count, plural, =0 {none without a FAQ} one {# has no FAQ} other {# have no FAQ}}",
+        "noFaqSoFar": "{count, number} without a FAQ so far, {unread, number} not checked yet",
+        "unreadLabel": "About pages not checked yet",
+        "unreadHint": "Ansvisor opens each page as it comes on screen here and counts the questions it already answers. This uses no AI.",
+        "sitemapOf": "Your sitemap lists about {listed, number} addresses, and Ansvisor keeps {kept, number} of them. Use Add address for a page that isn't here.",
+        "sitemapMore": "Ansvisor keeps {kept, number} addresses from your sitemap, and your sitemap has more. Use Add address for a page that isn't here.",
+        "noneYet": "No page without a FAQ found so far. Pages are checked as you scroll through All.",
+        "notChecked": "Not checked yet",
+        "noFaqYet": "No FAQ yet",
         "selectAll": "Select every page shown",
         "filter": "Page type",
         "search": "Search pages",
@@ -17533,12 +17563,9 @@
         "noFaq": "No FAQ",
         "existing": "{count, plural, one {Has # question} other {Has # questions}}",
         "results": "Results",
-        "range": "{from}–{to} of {total}",
-        "previous": "Previous",
-        "next": "Next",
         "picked": "{count, plural, one {# page selected} other {# pages selected}}",
-        "each": "{chosen} questions and {spares} spares are prepared for each page",
-        "most": "{max} pages at most at once",
+        "each": "{chosen} questions each, {spares} spares · nothing goes to your site until you send it",
+        "most": "That's the most at once. Suggest questions for these, then pick more.",
         "suggest": "Suggest questions"
       },
       "questions": {

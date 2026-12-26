@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { assertBrandAccess } from '../lib/access.js';
-import { FaqsError, PAGE_SIZE, PAGE_TYPES } from '../lib/faqs/page-list.js';
+import { CHECK_SIZE, FaqsError, PAGE_SIZES, PAGE_TYPES } from '../lib/faqs/page-list.js';
 import {
   MAX_PAGES,
   addPage,
@@ -28,7 +28,11 @@ import { MAX_FACT_CHARS } from '../lib/faqs/answer.js';
 import { MAX_ANSWER_CHARS, MAX_QUESTION_CHARS } from '../lib/faqs/text.js';
 import { wakeFaqWorker } from '../lib/faqs/worker.js';
 import { PlanLimitError } from '../lib/plan-guard.js';
-import { contentFaqEditLimiter, contentFaqRunLimiter } from '../middleware/rate-limiter.js';
+import {
+  contentFaqCheckLimiter,
+  contentFaqEditLimiter,
+  contentFaqRunLimiter,
+} from '../middleware/rate-limiter.js';
 import { assertWriter } from './catalog.js';
 
 /**
@@ -37,8 +41,9 @@ import { assertWriter } from './catalog.js';
  * managers change. What takes long runs in the background (worker.js): these
  * answer at once and `status` says where it stands.
  *
- *   - GET  /api/content-faqs/pages?brandId&type&search&offset: the pages to
- *     pick from, each with where its FAQs stand;
+ *   - GET  /api/content-faqs/pages?brandId&type&faq=none&search&offset&pageSize:
+ *     the pages to pick from, each with where its FAQs stand, and how many
+ *     there are of each kind;
  *   - POST /api/content-faqs/pages { brandId, url, type? }: an address added;
  *   - POST /api/content-faqs/pages/check { brandId, urls }: how many
  *     questions these pages answer already, read live, no AI;
@@ -107,7 +112,14 @@ const listQuery = z.object({
   brandId,
   type: pageType.optional(),
   search: z.string().max(200).optional().default(''),
-  offset: z.coerce.number().int().min(0).max(100_000).optional().default(0),
+  /** 'none': only the pages known to have no FAQ. */
+  faq: z.enum(['none']).optional(),
+  offset: z.coerce.number().int().min(0).max(1_000_000).optional().default(0),
+  pageSize: z.coerce
+    .number()
+    .refine((n) => PAGE_SIZES.includes(n))
+    .optional()
+    .default(PAGE_SIZES[0]),
 });
 
 router.get(
@@ -116,8 +128,10 @@ router.get(
     await assertBrandAccess(input.brandId, req.user.id);
     return pagesWithState(input.brandId, {
       type: input.type ?? null,
+      noFaq: input.faq === 'none',
       search: input.search,
       offset: input.offset,
+      pageSize: input.pageSize,
     });
   }),
 );
@@ -134,11 +148,11 @@ router.post(
   }),
 );
 
-const checkBody = z.object({ brandId, urls: z.array(pageUrl).min(1).max(PAGE_SIZE) }).strict();
+const checkBody = z.object({ brandId, urls: z.array(pageUrl).min(1).max(CHECK_SIZE) }).strict();
 
 router.post(
   '/pages/check',
-  contentFaqRunLimiter,
+  contentFaqCheckLimiter,
   handle(checkBody, 'body', 'check pages', async (input, req) => {
     await assertWriter(input.brandId, req.user.id, MAY);
     return { counts: await countQuestions(input.brandId, input.urls) };

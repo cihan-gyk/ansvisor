@@ -18131,7 +18131,37 @@
         "you": "Twoje",
         "volume": "{volume} miesięcznie"
       },
+      "intro": {
+        "title": "Dodaj FAQ do własnych stron",
+        "why": "Strony, które odpowiadają na pytania kupujących, dają AI coś do zacytowania.",
+        "hide": "Ukryj",
+        "pick": {
+          "title": "Wybierz strony",
+          "text": "Zacznij od tych bez FAQ."
+        },
+        "approve": {
+          "title": "Zatwierdź pytania",
+          "text": "Podpowiadamy, o co Twoi kupujący pytają Google i AI."
+        },
+        "send": {
+          "title": "Wyślij lub pobierz",
+          "text": "Odpowiedzi trafią do Twojej witryny jako wersja robocza albo je pobierzesz."
+        }
+      },
       "pages": {
+        "title": "{count, plural, one {# strona} few {# strony} many {# stron} other {# strony}} w witrynie {site}",
+        "titleNoSite": "{count, plural, one {# strona} few {# strony} many {# stron} other {# strony}} w Twojej witrynie",
+        "fromCatalog": "Twoje własne strony produktów, kategorii i usług, z mapy witryny i katalogu produktów",
+        "fromSite": "Twoje własne strony produktów, kategorii i usług, z mapy witryny",
+        "withoutFaq": "{count, plural, =0 {żadnej bez FAQ} one {# nie ma FAQ} few {# nie mają FAQ} many {# nie ma FAQ} other {# nie ma FAQ}}",
+        "noFaqSoFar": "bez FAQ jak dotąd: {count, number}, jeszcze niesprawdzone: {unread, number}",
+        "unreadLabel": "O stronach jeszcze niesprawdzonych",
+        "unreadHint": "Ansvisor otwiera każdą stronę, gdy pojawia się tu na ekranie, i liczy pytania, na które już odpowiada. Nie używa do tego AI.",
+        "sitemapOf": "Twoja mapa witryny zawiera około {listed, number} adresów, a Ansvisor przechowuje {kept, number} z nich. Jeśli brakuje tu strony, użyj opcji Dodaj adres.",
+        "sitemapMore": "Liczba adresów z mapy witryny, które przechowuje Ansvisor: {kept, number}. Mapa zawiera ich więcej. Jeśli brakuje tu strony, użyj opcji Dodaj adres.",
+        "noneYet": "Jak dotąd nie znaleziono strony bez FAQ. Strony są sprawdzane podczas przewijania listy Wszystkie.",
+        "notChecked": "Jeszcze niesprawdzona",
+        "noFaqYet": "Jeszcze bez FAQ",
         "selectAll": "Zaznacz wszystkie widoczne strony",
         "filter": "Typ strony",
         "search": "Szukaj stron",
@@ -18144,12 +18174,9 @@
         "noFaq": "Brak FAQ",
         "existing": "{count, plural, one {Ma # pytanie} few {Ma # pytania} many {Ma # pytań} other {Ma # pytania}}",
         "results": "Wyniki",
-        "range": "{from}–{to} z {total}",
-        "previous": "Poprzednia",
-        "next": "Następna",
         "picked": "{count, plural, one {Wybrano # stronę} few {Wybrano # strony} many {Wybrano # stron} other {Wybrano # strony}}",
-        "each": "Pytania na każdą stronę: {chosen}, a do tego zapasowe: {spares}",
-        "most": "Najwięcej stron naraz: {max}",
+        "each": "Pytania na stronę: {chosen}, zapasowe: {spares} · nic nie trafi do Twojej witryny, dopóki tego nie wyślesz",
+        "most": "To maksimum na raz. Zaproponuj pytania dla tych stron, a potem wybierz kolejne.",
         "suggest": "Zaproponuj pytania"
       },
       "questions": {

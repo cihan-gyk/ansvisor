@@ -25,15 +25,18 @@ import { PAGE_SIZE_OPTIONS, parsePageSize } from '@/lib/page-size';
 
 /**
  * Rows per page, remembered in this browser under `storageKey`. Starts at
- * PAGE_SIZE when nothing (or nothing valid) is stored.
+ * `initial` when nothing (or nothing valid) is stored.
  */
-export function usePageSize(storageKey: string): [number, (size: number) => void] {
+export function usePageSize(
+  storageKey: string,
+  initial: number = PAGE_SIZE,
+): [number, (size: number) => void] {
   const [size, setSize] = useState<number>(() => {
-    if (typeof window === 'undefined') return PAGE_SIZE;
+    if (typeof window === 'undefined') return initial;
     try {
-      return parsePageSize(window.localStorage.getItem(storageKey)) ?? PAGE_SIZE;
+      return parsePageSize(window.localStorage.getItem(storageKey)) ?? initial;
     } catch {
-      return PAGE_SIZE;
+      return initial;
     }
   });
   const choose = useCallback(
@@ -112,16 +115,18 @@ export function TablePager({
       data-slot="table-pager"
       data-start={start}
       data-total={allRows}
-      className="flex items-center justify-between border-t px-4 py-3"
+      className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t px-4 py-3"
     >
-      <span className="text-xs text-muted-foreground tabular-nums">
+      <span className="text-xs whitespace-nowrap text-muted-foreground tabular-nums">
         {/* Strings, so the numbers read exactly as before (no grouping). */}
         {t('range', { start: String(start + 1), end: String(end), total: String(total) })}
       </span>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         {sizes && (
           <>
-            <span className="text-xs text-muted-foreground">{t('rowsPerPage')}</span>
+            <span className="text-xs whitespace-nowrap text-muted-foreground">
+              {t('rowsPerPage')}
+            </span>
             <Select
               value={String(pageSize)}
               onValueChange={(v) => {
@@ -143,27 +148,29 @@ export function TablePager({
             </Select>
           </>
         )}
-        <Button
-          variant="outline"
-          size="sm"
-          className="h-7 px-3 text-xs"
-          disabled={page === 0}
-          onClick={() => onPage(page - 1)}
-        >
-          {t('previous')}
-        </Button>
-        <span className="text-xs text-muted-foreground tabular-nums">
-          {page + 1} / {totalPages}
-        </span>
-        <Button
-          variant="outline"
-          size="sm"
-          className="h-7 px-3 text-xs"
-          disabled={page >= totalPages - 1}
-          onClick={() => onPage(page + 1)}
-        >
-          {t('next')}
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-7 px-3 text-xs"
+            disabled={page === 0}
+            onClick={() => onPage(page - 1)}
+          >
+            {t('previous')}
+          </Button>
+          <span className="text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+            {page + 1} / {totalPages}
+          </span>
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-7 px-3 text-xs"
+            disabled={page >= totalPages - 1}
+            onClick={() => onPage(page + 1)}
+          >
+            {t('next')}
+          </Button>
+        </div>
       </div>
     </div>
   );

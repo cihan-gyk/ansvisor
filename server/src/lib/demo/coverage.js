@@ -125,6 +125,8 @@ export const SKIPPED = {
     "The nightly engine's queue of findings not yet raised as actions: no page reads it, and the engine never runs for a demo brand.",
   action_task_runs:
     "The audit trail of the agent's tool runs on a task: no page reads it, and no agent runs for a demo brand.",
+  site_sitemap_reads:
+    "Whether a brand's sitemap lists more pages than are kept (00732), written with them from the live site: a demo brand's sitemap is never read, so its page list has nothing left out to say.",
   site_sitemap_urls:
     "Every page address a brand's sitemap lists (00581), written when the page inventory refreshes from the live site: a demo brand's site_pages are built, and with no sitemap past them it keeps none.",
   signal_runs:
