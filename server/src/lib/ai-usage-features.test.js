@@ -1,7 +1,10 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('../config/supabase.js', () => ({ default: {} }));
+const { AI_USAGE_FEATURES } = await import('./plan-guard.js');
 
 /**
  * Every feature the server holds an AI call for (reserveAiBudget) is one
@@ -43,5 +46,12 @@ describe('AI usage features', () => {
     );
     const names = allowed();
     expect(found.filter((h) => !names.has(h.feature))).toEqual([]);
+  });
+
+  it('all count on the usage meter, and nothing else does', () => {
+    const metered = Object.values(AI_USAGE_FEATURES)
+      .flat()
+      .filter((f) => f !== 'other');
+    expect(metered.sort()).toEqual([...allowed()].sort());
   });
 });

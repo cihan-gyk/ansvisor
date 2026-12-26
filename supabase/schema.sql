@@ -101467,11 +101467,11 @@ notify pgrst, 'reload schema';
 --
 -- Schema only. The check allows every value 00532's did and one more, so
 -- every row passes it: added NOT VALID, with no scan of the table under its
--- lock, as 00532 did.
+-- lock, and no wait for the lock past 3 seconds, as 00532 did.
 
+set lock_timeout = '3s';
 alter table public.prompt_improve_usage
-  drop constraint if exists prompt_improve_usage_feature_check;
-alter table public.prompt_improve_usage
+  drop constraint if exists prompt_improve_usage_feature_check,
   add constraint prompt_improve_usage_feature_check
     check (
       feature is null
@@ -101479,6 +101479,6 @@ alter table public.prompt_improve_usage
         'improve', 'content', 'action_center', 'quality', 'chat', 'agent', 'schedule', 'image',
         'ads', 'keyword_import'
       )
-    )
-    not valid;
+    ) not valid;
+reset lock_timeout;
 
