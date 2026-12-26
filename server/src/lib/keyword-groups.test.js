@@ -19,8 +19,8 @@ import {
   groupKeywords,
   importCaps,
   keywordTokens,
-  nextGroups,
   rankGroups,
+  startsTicked,
   stem,
 } from './keyword-groups.js';
 
@@ -201,15 +201,12 @@ describe('importCaps', () => {
   });
 });
 
-describe('nextGroups and callBatches', () => {
-  const groups = [{ key: 'a' }, { key: 'b' }, { key: 'c' }, { key: OTHER_GROUP, other: true }];
-
-  it('takes the best groups not written yet, never the other group', () => {
-    expect(nextGroups(groups, { written: new Set(['a']), max: 5 }).map((g) => g.key)).toEqual([
-      'b',
-      'c',
-    ]);
-    expect(nextGroups(groups, { max: 1 }).map((g) => g.key)).toEqual(['a']);
+describe('startsTicked and callBatches', () => {
+  it('ticks each group but one passed over, and the other group only when it is all there is', () => {
+    expect(startsTicked({ key: 'a' }, 3)).toBe(true);
+    expect(startsTicked({ key: 'a', skipped: true }, 3)).toBe(false);
+    expect(startsTicked({ key: OTHER_GROUP, other: true }, 3)).toBe(false);
+    expect(startsTicked({ key: OTHER_GROUP, other: true }, 0)).toBe(true);
   });
 
   it(`batches ${GROUPS_PER_CALL} groups a call`, () => {

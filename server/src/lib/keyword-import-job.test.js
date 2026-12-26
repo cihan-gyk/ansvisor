@@ -8,8 +8,14 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('../config/supabase.js', () => ({ default: {} }));
 
-const { batchRequest, batchSchema, batchSystem, rowsFromAnswer, KEYWORD_IMPORT_SOURCE } =
-  await import('./keyword-import-job.js');
+const {
+  batchRequest,
+  batchSchema,
+  batchSystem,
+  importStages,
+  rowsFromAnswer,
+  KEYWORD_IMPORT_SOURCE,
+} = await import('./keyword-import-job.js');
 
 const group = (key, label, extra = {}) => ({
   id: `id-${key}`,
@@ -35,6 +41,15 @@ describe('batchRequest', () => {
     expect(text).toContain('G2: "Boots \\"x\\""');
     expect(text).toContain('"Tents one", "Tents two"');
   });
+
+  it("names each group's stage, or leaves the pick to the model", () => {
+    const text = batchRequest({
+      brand: { name: 'Acme' },
+      groups: [group('a', 'Tents', { stage: 'choose' }), group('b', 'Boots', { stage: null })],
+    });
+    expect(text).toMatch(/G1: "Tents"\n {2}stage: choose/);
+    expect(text).toMatch(/G2: "Boots"\n {2}stage: pick/);
+  });
 });
 
 describe('batchSystem', () => {
@@ -43,15 +58,43 @@ describe('batchSystem', () => {
       langName: 'Turkish',
       brandName: 'Acme',
       promptsPerGroup: 3,
-      stage: null,
     });
     expect(text).toContain('write 3 prompts');
     expect(text).toContain('Do NOT use the brand name "Acme"');
     expect(text).toContain('MUST be written in Turkish');
   });
+
+  it('gives the model only the stages ticked', () => {
+    const text = batchSystem({
+      langName: 'English',
+      brandName: 'Acme',
+      promptsPerGroup: 5,
+      stages: ['compare', 'choose'],
+    });
+    expect(text).toContain('among compare, choose');
+    expect(text).not.toContain('learn =');
+  });
+});
+
+describe('importStages', () => {
+  it('are the ones ticked, or an older import’s one stage, or all three', () => {
+    expect(importStages({ stages: ['choose', 'learn'] })).toEqual(['learn', 'choose']);
+    expect(importStages({ stages: null, stage: 'compare' })).toEqual(['compare']);
+    expect(importStages({ stages: null, stage: 'balanced' })).toHaveLength(3);
+    expect(importStages({})).toHaveLength(3);
+  });
 });
 
 describe('batchSchema', () => {
+  it('takes no stage but the ones ticked', () => {
+    const answer = (stage) => ({
+      groups: [{ group: 'G1', topic: 't', prompts: [{ text: 'q', stage, keywords: [] }] }],
+    });
+    const schema = batchSchema(3, ['choose']);
+    expect(schema.safeParse(answer('choose')).success).toBe(true);
+    expect(schema.safeParse(answer('learn')).success).toBe(false);
+  });
+
   it('takes a few more prompts than asked, not many more', () => {
     const schema = batchSchema(3);
     const prompts = (n) =>
@@ -106,6 +149,32 @@ describe('rowsFromAnswer', () => {
       }),
     ]);
     expect(written.get('a')).toBe(1);
+  });
+
+  it("keeps a group's own stage, and the model's only for a group without one", () => {
+    const prompt = (text, stage) => ({ text, stage, keywords: [] });
+    const { rows } = rowsFromAnswer({
+      answer: {
+        groups: [
+          { group: 'G1', topic: 't', prompts: [prompt('First question here?', 'learn')] },
+          {
+            group: 'G2',
+            topic: 't',
+            prompts: [
+              prompt('Second question here?', 'compare'),
+              prompt('Third question here?', 'learn'),
+            ],
+          },
+        ],
+      },
+      groups: [group('a', 'Tents', { stage: 'choose' }), group('b', 'Boots', { stage: null })],
+      brandId: 'b1',
+      importId: 'imp1',
+      topicsByKey,
+      seen: new Set(),
+      stages: ['compare', 'choose'],
+    });
+    expect(rows.map((r) => r.funnel_stage)).toEqual(['choose', 'compare', null]);
   });
 
   it("uses the brand's topic the model names, else the model's name as a new topic", () => {

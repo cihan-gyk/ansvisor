@@ -1,6 +1,6 @@
 /**
- * Grouping an imported keyword file (#3645) before any model sees it: Prompts
- * › Suggestions › Import turns an SEO team's keyword list (up to 50,000) into
+ * Grouping a person's keyword list (#3645) before any model sees it: Prompts
+ * › Suggestions turns an SEO team's own keywords (up to 50,000) into
  * prompts, and a model call a keyword would cost far more than the prompts
  * are worth. So the keywords are grouped here, with no model, and only the
  * top groups are written, a few prompts each (the import's job).
@@ -39,6 +39,12 @@ export const GROUPS_PER_CALL = 5;
 export const PROMPTS_PER_GROUP = [3, 5];
 /** Rounds of writing (the first and each "Write next") a brand may start a day. */
 export const ROUNDS_PER_DAY = 3;
+/**
+ * Lists a brand may send to be grouped a day. Grouping uses no AI and counts
+ * toward no round, so it has its own limit; a list that wasn't written
+ * leaves when the next one is grouped (keyword-import-job.js).
+ */
+export const IMPORTS_PER_DAY = 10;
 /** A keyword import's suggestions' source (prompt_suggestions.source, 00666). */
 export const KEYWORD_IMPORT_SOURCE = 'keyword_import';
 /**
@@ -337,11 +343,12 @@ export function rankGroups(groups) {
 }
 
 /**
- * The groups a round writes: the best ones not written yet, never the
- * "other" group unless it was picked by name, at most `max`.
+ * Whether a waiting group starts ticked in the step before writing: one
+ * passed over in an earlier round doesn't, and the "other" group only when
+ * the list made no group besides it (`realGroups` 0), as a short list does.
  */
-export function nextGroups(groups, { written = new Set(), max }) {
-  return groups.filter((g) => !g.other && !written.has(g.key)).slice(0, Math.max(0, max));
+export function startsTicked(group, realGroups) {
+  return !group.skipped && (!group.other || realGroups === 0);
 }
 
 /** Groups in the batches one model call each writes. */
