@@ -11113,6 +11113,8 @@
     "runAudit": "Ejecutar Auditoría",
     "running": "Auditando…",
     "pages": {
+      "count": "{count, plural, one {# página} other {# páginas}}",
+      "shownOf": "{shown, number} de {total, plural, one {# página} other {# páginas}}",
       "title": "Páginas",
       "page": "Página",
       "score": "Puntuación",
@@ -11395,7 +11397,6 @@
       "scoreRange": "Intervalo (±)",
       "failed": "No se pudieron exportar las páginas"
     },
-    "loadMore": "Cargar más",
     "retry": "Reintentar",
     "deleteAudit": "Eliminar auditoría",
     "loadFailed": "No se pudo cargar esta auditoría",
@@ -18846,6 +18847,7 @@
       "addAnother": "Añadir otra forma",
       "recommended": "Recomendado",
       "create": "Crear conexión",
+      "showAll": "Mostrar todas las opciones",
       "notAllowed": "Solo los Administradores y Gestores pueden conectar una fuente.",
       "planLimit": "El informe de bots de IA está disponible en el plan Growth.",
       "lastEvent": "Última solicitud {when}",
@@ -18854,6 +18856,16 @@
       "revokeConfirm": "Revocar: dejar de leerlo",
       "cancel": "Cancelar",
       "revoked": "Conexión revocada. Su remitente ya no se lee.",
+      "replace": {
+        "title": "Ajustes nuevos: {kind}",
+        "what": "Obtendrá un secreto nuevo y ajustes nuevos para pegar, y la conexión antigua se cerrará.",
+        "warning": "Si su sitio ya usa los ajustes antiguos, dejarán de funcionar: no se registrará nada hasta que pegue allí los nuevos.",
+        "confirm": "Obtener ajustes nuevos",
+        "arrived": "Acaba de pasar un bot de IA por esta conexión, así que funciona. No se ha cambiado nada.",
+        "gone": "Esta conexión ya estaba cerrada. No se ha cambiado nada.",
+        "failed": "No se pudieron obtener ajustes nuevos. Inténtelo de nuevo.",
+        "oldKept": "La conexión nueva está lista, pero no se pudo cerrar la antigua. Revóquela en Gestionar."
+      },
       "usage": "Este mes: {stored} de {cap} filas detalladas.",
       "usageNoCap": "Este mes: {stored} {count, plural, one {fila detallada} other {filas detalladas}}.",
       "paused": "Filas detalladas pausadas hasta el {day}; los totales se siguen contabilizando.",
@@ -18879,6 +18891,18 @@
       "copyLogFilter": "Filtro de inclusión",
       "vercelFormat": "Formato: JSON. Fuentes de log: {sources}.",
       "done": "Hecho",
+      "wordpress": {
+        "name": "Plugin de WordPress",
+        "what": "El plugin Ansvisor AI Bots envía solo las solicitudes de bots de IA, después de servir cada página. Las páginas servidas desde una caché o una CDN no llegan a él.",
+        "cost": "El plugin es gratuito.",
+        "link": "Obtener el plugin",
+        "secret": "Secreto",
+        "steps": [
+          "Obtenga el plugin Ansvisor AI Bots en GitHub, añádalo a su sitio y actívelo.",
+          "En WordPress, abra Ajustes › Ansvisor AI bots y pegue el endpoint y el secreto de abajo.",
+          "Si su sitio está detrás de un proxy o una CDN, elija la cabecera que lleva la dirección IP del visitante."
+        ]
+      },
       "kinds": {
         "cloudflare_worker": {
           "name": "Cloudflare Worker",
@@ -19017,13 +19041,83 @@
         "search": "Índice de búsqueda",
         "user": "Petición de usuario"
       },
-      "connectBody": "Conecte Cloudflare, Vercel o Fastly en 2 minutos, o suba el registro de acceso de su servidor. Solo bots verificados. Sin afectar a la velocidad de su sitio.",
       "lockedBody": "El informe de bots de IA está incluido en el plan Growth. Solo bots verificados, desde sus propios registros de Cloudflare, Vercel, Fastly o del servidor.",
-      "connect": "Conectar",
       "preview": "Vista previa con datos de ejemplo",
       "upgrade": "Mejorar plan",
       "sampleNote": "Datos de ejemplo: conecte Cloudflare, Vercel o Fastly, o suba un archivo de registro para ver los suyos.",
       "waiting": "Esperando la primera solicitud de un bot de IA desde Cloudflare, Vercel, Fastly o su remitente de registros. Las solicitudes aparecerán aquí en cuanto lleguen.",
+      "setup": {
+        "title": "Esperando el primer bot de IA de su sitio",
+        "badge": "Aún sin bots de IA",
+        "body": "{kind} · creada el {day}. La conexión está lista en Ansvisor, pero todavía no ha pasado ningún bot de IA por ella.",
+        "others": "{count, plural, one {# conexión más también está esperando.} other {# conexiones más también están esperando.}}",
+        "createdTitle": "Conexión creada",
+        "createdBody": "Hecho en Ansvisor el {day}.",
+        "lost": "¿Ha perdido el secreto? Los ajustes nuevos sustituyen a los antiguos.",
+        "newSettings": "Obtener ajustes nuevos",
+        "waitTitle": "Espere al primer bot de IA",
+        "waitBody": "Aparece aquí por sí solo. En un sitio con poco tráfico puede tardar unos días.",
+        "uploadHint": "¿No quiere esperar? Suba un registro de acceso de los últimos 7 días para ver ya sus bots de IA.",
+        "upload": "Subir registro",
+        "check": {
+          "cloudflare_worker": {
+            "title": "Compruebe el Worker en Cloudflare",
+            "body": "Necesita el código y el secreto de Ansvisor, y una ruta para su sitio, como example.com/*."
+          },
+          "cloudflare_logpush": {
+            "title": "Compruebe el trabajo de Logpush en Cloudflare",
+            "body": "Necesita el destino, los campos y el filtro de Ansvisor, y debe estar activado."
+          },
+          "vercel_drain": {
+            "title": "Compruebe el drain en Vercel",
+            "body": "Necesita el endpoint y la cabecera de Ansvisor, el formato JSON y el proyecto de su sitio."
+          },
+          "fastly_log_stream": {
+            "title": "Compruebe el envío de registros en Fastly",
+            "body": "Necesita el endpoint, la cabecera y el formato de registro de Ansvisor, y la versión del servicio debe estar activa."
+          },
+          "netlify_log_drain": {
+            "title": "Compruebe el log drain en Netlify",
+            "body": "Necesita el endpoint y la cabecera de Ansvisor, y el formato JSON."
+          },
+          "akamai_datastream": {
+            "title": "Compruebe el stream en Akamai",
+            "body": "Necesita el endpoint, el usuario y la contraseña de Ansvisor, los campos indicados, y debe estar activo."
+          },
+          "cloudfront_firehose": {
+            "title": "Compruebe el envío de registros en AWS",
+            "body": "El stream de Firehose necesita el endpoint y la clave de acceso de Ansvisor, y su distribución debe enviarle sus registros."
+          },
+          "google_cloud_pubsub": {
+            "title": "Compruebe la exportación de registros en Google Cloud",
+            "body": "El receptor necesita el filtro de Ansvisor; la suscripción push, el endpoint y la audiencia; y el registro debe estar activado en su balanceador de carga."
+          },
+          "log_webhook": {
+            "title": "Compruebe qué envía sus registros",
+            "body": "Su herramienta de envío de registros o el plugin de WordPress necesita el endpoint y el secreto de Ansvisor."
+          }
+        }
+      },
+      "picker": {
+        "title": "¿Qué bots de IA leen su sitio?",
+        "body": "Elija dónde funciona su sitio. La configuración se hace en su lado y basta con una conexión.",
+        "unsure": "No estoy seguro",
+        "unsureBody": "Pregunte a quien gestione su sitio: envíele este texto. Algunos creadores de sitios no comparten sus registros; la guía indica qué comprobar.",
+        "messageLabel": "Texto para enviar",
+        "message": "Hola, queremos ver con Ansvisor qué bots de IA leen nuestro sitio web. ¿Puede decirme dónde funciona el sitio (Cloudflare, Vercel, WordPress, AWS CloudFront, Google Cloud, Fastly, Netlify, Akamai o nuestro propio servidor) y si puede enviar su registro de acceso? La guía de configuración está aquí: {url}",
+        "guide": "Abrir la guía de configuración",
+        "sites": {
+          "cloudflare": "Cloudflare",
+          "vercel": "Vercel",
+          "wordpress": "WordPress",
+          "cloudfront": "AWS CloudFront",
+          "googleCloud": "Google Cloud",
+          "fastly": "Fastly",
+          "netlify": "Netlify",
+          "akamai": "Akamai",
+          "server": "Mi propio servidor"
+        }
+      },
       "emptyRange": "Ningún bot de IA ha leído su sitio en este periodo.",
       "failed": "No se pudo cargar el informe de bots de IA.",
       "morePages": "{shown} de {count} páginas · la exportación las incluye todas",

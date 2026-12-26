@@ -1134,6 +1134,9 @@
         "caddy"
       ],
       "synonyms": [
+        "bot secret",
+        "new settings",
+        "waiting for ai bot",
         "bot errors",
         "blocked bots",
         "bot 403",
@@ -1145,7 +1148,7 @@
         "log shipper"
       ],
       "plan": "growth",
-      "updated": "2026-12-25",
+      "updated": "2026-12-26",
       "sections": [
         {
           "heading": null,
@@ -1165,7 +1168,19 @@
         },
         {
           "heading": "Connect AI bots",
-          "text": "Click **Connect** on the **AI bots** card in the Data sources strip, on the **Overview** tab, and choose how your site sends AI-bot requests: **Cloudflare Worker** (recommended), **Cloudflare Logpush**, **Vercel Drain** (Vercel Pro and Enterprise only) or **Any server (webhook)**. Each option says what it costs on your own bill before you connect, and none of them changes your site's speed. Only admins and managers can connect a source.\n\nClick **Create connection** and follow the numbered steps. Copy the settings right away: the secret in them isn't shown again. If you lose it, revoke the connection and create a new one."
+          "text": "On the **AI bots** tab, pick where your site runs, such as **Cloudflare**, **Vercel** or **WordPress**: only the ways that fit it open, and **Show all ways** lists the rest. **Connect** on the **AI bots** card, on the **Overview** tab, opens them all. Each option says what it costs on your own bill before you connect, and none of them changes your site's speed. Only admins and managers can connect a source.\n\nClick **Create connection** and follow the numbered steps. Copy the settings right away: the secret in them isn't shown again. If you lose it, get new settings (see below)."
+        },
+        {
+          "heading": "If you don't know where your site runs",
+          "text": "Click **I'm not sure** on the **AI bots** tab. It gives you a text to copy and send to whoever manages your site, with a link to the setup guide. Some hosted site builders don't share their logs, so nothing can be connected there."
+        },
+        {
+          "heading": "While you wait for the first AI bot",
+          "text": "Until an AI bot comes through a connection, the tab shows what is done, what to check where your site runs, and what comes next, for your newest connection. Ansvisor records only verified AI bots, so it can't tell a setup that isn't finished from a site no AI bot has visited yet.\n\n**Upload log** reads an access log from the last 7 days, so you can see its AI bots without waiting."
+        },
+        {
+          "heading": "Get new settings for a connection",
+          "text": "If you lost a connection's secret before its first AI bot, click **Get new settings** on the waiting card and confirm. You get a new secret and new settings, and the old connection is closed. If your site already uses the old settings, nothing is recorded until you paste the new ones there.\n\nIf an AI bot has come through the connection in the meantime, it works, so it isn't replaced. To replace a connection that works, open **Manage**, create another, paste its settings on your site, then **Revoke** the old one."
         },
         {
           "heading": "Send logs from any server",
@@ -1181,7 +1196,7 @@
         },
         {
           "heading": "Dates and sample data",
-          "text": "Bot counts are kept by UTC day, so the 24-hour range reads yesterday and today (UTC), and All time reads the last 90 days.\n\nOn the Starter plan, the section shows sample data with **Upgrade**. With no connection and no AI-bot data yet, it offers **Connect** or **Preview with sample data**. While it waits for the first request, **Manage** opens your connections, where you can also create another."
+          "text": "Bot counts are kept by UTC day, so the 24-hour range reads yesterday and today (UTC), and All time reads the last 90 days.\n\nOn the Starter plan, the section shows sample data with **Upgrade**. With no connection and no AI-bot data yet, it asks where your site runs, and **Preview with sample data** shows what the report looks like."
         }
       ]
     },
@@ -1590,7 +1605,7 @@
         },
         {
           "heading": "Connect a WordPress site's AI bot requests",
-          "text": "On **AI Traffic & Revenue**, open **Connect** on the **AI bots** card and choose **Any server (webhook)**. Create the connection and copy its endpoint and secret. The secret is shown once.\n\nInstall the **Ansvisor AI Bots** plugin from Ansvisor's GitHub repository and activate it. In WordPress, open **Settings › Ansvisor AI bots** and paste the endpoint and the secret. If the site is behind a proxy or CDN, pick the header that carries the visitor's IP.\n\nThe plugin sends only AI bot requests, after each page is sent. Pages served from a cache or a CDN in front of WordPress never reach it."
+          "text": "On **AI Traffic & Revenue**, open the **AI bots** tab and pick **WordPress**. With another connection already there, choose **Any server (webhook)** under **Manage** instead. Create the connection and copy its endpoint and secret. The secret is shown once.\n\nInstall the **Ansvisor AI Bots** plugin from Ansvisor's GitHub repository and activate it. In WordPress, open **Settings › Ansvisor AI bots** and paste the endpoint and the secret. If the site is behind a proxy or CDN, pick the header that carries the visitor's IP.\n\nThe plugin sends only AI bot requests, after each page is sent. Pages served from a cache or a CDN in front of WordPress never reach it."
         }
       ]
     },
@@ -8721,7 +8736,7 @@
         "AI readiness check"
       ],
       "plan": "all",
-      "updated": "2026-12-22",
+      "updated": "2026-12-26",
       "sections": [
         {
           "heading": null,
@@ -8729,7 +8744,7 @@
         },
         {
           "heading": "Start an audit",
-          "text": "The field under the tabs already holds your brand's own address, ready to run, on every tab. Replace it with the page you want to check and click **Run Audit**. Switch brands and it shows that brand's address; a brand without a domain leaves it empty.\n\nYou can audit any page: your own, or a competitor's page to see what it does better. Audits of other sites are listed with your pages but kept out of your site's score."
+          "text": "On the **Pages** tab, the field at the top already holds your brand's own address, ready to run. Replace it with the page you want to check and click **Run Audit**. On **Overview**, **Run Audit** beside the dates takes you there; until your first audit, the field is on **Overview** too. Switch brands and it shows that brand's address; a brand without a domain leaves it empty.\n\nYou can audit any page: your own, or a competitor's page to see what it does better. Audits of other sites are listed with your pages but kept out of your site's score."
         },
         {
           "heading": "While it runs",
@@ -8745,11 +8760,15 @@
         },
         {
           "heading": "Following a bulk audit",
-          "text": "While a bulk audit runs, a bar under **Run Audit**, on every tab, shows **12 of 235 done · about 70 min left**. The time left is worked out from how fast the audits have finished since you opened the page, so it appears once the first one is done and settles as more finish. Audits run a few at a time, so a large batch takes a while.\n\nClick **This batch** to list only the pages in the bulk audit on **Pages**, and **All pages** to go back. When every audit is done the bar says so until you dismiss it."
+          "text": "While a bulk audit runs, a bar at the top of every tab shows **12 of 235 done · about 70 min left**. The time left is worked out from how fast the audits have finished since you opened the page, so it appears once the first one is done and settles as more finish. Audits run a few at a time, so a large batch takes a while.\n\nClick **This batch** to list only the pages in the bulk audit on **Pages**, and **All pages** to go back. When every audit is done the bar says so until you dismiss it."
+        },
+        {
+          "heading": "The Pages list",
+          "text": "The line above the list says how many of your pages it shows, such as **100 of 486 pages**. Under the list, choose 50, 100, 250, 500 or 1,000 rows a page; this browser remembers it. The box at the top left ticks the pages shown, and pages ticked earlier stay ticked when you move to the next ones."
         },
         {
           "heading": "The Pages list during a bulk audit",
-          "text": "While audits run, the **Pages** list updates in place: each page's status changes on its row, and the rows you loaded with **Load more** stay where they are. Your selection stays too, however many pages it holds. A page leaves the selection only when its audit starts, since a page being audited can't be audited again."
+          "text": "While audits run, the **Pages** list updates in place: each page's status changes on its row, and the rows stay where they are. Your selection stays too, however many pages it holds. A page leaves the selection only when its audit starts, since a page being audited can't be audited again."
         },
         {
           "heading": "When an audit can't read the page",
@@ -8826,7 +8845,7 @@
         "pages by status"
       ],
       "plan": "all",
-      "updated": "2026-12-10",
+      "updated": "2026-12-26",
       "sections": [
         {
           "heading": null,
@@ -8834,7 +8853,7 @@
         },
         {
           "heading": "Status line",
-          "text": "The status line under **Run Audit**, on a dark card with the run's news, sums up the last auto-audit: its date, its pages, its critical issues in red, and the next run with how many pages. **View issues →** opens the **Issues** tab, and **View pages** the **Pages** tab. When a run couldn't audit any of its pages, the line says so in red, with **How to let Ansvisor in**, instead of counting zero pages. Once you dismiss a run, the line says when the next auto-audit runs, or that it's off."
+          "text": "The status line at the top of **Overview**, on a dark card with the run's news, sums up the last auto-audit: its date, its pages, its critical issues in red, and the next run with how many pages. **View issues →** opens the **Issues** tab, and **View pages** the **Pages** tab. When a run couldn't audit any of its pages, the line says so in red, with **How to let Ansvisor in**, instead of counting zero pages. Once you dismiss a run, the line says when the next auto-audit runs, or that it's off."
         },
         {
           "heading": "Cards",
