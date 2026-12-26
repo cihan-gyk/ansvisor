@@ -1,5 +1,5 @@
 -- ============================================================================
--- 00732: Content › FAQs' page list on a large site (#3867)
+-- 00733: Content › FAQs' page list on a large site (#3867)
 -- ============================================================================
 -- The Pages step lists a brand's own pages: up to 5,000 addresses of its
 -- sitemap (site_sitemap_urls, 00581) and its whole catalog.
@@ -26,7 +26,7 @@ create table if not exists public.site_sitemap_reads (
 );
 
 comment on table public.site_sitemap_reads is
-  'Page inventory (00732): whether a brand''s sitemap lists more addresses than site_sitemap_urls keeps, from its last read. Server only.';
+  'Page inventory (00733): whether a brand''s sitemap lists more addresses than site_sitemap_urls keeps, from its last read. Server only.';
 
 alter table public.site_sitemap_reads enable row level security;
 

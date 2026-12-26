@@ -101453,10 +101453,40 @@ alter table public.keyword_import_groups
 notify pgrst, 'reload schema';
 
 -- ─────────────────────────────────────────────────────────────────────────
--- migrations/00732_faq_page_list.sql
+-- migrations/00732_ai_usage_features.sql
 -- ─────────────────────────────────────────────────────────────────────────
 -- ============================================================================
--- 00732: Content › FAQs' page list on a large site (#3867)
+-- 00732: AI usage rows for prompts from your own keywords
+-- ============================================================================
+-- prompt_improve_usage.feature says what an AI call was for, and its check
+-- names every value it may have. 'keyword_import' (prompts from a keyword
+-- list, 00666) holds its calls on the AI budget but was never added to it:
+-- the hold was refused, so on a plan with an AI budget no list could be
+-- written. server/src/lib/ai-usage-features.test.js checks that every feature
+-- the server holds a call for is in this list.
+--
+-- Schema only. The check allows every value 00532's did and one more, so
+-- every row passes it: added NOT VALID, with no scan of the table under its
+-- lock, and no wait for the lock past 3 seconds, as 00532 did.
+
+set lock_timeout = '3s';
+alter table public.prompt_improve_usage
+  drop constraint if exists prompt_improve_usage_feature_check,
+  add constraint prompt_improve_usage_feature_check
+    check (
+      feature is null
+      or feature in (
+        'improve', 'content', 'action_center', 'quality', 'chat', 'agent', 'schedule', 'image',
+        'ads', 'keyword_import'
+      )
+    ) not valid;
+reset lock_timeout;
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00733_faq_page_list.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00733: Content › FAQs' page list on a large site (#3867)
 -- ============================================================================
 -- The Pages step lists a brand's own pages: up to 5,000 addresses of its
 -- sitemap (site_sitemap_urls, 00581) and its whole catalog.
@@ -101483,7 +101513,7 @@ create table if not exists public.site_sitemap_reads (
 );
 
 comment on table public.site_sitemap_reads is
-  'Page inventory (00732): whether a brand''s sitemap lists more addresses than site_sitemap_urls keeps, from its last read. Server only.';
+  'Page inventory (00733): whether a brand''s sitemap lists more addresses than site_sitemap_urls keeps, from its last read. Server only.';
 
 alter table public.site_sitemap_reads enable row level security;
 

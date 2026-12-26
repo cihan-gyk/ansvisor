@@ -7,7 +7,7 @@ import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
 import type { TrafficDateWindow, TrafficUntrackedQueries } from '@/lib/actions/traffic';
 
 /**
- * Google queries you don't track yet (AT-009, spec §3.6): the top Search
+ * Untracked Google searches (AT-009, spec §3.6): the top Search
  * Console queries by clicks that no tracked prompt covers, Track for one and
  * Track these N, saying first what they use of the plan's prompt locations (UX-01).
  */
@@ -116,7 +116,9 @@ describe('UntrackedQueriesCard', () => {
       ['oat milk latte', '4', '120', 'Track'],
     ]);
     expect(text()).toContain('Oct 11 – Oct 17');
-    expect(text()).toContain('3 of 3 queries');
+    expect(text()).toContain('3 searches');
+    expect(text()).not.toContain('the export has them all');
+    expect(text()).toContain("your brand's own name left out");
     // The prompt locations left, beside the button that uses them (UX-01).
     expect(container.querySelector('[data-prompt-room]')?.textContent).toBe(
       'Uses 3 of your 10 prompt locations left',
@@ -139,7 +141,7 @@ describe('UntrackedQueriesCard', () => {
       [{ text: 'cold brew ratio', topic: '' }],
       expect.objectContaining({ platforms: expect.any(Array) }),
     );
-    expect(toast.success).toHaveBeenCalledWith('Tracking 1 query as a prompt');
+    expect(toast.success).toHaveBeenCalledWith('Tracking 1 search as a prompt');
     expect(getUntrackedGoogleQueries).toHaveBeenCalledTimes(2);
     expect(onTracked).toHaveBeenCalledTimes(1);
   });
@@ -209,6 +211,24 @@ describe('UntrackedQueriesCard', () => {
     );
   });
 
+  it('has no bulk Track with one search, and says Track both with two', async () => {
+    const one = queries().rows.slice(0, 1);
+    getUntrackedGoogleQueries.mockResolvedValue(queries({ count: 1, rows: one }));
+    await render();
+    expect([...container.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Track']);
+    expect(container.querySelector('[data-slot="table-count"]')?.textContent).toBe('1 search');
+    // The locations left are said once, in the line under the list.
+    expect(container.querySelector('[data-prompt-room]')).toBeNull();
+    expect(text()).toContain('10 prompt locations left on your plan.');
+
+    const two = queries().rows.slice(0, 2);
+    getUntrackedGoogleQueries.mockResolvedValue(queries({ count: 2, rows: two }));
+    act(() => root.unmount());
+    root = createRoot(container);
+    await render();
+    expect(button('Track both')).toBeTruthy();
+  });
+
   it('turns tracking off for members', async () => {
     getLocationQuota.mockResolvedValue({ maxPrompts: -1, used: 3 });
     await render(false);
@@ -232,11 +252,14 @@ describe('UntrackedQueriesCard', () => {
   it('says why there are no rows, and a floor past the scan', async () => {
     getUntrackedGoogleQueries.mockResolvedValue(queries({ count: 7000, capped: true }));
     await render();
-    expect(text()).toContain('3 of 7,000+ queries');
+    expect(text()).toContain('3 of 7,000+ searches · the export has them all');
 
     const empties: [Partial<TrafficUntrackedQueries>, string][] = [
-      [{ rows: [], count: 0 }, 'Every Google query with clicks in this range is tracked.'],
-      [{ lastDay: null, rows: [] }, 'Google Search Console has no queries for this brand yet.'],
+      [
+        { rows: [], count: 0 },
+        'Nothing left to track here: every other Google search with clicks in these days is tracked.',
+      ],
+      [{ lastDay: null, rows: [] }, 'Google Search Console has no searches for this brand yet.'],
     ];
     for (const [over, says] of empties) {
       getUntrackedGoogleQueries.mockResolvedValue(queries(over));
@@ -251,7 +274,7 @@ describe('UntrackedQueriesCard', () => {
     act(() => root.unmount());
     root = createRoot(container);
     await render();
-    expect(text()).toContain("Couldn't load these queries.");
+    expect(text()).toContain("Couldn't load these searches.");
     quiet.mockRestore();
   });
 });

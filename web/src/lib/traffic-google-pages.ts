@@ -3,6 +3,8 @@
  * apart from the section so they're tested on their own.
  */
 
+import { expandDateToEndOfDay } from '@/lib/dates';
+
 /** Impressions a page needs in the period before to be compared. */
 export const GOOGLE_PAGES_MIN_IMPRESSIONS = 100;
 
@@ -33,6 +35,37 @@ export function googlePagesWindow(
     .toISOString()
     .slice(0, 10);
   return { since, until };
+}
+
+/** The Google Search tab never reads fewer days than this: Google reports about two days late. */
+export const GOOGLE_MIN_DAYS = 28;
+
+/**
+ * The window the Google Search tab reads for the page's range, and everything
+ * that states its numbers: the exports and Key figures' untracked count. A
+ * range shorter than 28 days (24h, 7d, a short custom one) reads the last 28
+ * days instead, ending on Google's latest reported day; `widened` says so.
+ * Whole days, so two sections asking a moment apart ask for the same window.
+ */
+export function googleSearchWindow(
+  window: { dateFrom?: string; dateTo?: string } | undefined,
+  now = Date.now(),
+): { window: { dateFrom?: string; dateTo?: string }; widened: boolean } {
+  const page = window ?? {};
+  const from = page.dateFrom ? Date.parse(page.dateFrom) : NaN;
+  if (Number.isNaN(from)) return { window: page, widened: false };
+  const end = page.dateTo ? Date.parse(expandDateToEndOfDay(page.dateTo) ?? '') : now;
+  if (Math.round((end - from) / DAY_MS) >= GOOGLE_MIN_DAYS) {
+    return { window: page, widened: false };
+  }
+  const day = (at: number) => new Date(at).toISOString().slice(0, 10);
+  return {
+    window: {
+      dateFrom: day(now - (GOOGLE_MIN_DAYS - 1) * DAY_MS),
+      dateTo: `${day(now)}T23:59:59.999Z`,
+    },
+    widened: true,
+  };
 }
 
 /** The % rise in impressions: 42 for 1,000 → 1,420. */

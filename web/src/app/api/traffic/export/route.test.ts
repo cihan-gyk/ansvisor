@@ -214,7 +214,7 @@ describe('GET /api/traffic/export', () => {
       'Pages by status',
       'Broken AI links',
       'Is AI taking Google clicks',
-      'Untracked Google queries',
+      'Untracked Google searches',
       'AI bots',
       'Pages AI bots read',
       'Cited pages no search bot read',
@@ -321,7 +321,7 @@ describe('GET /api/traffic/export', () => {
       'pages-by-status.csv',
       'broken-ai-links.csv',
       'is-ai-taking-google-clicks.csv',
-      'untracked-google-queries.csv',
+      'untracked-google-searches.csv',
       'ai-bots.csv',
       'pages-ai-bots-read.csv',
       'cited-pages-no-search-bot-read.csv',
@@ -353,6 +353,32 @@ describe('GET /api/traffic/export', () => {
     expect(loaders.getTrafficTrend).not.toHaveBeenCalled();
     expect(loaders.getTrafficVisitsForExport).not.toHaveBeenCalled();
     expect(loaders.getTrafficSources).not.toHaveBeenCalled();
+  });
+
+  it("reads the Google Search tab's days for its tables, and names the file after them", async () => {
+    const day = new Date(Date.now() - 86_400_000).toISOString();
+    const last28 = {
+      dateFrom: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+      dateTo: expect.stringMatching(/T23:59:59\.999Z$/),
+    };
+    const res = await get({ format: 'csv', section: 'googleQueries', from: day });
+    const [, asked] = loaders.getUntrackedGoogleQueries.mock.calls[0];
+    expect(asked).toEqual(last28);
+    expect((Date.parse(asked.dateTo) - Date.parse(asked.dateFrom)) / 86_400_000).toBeCloseTo(28, 3);
+    // The days the server read, as the card and the table's Days column name them.
+    expect(res.headers.get('Content-Disposition')).toContain(
+      'untracked-google-searches-2026-10-11_2026-10-17.csv',
+    );
+
+    // The other tables keep the page's range; the whole page says which don't.
+    vi.clearAllMocks();
+    const zip = await get({ format: 'zip', from: day });
+    expect(loaders.getTrafficGooglePages.mock.calls[0][1]).toEqual(last28);
+    expect(loaders.getTrafficSummary.mock.calls[0][1]).toEqual({ dateFrom: day });
+    const files = unzipSync(new Uint8Array(await zip.arrayBuffer()));
+    expect(strFromU8(files['filters.csv'])).toContain(
+      'Google Search sheets,Last 28 days: Google reports about two days late',
+    );
   });
 
   it('reads every page of the Pages section, whatever tab the page shows (AT-006)', async () => {
@@ -461,14 +487,14 @@ describe('GET /api/traffic/export', () => {
   });
 
   // gkhngyk's note on #1178: an API 5xx on the untracked queries failed the whole export.
-  it('exports the rest when the untracked Google queries fail', async () => {
+  it('exports the rest when the untracked Google searches fail', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     loaders.getUntrackedGoogleQueries.mockRejectedValue(new Error('502'));
     const res = await get({ format: 'zip' });
     expect(res.status).toBe(200);
     const files = unzipSync(new Uint8Array(await res.arrayBuffer()));
-    // Not "No query data from Google Search Console yet": the read failed.
-    expect(strFromU8(files['untracked-google-queries.csv'])).toContain(
+    // Not "No search data from Google Search Console yet": the read failed.
+    expect(strFromU8(files['untracked-google-searches.csv'])).toContain(
       "Couldn't read this section; export again to include it",
     );
     expect(strFromU8(files['visits.csv'])).toContain('/menu');

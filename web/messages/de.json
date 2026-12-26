@@ -18143,7 +18143,7 @@
       },
       "intro": {
         "title": "FAQs zu Ihren eigenen Seiten hinzufügen",
-        "why": "Seiten, die Fragen von Käufern beantworten, geben der KI etwas zum Zitieren.",
+        "why": "Beantworten Sie, was Ihre Käufer fragen.",
         "hide": "Ausblenden",
         "pick": {
           "title": "Seiten auswählen",
@@ -18516,8 +18516,9 @@
         "noGoogleClicksLost": "In diesem Zeitraum stiegen bei keiner Seite die Impressionen um 15 %, während ihre CTR um 20 % sank",
         "googleHistoryShort": "Der Seitenverlauf der Google Search Console reicht nicht bis in den Zeitraum vor diesem Bereich zurück",
         "noGoogleQueries": "Noch keine Suchanfragedaten aus der Google Search Console vorhanden",
-        "noUntrackedQueries": "Jede Google-Suchanfrage mit Klicks in diesem Zeitraum wird getrackt",
+        "noUntrackedQueries": "Jede Google-Suchanfrage mit Klicks in diesem Zeitraum wird getrackt oder ist nur der Name der Marke",
         "queriesCapped": "Nur die 5.000 am häufigsten geklickten Suchanfragen wurden geprüft",
+        "googleWidened": "Letzte 28 Tage: Google meldet mit etwa zwei Tagen Verzögerung",
         "noBots": "Keine KI-Bot-Anfragen in diesem Zeitraum",
         "uncrawledWaiting": "Wird aufgeführt, sobald die KI-Bots Daten für 30 Tage gesendet haben",
         "uncrawledStale": "Pausiert: Die Bot-Daten decken nicht die letzten 30 Tage ab oder das Monatslimit wurde erreicht, daher sind die von Such-Bots erfassten Seiten unvollständig",
@@ -18555,6 +18556,7 @@
         "range": "Zeitraum",
         "from": "Von",
         "to": "Bis",
+        "googleRange": "Google-Suche-Blätter",
         "start": "Start",
         "platform": "Plattform",
         "allPlatforms": "Alle Plattformen",
@@ -19122,6 +19124,12 @@
       "title": "Google Search Console",
       "subtitle": "Verändert KI Ihren Google-Traffic?",
       "dataUntil": "Daten bis {day} (Google meldet mit etwa zwei Tagen Verzögerung)",
+      "widened": {
+        "title": "Angezeigt werden die letzten 28 Tage",
+        "why": "Google meldet mit etwa zwei Tagen Verzögerung, ein kürzerer Zeitraum wäre daher fast leer.",
+        "range": "letzte 28 Tage",
+        "image": "Letzte 28 Tage"
+      },
       "taking": {
         "title": "Nimmt KI Google-Klicks weg?",
         "legend": "Impressionen um 15 % oder mehr gestiegen, während die CTR um 20 % oder mehr gefallen ist (bei Seiten mit zuvor mindestens {min} Impressionen): Möglicherweise beantwortet ein AI Overview die Suchanfrage anstelle des Klicks. Öffnen Sie Positionen, um zu sehen, ob Sie darin zitiert werden.",
@@ -19187,6 +19195,7 @@
       "untracked": {
         "title": "Nicht getrackte Google-Suchanfragen",
         "untilDay": "bis {day}",
+        "ownNameLeftOut": "ohne den Namen Ihrer Marke",
         "legend": "Google-Suchanfragen mit Klicks, die von keinem getrackten Prompt abgedeckt werden. Tracken Sie eine Anfrage, um zu sehen, ob KI-Antworten Sie dafür nennen; jede verbraucht einen Prompt-Standort.",
         "locationsLeft": "{count, plural, =0 {Keine Prompt-Standorte mehr in Ihrem Tarif frei.} one {# Prompt-Standort in Ihrem Tarif frei.} other {# Prompt-Standorte in Ihrem Tarif frei.}}",
         "columns": {
@@ -19195,14 +19204,15 @@
           "impressions": "Impr."
         },
         "track": "Tracken",
-        "trackThese": "Diese {count} tracken",
+        "trackThese": "{count, plural, =2 {Beide tracken} other {Diese {count} tracken}}",
         "count": "{shown} von {count} Suchanfragen · im Export sind alle enthalten",
+        "countAll": "{count, plural, one {# Suchanfrage} other {# Suchanfragen}}",
         "tracked": "{count, plural, one {# Suchanfrage wird als Prompt getrackt} other {# Suchanfragen werden als Prompts getrackt}}",
         "planLimit": "{count, plural, one {# Suchanfrage benötigt einen weiteren Prompt-Standort} other {# Suchanfragen benötigen weitere Prompt-Standorte}}: Das Kontingent Ihres Tarifs ist aufgebraucht.",
         "trackNotAllowed": "Nur Administratoren und Manager können Prompts hinzufügen.",
         "failed": "Diese Suchanfragen konnten nicht geladen werden.",
         "noData": "Google Search Console hat noch keine Suchanfragen für diese Marke.",
-        "empty": "Jede Google-Suchanfrage mit Klicks in diesem Zeitraum wird getrackt.",
+        "empty": "Hier gibt es nichts mehr zu tracken: Jede andere Google-Suchanfrage mit Klicks in diesen Tagen wird bereits getrackt.",
         "trackFailed": "Diese Suchanfragen konnten nicht getrackt werden. Bitte versuchen Sie es erneut."
       }
     },
@@ -19216,7 +19226,8 @@
       "best": "Besucher über {platform} konvertieren am besten ({rate} ihrer Besuche führten zu einem Schlüsselereignis)",
       "topAndBest": "{platform} verzeichnete die meisten ({count}), und Besucher darüber konvertieren am besten ({rate} ihrer Besuche führten zu einem Schlüsselereignis).",
       "cited": "{count, plural, one {# Seite wird in KI-Antworten zitiert, erhält aber keine Klicks.} other {# Seiten werden in KI-Antworten zitiert, erhalten aber keine Klicks.}}",
-      "untracked": "{shown} Google-{count, plural, one {Suchanfrage} other {Suchanfragen}} mit Klicks {count, plural, one {wird} other {werden}} nicht als Prompts getrackt."
+      "untracked": "{shown} Google-{count, plural, one {Suchanfrage} other {Suchanfragen}} mit Klicks {count, plural, one {wird} other {werden}} nicht als Prompts getrackt.",
+      "untrackedLast28Days": "{shown} Google-{count, plural, one {Suchanfrage} other {Suchanfragen}} mit Klicks in den letzten 28 Tagen {count, plural, one {wird} other {werden}} nicht als Prompts getrackt."
     },
     "aiPipeline": {
       "title": "Über KI generierte Pipeline",

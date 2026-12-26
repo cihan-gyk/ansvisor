@@ -1190,6 +1190,7 @@
       "title": "AI Traffic & Revenue page",
       "route": "/dashboard/traffic",
       "keywords": [
+        "google search last 28 days",
         "provisional google clicks",
         "search console 24 hours",
         "hubspot deals won",
@@ -1216,7 +1217,7 @@
         "purchase revenue from ai"
       ],
       "plan": "all",
-      "updated": "2026-12-23",
+      "updated": "2026-12-26",
       "sections": [
         {
           "heading": null,
@@ -1228,7 +1229,7 @@
         },
         {
           "heading": "Date range and changes",
-          "text": "Pick a range: 24h, 7d, 30d, 90d, All or Custom. The page opens on the last 24 hours, then on the range you last picked in this browser, and every tab follows it.\n\nEach figure is compared with the period of the same length just before. Below 30 visits in either period, the change reads **Low sample** instead of a percentage. A platform or page with no visits before reads **new**. All time has no previous period."
+          "text": "Pick a range: 24h, 7d, 30d, 90d, All or Custom. The page opens on the last 30 days, then on the range you last picked in this browser. Every tab follows it, except that **Google Search** never shows less than 28 days: Google reports about two days late.\n\nEach figure is compared with the period of the same length just before. Below 30 visits in either period, the change reads **Low sample** instead of a percentage. A platform or page with no visits before reads **new**. All time has no previous period."
         },
         {
           "heading": "How visits are counted",
@@ -1318,13 +1319,16 @@
     },
     {
       "id": "ai-traffic/ai-traffic-pages",
-      "title": "AI traffic by page and Google query",
+      "title": "AI traffic by page and Google search",
       "route": "/dashboard/traffic",
       "keywords": [
         "no ai traffic",
         "cited not clicked",
         "broken ai links",
+        "untracked google searches",
         "untracked google queries",
+        "own brand name search",
+        "showing the last 28 days",
         "pages"
       ],
       "synonyms": [
@@ -1334,7 +1338,7 @@
         "ai taking google clicks"
       ],
       "plan": "all",
-      "updated": "2026-11-30",
+      "updated": "2026-12-26",
       "sections": [
         {
           "heading": null,
@@ -1357,12 +1361,20 @@
           "text": "**Broken AI links** shows what the visitor got: **Not found (404)**, **Gone (410)**, **Shows a not-found page (200)** for a site that shows its own not-found page, or **Page title says not found** where the browser reports no status.\n\nEach comes with a suggested **Redirect to**: a **Similar page**, **The page above it** or the **Home page**. Addresses with a query string get no suggestion. With the tab open, the Excel and CSV buttons export the redirect list. Add the tracking snippet to your 404 page too, so these visits are seen."
         },
         {
+          "heading": "Google Search: 28 days or more",
+          "text": "Google reports searches about two days late, so a day or a week would be nearly empty. With 24h, 7d or a shorter custom range, the **Google Search** tab reads the last 28 days Google has reported instead, and says **Showing the last 28 days** on top. Its exports and card pictures use the same days, and so does the number of untracked searches under **Key figures** on **Overview**. The other tabs keep the range you picked."
+        },
+        {
           "heading": "Is AI taking Google clicks?",
           "text": "With Search Console connected, **Is AI taking Google clicks?** lists pages whose impressions rose 15% or more while their click-through rate fell 20% or more, among pages with at least 100 impressions in the period before. An AI Overview may be answering in place of the click. **Positions** shows whether you're cited for a tracked prompt about the page; **Add prompts** appears when none is about it yet."
         },
         {
-          "heading": "Untracked Google queries",
-          "text": "**Untracked Google queries** lists Search Console queries with clicks that no tracked prompt covers, most clicked first. **Track** adds one as a prompt; **Track these 10** adds the queries listed, not every query in the export. Each uses one of your plan's prompt locations: beside the button, a line says how many of those left it uses, and how many wait because the plan is full when they don't all fit. Queries past the limit are still added, saved **Waiting · plan full**. Admins and managers can track queries."
+          "heading": "Untracked Google searches",
+          "text": "**Untracked Google searches** lists Search Console searches with clicks that no tracked prompt covers, most clicked first. **Track** adds one as a prompt; with two or more listed, **Track both** or **Track these 10** adds the ones listed, not every search in the export. Each uses one of your plan's prompt locations: a line beside the button says how many it uses, and how many wait when they don't all fit. Those are still added, saved **Waiting · plan full**. Admins and managers can track searches."
+        },
+        {
+          "heading": "Your brand's own name in Google searches",
+          "text": "Searches that are only your brand's name or web address are left out of the list, its export and the count under **Key figures**. Longer searches that contain the name, such as \"acme pricing\", stay. Misspellings stay too, because a near name can belong to someone else. To leave one out, add it to **Other names** in **Settings › General**; answers that use it then count as naming your brand."
         }
       ]
     },
@@ -1534,7 +1546,7 @@
         },
         {
           "heading": "What each source adds",
-          "text": "- **Tracking snippet**: AI-referred visits, page by page, as they happen.\n- **Google Analytics**: AI visits on days the snippet has none, plus engaged visits, key events, revenue and the AI share of all traffic.\n- **Google Search Console**: Google clicks, the pages where AI may be taking them, and the Google queries you don't track yet.\n- **AI bots**: which AI bots read your pages, from your own Cloudflare, Vercel, Fastly or any server's logs, on the Growth plan and above."
+          "text": "- **Tracking snippet**: AI-referred visits, page by page, as they happen.\n- **Google Analytics**: AI visits on days the snippet has none, plus engaged visits, key events, revenue and the AI share of all traffic.\n- **Google Search Console**: Google clicks, the pages where AI may be taking them, and the Google searches you don't track yet.\n- **AI bots**: which AI bots read your pages, from your own Cloudflare, Vercel, Fastly or any server's logs, on the Growth plan and above."
         },
         {
           "heading": "Add the tracking snippet",

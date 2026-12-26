@@ -531,12 +531,15 @@ async function keepPicks(imp, groups, skipped) {
  * One round: the `groups` the person kept (readOffer's, with their stages and topics),
  * in calls of GROUPS_PER_CALL, CALLS_AT_ONCE at a time, each held on the AI
  * budget first; the ones they unticked (`skipped`) wait. Stops at the budget
- * (stop_reason 'ai_limit') or the Stop button; what was written stays. Ends
- * with the import 'ready'.
+ * (stop_reason 'ai_limit') or the Stop button; what was written stays. A
+ * call that fails leaves its groups waiting; when none got through, the round
+ * says so (stop_reason 'failed'). Ends with the import 'ready'.
  */
 export async function writeRound(imp, { groups, skipped = [] }) {
   const counts = { groups: 0, prompts: 0, repeats: 0 };
   let reason = null;
+  let through = 0;
+  let broken = 0;
   try {
     await keepPicks(imp, groups, skipped);
     const context = await brandContext(imp.brand_id);
@@ -564,16 +567,21 @@ export async function writeRound(imp, { groups, skipped = [] }) {
       );
       for (const r of results) {
         if (r.status === 'fulfilled') {
+          through++;
           counts.groups += r.value.groups;
           counts.prompts += r.value.prompts;
           counts.repeats += r.value.repeats;
         } else if (r.reason?.status === 429) reason = 'ai_limit';
-        else logger.error({ err: r.reason, importId: imp.id }, '[keyword-import] batch failed');
+        else {
+          broken++;
+          logger.error({ err: r.reason, importId: imp.id }, '[keyword-import] batch failed');
+        }
       }
       await addCounts(imp.id, counts);
       counts.groups = 0;
       counts.prompts = 0;
     }
+    if (!reason && broken > 0 && through === 0) reason = 'failed';
   } catch (err) {
     logger.error({ err, importId: imp.id }, '[keyword-import] round failed');
     reason = err?.status === 429 ? 'ai_limit' : 'failed';

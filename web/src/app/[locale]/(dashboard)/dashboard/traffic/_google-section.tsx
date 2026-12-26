@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Search } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
@@ -22,7 +22,12 @@ import { cn } from '@/lib/utils';
 import { formatNumber, intlLocaleOf } from '@/lib/format';
 import { googleSourceStatus } from '@/lib/traffic-sources';
 import type { SourceState } from '@/lib/actions/integrations';
-import { GOOGLE_PAGES_MIN_IMPRESSIONS, ctrPct, impressionsRise } from '@/lib/traffic-google-pages';
+import {
+  GOOGLE_PAGES_MIN_IMPRESSIONS,
+  ctrPct,
+  googleSearchWindow,
+  impressionsRise,
+} from '@/lib/traffic-google-pages';
 import { type TrafficDateWindow, type TrafficGooglePages } from '@/lib/actions/traffic';
 import { formatTrafficBucketDate } from './_chart-labels';
 import { PagePromptsDialog } from './_page-prompts-dialog';
@@ -53,17 +58,18 @@ function days(since: string, until: string, locale: string): string {
  * the Positions panel of a tracked prompt about it, or Add prompts when
  * there is none.
  *
- * Beside it, the Google queries no tracked prompt covers yet, to track
+ * Beside it, the Google searches no tracked prompt covers yet, to track
  * (AT-009).
  *
  * Google reports about two days late, so the days compared end on the latest
- * it has reported, and the header says which (§3.01). The section needs
+ * it has reported, and the header says which (§3.01). A range shorter than 28
+ * days reads the last 28 instead, and a line on top says so. The section needs
  * Search Console; until it has data it shows its state in full (§3.8b).
  */
 export function GoogleSection({
   brandId,
-  dateWindow,
-  rangeLabel,
+  dateWindow: pageWindow,
+  rangeLabel: pageRangeLabel,
   source,
   domain,
   canConnect,
@@ -92,6 +98,14 @@ export function GoogleSection({
 }) {
   const t = useTranslations('traffic.google');
   const locale = intlLocaleOf(useLocale());
+  // Never less than 28 days: a day or a week of Google's late data is nearly empty.
+  const { window: dateWindow, widened } = useMemo(
+    () => googleSearchWindow(pageWindow),
+    [pageWindow],
+  );
+  const rangeLabel = widened ? t('widened.range') : pageRangeLabel;
+  // A picture names the same days: the page's own range unless the cards read others.
+  const imageRange = widened ? t('widened.image') : undefined;
   // Tracking prompts for a page reads the list again, for its Positions link.
   const [reloads, setReloads] = useState(0);
   const key = `${brandId}|${dateWindow.dateFrom ?? ''}|${dateWindow.dateTo ?? ''}|${reloads}`;
@@ -252,6 +266,15 @@ export function GoogleSection({
         </Badge>
       </div>
 
+      {widened && gscReady && (
+        <Card role="note" data-slot="google-widened">
+          <CardContent>
+            <p className="text-sm font-medium">{t('widened.title')}</p>
+            <p className="text-xs text-muted-foreground">{t('widened.why')}</p>
+          </CardContent>
+        </Card>
+      )}
+
       {!gscReady && source ? (
         <Card>
           <CardContent className="p-0">
@@ -282,7 +305,9 @@ export function GoogleSection({
                 </div>
                 <div className="flex shrink-0 items-center gap-1.5">
                   {pagesActions}
-                  {result && result.rows.length > 0 && <CardImage card="google-clicks-taken" />}
+                  {result && result.rows.length > 0 && (
+                    <CardImage card="google-clicks-taken" range={imageRange} />
+                  )}
                 </div>
               </div>
             </CardHeader>
@@ -316,7 +341,12 @@ export function GoogleSection({
       )}
 
       {/* Uploaded from Search Console's Generative AI report: no connection needed. */}
-      <GoogleGenAiCard brandId={brandId} dateWindow={dateWindow} canUpload={canManage} />
+      <GoogleGenAiCard
+        brandId={brandId}
+        dateWindow={dateWindow}
+        canUpload={canManage}
+        imageRange={imageRange}
+      />
 
       <PagePromptsDialog
         key={promptsOpened}

@@ -235,7 +235,7 @@ export async function sitemapNote(brandId, { db = supabaseAdmin } = {}) {
     .select('url', { count: 'exact', head: true })
     .eq('brand_id', brandId);
   if (failed) throw new Error(`sitemap urls count: ${failed.message}`);
-  // Read last before the note was kept (00732): a full list is a cut one.
+  // Read last before the note was kept (00733): a full list is a cut one.
   if (!data && (count ?? 0) < MAX_SITEMAP_URLS) return null;
   return { kept: count ?? 0, listed: data?.listed ?? null };
 }

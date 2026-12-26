@@ -81,7 +81,8 @@ describe("00532's 'ads' AI usage feature", () => {
     const written = Object.values(AI_USAGE_FEATURES)
       .flat()
       .filter((f) => f !== 'other');
-    expect(allowed.filter((f) => written.includes(f)).sort()).toEqual([...written].sort());
+    // Those a later migration allows are in the meter too (ai-usage-features.test.js).
+    expect(allowed.filter((f) => !written.includes(f))).toEqual([]);
     const web = read('web/src/lib/billing/ai-usage.ts')
       .match(/export const AI_USAGE_FEATURES = \[([^\]]*)\]/)[1]
       .match(/'([a-z_]+)'/g)

@@ -18131,7 +18131,7 @@
       },
       "intro": {
         "title": "Kendi sayfalarınıza SSS ekleyin",
-        "why": "Alıcıların sorularını yanıtlayan sayfalar, yapay zekaya alıntılayacak bir şey verir.",
+        "why": "Alıcılarınızın sorduklarını yanıtlayın.",
         "hide": "Gizle",
         "pick": {
           "title": "Sayfalarınızı seçin",
@@ -18399,7 +18399,7 @@
         "pageStatus": "Duruma göre sayfalar",
         "brokenLinks": "Kırık AI bağlantıları",
         "googlePages": "AI Google tıklamalarını alıyor mu",
-        "googleQueries": "Takip edilmeyen Google sorguları",
+        "googleQueries": "Takip edilmeyen Google aramaları",
         "bots": "AI botları",
         "botPages": "AI botlarının okuduğu sayfalar",
         "uncrawledPages": "Hiçbir arama botunun okumadığı atıf alan sayfalar",
@@ -18455,7 +18455,7 @@
         "previousClicks": "Tıklamalar, önceki dönem",
         "days": "Gün",
         "previousDays": "Gün, önceki dönem",
-        "query": "Sorgu",
+        "query": "Arama",
         "bot": "Bot",
         "botType": "Bot türü",
         "bots": "Botlar",
@@ -18503,9 +18503,10 @@
         "noGooglePages": "Henüz Google Search Console'dan sayfa verisi yok",
         "noGoogleClicksLost": "Bu aralıkta gösterimleri %15 artarken TO'su %20 düşen sayfa yok",
         "googleHistoryShort": "Google Search Console sayfa geçmişi bu aralıktan önceki dönemi kapsamıyor",
-        "noGoogleQueries": "Henüz Google Search Console'dan sorgu verisi yok",
-        "noUntrackedQueries": "Bu aralıkta tıklama alan her Google sorgusu takip ediliyor",
-        "queriesCapped": "Yalnızca en çok tıklanan 5.000 sorgu kontrol edildi",
+        "noGoogleQueries": "Henüz Google Search Console'dan arama verisi yok",
+        "noUntrackedQueries": "Bu aralıkta tıklama alan her Google araması takip ediliyor ya da yalnızca markanın kendi adı",
+        "queriesCapped": "Yalnızca en çok tıklanan 5.000 arama kontrol edildi",
+        "googleWidened": "Son 28 gün: Google yaklaşık iki gün gecikmeli bildirir",
         "noBots": "Bu aralıkta AI botu isteği yok",
         "uncrawledWaiting": "AI botları 30 günlük veri gönderdiğinde listelenir",
         "uncrawledStale": "Duraklatıldı: Bot verileri son 30 günü kapsamıyor veya aylık sınıra ulaşıldı, bu nedenle arama botlarının okuduğu sayfalar eksik",
@@ -18543,6 +18544,7 @@
         "range": "Aralık",
         "from": "Başlangıç",
         "to": "Bitiş",
+        "googleRange": "Google Search sayfaları",
         "start": "Başlangıç",
         "platform": "Platform",
         "allPlatforms": "Tüm platformlar",
@@ -19110,6 +19112,12 @@
       "title": "Google Search Console",
       "subtitle": "Yapay zeka Google trafiğinizi değiştiriyor mu?",
       "dataUntil": "{day} tarihine kadarki veriler (Google yaklaşık iki gün gecikmeli bildirir)",
+      "widened": {
+        "title": "Son 28 gün gösteriliyor",
+        "why": "Google verileri yaklaşık iki gün gecikmeli bildirir; daha kısa bir aralık neredeyse boş kalırdı.",
+        "range": "son 28 gün",
+        "image": "Son 28 gün"
+      },
       "taking": {
         "title": "Yapay zeka Google tıklamalarını alıyor mu?",
         "legend": "Daha önce en az {min} gösterim almış sayfalarda, TO %20 veya daha fazla düşerken gösterimler %15 veya daha fazla arttıysa: Bir AI Overview tıklama yerine doğrudan yanıt veriyor olabilir. Orada Atıflar alıp almadığınızı görmek için Sıralamalar'ı açın.",
@@ -19173,25 +19181,27 @@
         }
       },
       "untracked": {
-        "title": "Takip edilmeyen Google sorguları",
+        "title": "Takip edilmeyen Google aramaları",
         "untilDay": "{day} tarihine kadar",
-        "legend": "Tıklama alan ancak takip edilen hiçbir Prompt tarafından kapsanmayan Google sorguları. Yapay zeka yanıtlarının sizi anıp anmadığını görmek için birini takip edin; her biri bir prompt konumu kullanır.",
+        "ownNameLeftOut": "markanızın kendi adı hariç",
+        "legend": "Tıklama alan ancak takip edilen hiçbir Prompt tarafından kapsanmayan Google aramaları. Yapay zeka yanıtlarının sizi anıp anmadığını görmek için birini takip edin; her biri bir prompt konumu kullanır.",
         "locationsLeft": "{count, plural, =0 {Planınızda prompt konumu kalmadı.} one {Planınızda # prompt konumu kaldı.} other {Planınızda # prompt konumu kaldı.}}",
         "columns": {
-          "query": "Sorgu",
+          "query": "Arama",
           "clicks": "Tıklamalar",
           "impressions": "Gösterim"
         },
         "track": "Takip et",
-        "trackThese": "Bu {count} sorguyu takip et",
-        "count": "{shown} / {count} sorgu gösteriliyor · dışa aktarma tümünü içerir",
-        "tracked": "{count, plural, other {# sorgu Prompt olarak takip ediliyor}}",
-        "planLimit": "{count, plural, one {# sorgu için başka bir prompt konumu gerekiyor} other {# sorgu için daha fazla prompt konumu gerekiyor}}: planınızdakiler tükendi.",
+        "trackThese": "{count, plural, =2 {İkisini de takip et} other {Bu {count} aramayı takip et}}",
+        "count": "{shown} / {count} arama gösteriliyor · dışa aktarma tümünü içerir",
+        "countAll": "{count, plural, other {# arama}}",
+        "tracked": "{count, plural, other {# arama Prompt olarak takip ediliyor}}",
+        "planLimit": "{count, plural, one {# arama için başka bir prompt konumu gerekiyor} other {# arama için daha fazla prompt konumu gerekiyor}}: planınızdakiler tükendi.",
         "trackNotAllowed": "Yalnızca adminler ve yöneticiler prompt ekleyebilir.",
-        "failed": "Bu sorgular yüklenemedi.",
-        "noData": "Google Search Console'da bu marka için henüz sorgu bulunmuyor.",
-        "empty": "Bu aralıkta tıklama alan tüm Google sorguları takip ediliyor.",
-        "trackFailed": "Bu sorgular takip edilemedi. Tekrar deneyin."
+        "failed": "Bu aramalar yüklenemedi.",
+        "noData": "Google Search Console'da bu marka için henüz arama bulunmuyor.",
+        "empty": "Burada takip edilecek arama kalmadı: bu günlerde tıklama alan diğer tüm Google aramaları takip ediliyor.",
+        "trackFailed": "Bu aramalar takip edilemedi. Tekrar deneyin."
       }
     },
     "summaryLine": {
@@ -19204,7 +19214,8 @@
       "best": "{platform} ziyaretçileri en yüksek dönüşüme sahip (ziyaretlerinin {rate} kadarı önemli bir etkinlikle sonuçlandı)",
       "topAndBest": "En çok trafiği {platform} gönderdi ({count}) ve ziyaretçileri en yüksek dönüşüme sahip (ziyaretlerinin {rate} kadarı önemli bir etkinlikle sonuçlandı).",
       "cited": "{count, plural, one {# sayfa AI yanıtlarında kaynak gösteriliyor ancak hiç tıklama almıyor.} other {# sayfa AI yanıtlarında kaynak gösteriliyor ancak hiç tıklama almıyor.}}",
-      "untracked": "Tıklama alan {shown} Google {count, plural, one {sorgusu} other {sorgusu}} Prompt olarak takip edilmiyor."
+      "untracked": "Tıklama alan {shown} Google {count, plural, other {araması}} Prompt olarak takip edilmiyor.",
+      "untrackedLast28Days": "Son 28 günde tıklama alan {shown} Google {count, plural, other {araması}} Prompt olarak takip edilmiyor."
     },
     "aiPipeline": {
       "title": "AI kaynaklı fırsat hattı",

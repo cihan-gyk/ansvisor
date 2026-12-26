@@ -463,7 +463,7 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
   const tChat = useTranslations('chatPanel.suggest');
   const tChatRange = useTranslations('chatPanel.range');
   const locale = useLocale();
-  // The page opens on the member's last range, or the last 24 hours (AT-017,
+  // The page opens on the member's last range, or the last 30 days (AT-017,
   // spec §3.01). This only renders in the browser, once the brand has loaded,
   // so the stored choice is read before the first load rather than after it.
   const [initialRange] = useState(() => readTrafficRange(browserStorage()));

@@ -43,6 +43,42 @@ export function cleanBrandAliases(raw) {
   return out;
 }
 
+/** A search or a name as the same words: no case, Latin accents, apostrophes or punctuation. */
+function nameWords(text) {
+  return String(text ?? '')
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f'\u2019]/g, '')
+    .toLowerCase()
+    .replace(/\u0131/g, 'i')
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ')
+    .trim();
+}
+
+/**
+ * Whether a Google search is only the brand's own name: one of the names
+ * answers are matched by (ownBrandNames) or its site's address, and nothing
+ * else. "Acme", "acme.com" and "ACME" are; "acme pricing" isn't. A misspelling
+ * isn't either: a near name can be another company's or an everyday word, so
+ * the brand's team adds the ones they want as its other names.
+ *
+ * @param {{ brandName?: string, aliases?: string[], domains?: string[] }} brand
+ * @returns {(query: string) => boolean}
+ */
+export function ownNameSearchMatcher(brand) {
+  const hosts = (brand?.domains ?? []).map((d) =>
+    String(d ?? '')
+      .replace(/^https?:\/\//i, '')
+      .replace(/[/?#].*$/, '')
+      .replace(/^www\./i, ''),
+  );
+  const own = new Set(
+    [...ownBrandNames(brand), ...hosts, ...hosts.map((h) => h && `www.${h}`)]
+      .map(nameWords)
+      .filter(Boolean),
+  );
+  return (query) => own.has(nameWords(query));
+}
+
 /**
  * Every name the brand is matched by: its name first, then its name without a
  * bracketed note and its other names, each once (case aside).

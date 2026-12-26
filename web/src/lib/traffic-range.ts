@@ -1,14 +1,17 @@
 /**
- * The AI Traffic page's range (AT-017, spec §3.01): it opens on the last 24
- * hours and remembers the member's last choice. Client-side: the presets
+ * The AI Traffic page's range (AT-017, spec §3.01): it opens on the last 30
+ * days and remembers the member's last choice. Client-side: the presets
  * are the range control's (config/date-presets.ts). How a window is
  * bucketed is traffic-buckets.ts.
  */
 
 import { ALL_DATE_PRESETS, type DateRangePreset } from '@/config/date-presets';
 
-/** The range a first visit opens on. */
-export const DEFAULT_TRAFFIC_PRESET: DateRangePreset = '24h';
+/**
+ * The range a first visit opens on. Not 24 hours: Search Console is about two
+ * days late, and a day of AI visits says little on most sites.
+ */
+export const DEFAULT_TRAFFIC_PRESET: DateRangePreset = '30d';
 
 /** localStorage: the last range chosen, kept per browser like the app's other view settings. */
 export const TRAFFIC_RANGE_KEY = 'aeo:traffic-range';
