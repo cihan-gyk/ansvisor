@@ -37,6 +37,11 @@ vi.mock('@/lib/contentful-client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/contentful-client')>()),
   readContentful,
 }));
+const readStrapi = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/strapi-client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/strapi-client')>()),
+  readStrapi,
+}));
 
 const { SendDialog } = await import('./send-to-cms-dialog');
 
@@ -113,6 +118,7 @@ beforeEach(() => {
   readGitHub.mockReset().mockResolvedValue({ ok: true, configured: true, connection: null });
   readGhost.mockReset().mockResolvedValue({ ok: true, configured: true, connection: null });
   readContentful.mockReset().mockResolvedValue({ ok: true, configured: true, connection: null });
+  readStrapi.mockReset().mockResolvedValue({ ok: true, configured: true, connection: null });
   // The send target remembered per brand, in this browser.
   const kept = new Map<string, string>();
   vi.stubGlobal('localStorage', {
@@ -1224,6 +1230,68 @@ describe('SendDialog', () => {
       await render();
       expect(radio('Contentful')!.disabled).toBe(true);
       expect(radio('Contentful')!.textContent).toContain('Not ready: pick a content type');
+    });
+
+    /** Strapi (#2159, 00730): a draft entry of the collection type picked. */
+    it('sends to Strapi as a draft entry, and says what waits there', async () => {
+      const strapiConnection = {
+        status: 'connected',
+        siteUrl: 'https://cms.acme.example',
+        siteName: 'cms.acme.example',
+        version: 5,
+        typeId: 'articles',
+        typeName: 'Article',
+        fields: {
+          title: 'title',
+          body: 'body',
+          slug: 'slug',
+          excerpt: '',
+          metaTitle: '',
+          metaDescription: '',
+          jsonLd: '',
+        },
+        liveUrl: 'https://acme.example/blog/{slug}',
+        connectedAt: '2026-12-26T10:00:00Z',
+        updatedAt: '2026-12-26T10:00:00Z',
+      };
+      readStrapi.mockResolvedValue({ ok: true, configured: true, connection: strapiConnection });
+      await render();
+      expect(radios().map((r) => r.textContent)).toEqual([
+        'StrapiA draft Article entry in cms.acme.example',
+        "Your workflowThe brand's webhook (Zapier, Make, n8n)",
+      ]);
+      expect(dialog().textContent).toContain(
+        'The page goes to cms.acme.example in Strapi as a draft Article entry',
+      );
+      sentWith({ updated: true, live: true, changed: { images: 1 } });
+      await act(async () => button('Send').click());
+      expect(sendPagesToCms).toHaveBeenCalledWith('brand-1', expect.any(Array), 'strapi');
+      expect(toast.success).toHaveBeenCalledWith('Entry updated in Strapi', {
+        description:
+          "The entry is published: the change waits as a draft until you publish it in Strapi. 1 image wasn't sent: add it from Strapi's media library.",
+      });
+
+      // Strapi 4: a published entry isn't written to, a new draft goes beside it.
+      await act(async () => root.unmount());
+      root = createRoot(container);
+      await render();
+      sentWith({ updated: false, live: true, changed: { images: 0 } });
+      await act(async () => button('Send').click());
+      expect(toast.success).toHaveBeenLastCalledWith('Sent to Strapi as a draft entry', {
+        description: expect.stringContaining('so the page went as a new draft'),
+      });
+
+      // No collection type picked yet: shown, not picked.
+      readStrapi.mockResolvedValue({
+        ok: true,
+        configured: true,
+        connection: { ...strapiConnection, typeId: null },
+      });
+      await act(async () => root.unmount());
+      root = createRoot(container);
+      await render();
+      expect(radio('Strapi')!.disabled).toBe(true);
+      expect(radio('Strapi')!.textContent).toContain('Not ready: pick a collection type');
     });
 
     it('shows HubSpot off without a blog, and not at all without consent to send pages', async () => {

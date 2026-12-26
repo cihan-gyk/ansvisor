@@ -38,7 +38,8 @@ export function lastSend(row: {
       row.target === 'hubspot' ||
       row.target === 'github' ||
       row.target === 'ghost' ||
-      row.target === 'contentful'
+      row.target === 'contentful' ||
+      row.target === 'strapi'
         ? row.target
         : 'webhook',
     at: row.taken_down_at ?? row.published_at ?? row.sent_at ?? row.created_at,

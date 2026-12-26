@@ -44,6 +44,7 @@ import {
   Package,
   Plug,
   Radar,
+  Rocket,
   Search,
   ShoppingBag,
   Slack,
@@ -102,6 +103,7 @@ import { TopicCategories } from './topic-categories';
 import { FramerCard } from './framer-card';
 import { GhostCard } from './ghost-card';
 import { ContentfulCard } from './contentful-card';
+import { StrapiCard } from './strapi-card';
 import { GitHubCard } from './github-card';
 import { HubspotCard } from './hubspot-card';
 import { IndexNowCard } from './indexnow-card';
@@ -285,6 +287,7 @@ const STATIC_KEYS = new Set([
   'github',
   'ghost',
   'contentful',
+  'strapi',
   'indexnow',
   'bing-webmaster-tools',
   'slack',
@@ -624,6 +627,19 @@ export function IntegrationsSection() {
           name="Contentful"
           {...integrationLogo('contentful')}
           icon={<LayoutTemplate className={ICON} />}
+        />
+      ),
+    },
+    {
+      key: 'strapi',
+      name: 'Strapi',
+      category: 'cms',
+      description: tCards('items.strapi'),
+      mark: (
+        <IntegrationMark
+          name="Strapi"
+          {...integrationLogo('strapi')}
+          icon={<Rocket className={ICON} />}
         />
       ),
     },
@@ -1235,6 +1251,9 @@ export function IntegrationsSection() {
             </Panel>
             <Panel keys={['contentful']} showing={showing}>
               <ContentfulCard />
+            </Panel>
+            <Panel keys={['strapi']} showing={showing}>
+              <StrapiCard />
             </Panel>
             <Panel keys={['wix']} showing={showing}>
               <WixCard />

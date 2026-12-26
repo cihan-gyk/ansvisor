@@ -124,6 +124,7 @@ export function BulkSendDialog({
     github,
     ghost,
     contentful,
+    strapi,
     target,
     pick,
     sent: keepTarget,
@@ -154,6 +155,8 @@ export function BulkSendDialog({
   const ghostSite = ghost?.ready ? ghost.site : '';
   const contentfulSpace = contentful?.ready ? contentful.space : '';
   const contentfulType = contentful?.ready ? contentful.type : '';
+  const strapiSite = strapi?.ready ? strapi.site : '';
+  const strapiType = strapi?.ready ? strapi.type : '';
 
   useEffect(() => {
     let cancelled = false;
@@ -353,7 +356,9 @@ export function BulkSendDialog({
                     ? 'inProgressGhost'
                     : to === 'contentful'
                       ? 'inProgressContentful'
-                      : 'inProgress',
+                      : to === 'strapi'
+                        ? 'inProgressStrapi'
+                        : 'inProgress',
       );
     }
     // No CMS ready sent the pages to the webhook: what to fix is the one connected.
@@ -366,7 +371,8 @@ export function BulkSendDialog({
       !hubspot?.ready &&
       !github?.ready &&
       !ghost?.ready &&
-      !contentful?.ready
+      !contentful?.ready &&
+      !strapi?.ready
     ) {
       if (webflow) return tEditor('send.errors.no_webhookWebflow');
       if (wordpress) return tEditor('send.errors.no_webhookWordPress');
@@ -376,6 +382,7 @@ export function BulkSendDialog({
       if (github) return tEditor('send.errors.no_webhookGitHub');
       if (ghost) return tEditor('send.errors.no_webhookGhost');
       if (contentful) return tEditor('send.errors.no_webhookContentful');
+      if (strapi) return tEditor('send.errors.no_webhookStrapi');
     }
     return tEditor(`send.errors.${code}`);
   };
@@ -418,12 +425,22 @@ export function BulkSendDialog({
                                   space: contentfulSpace,
                                   type: contentfulType,
                                 })
-                              : t('description')}
+                              : target === 'strapi'
+                                ? t('descriptionStrapi', { site: strapiSite, type: strapiType })
+                                : t('description')}
           </DialogDescription>
         </DialogHeader>
 
         {/* Where the pages go, before they go: a CMS once Settings has it ready. */}
-        {(webflow || wordpress || framer || wix || hubspot || github || ghost || contentful) &&
+        {(webflow ||
+          wordpress ||
+          framer ||
+          wix ||
+          hubspot ||
+          github ||
+          ghost ||
+          contentful ||
+          strapi) &&
           target &&
           !after && (
             <CmsTargetPicker
@@ -436,6 +453,7 @@ export function BulkSendDialog({
               github={github}
               ghost={ghost}
               contentful={contentful}
+              strapi={strapi}
               disabled={phase.kind === 'sending'}
               onChange={(next) => {
                 pick(next);
