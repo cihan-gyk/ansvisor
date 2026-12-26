@@ -191,6 +191,8 @@ it('saves a KPI as a picture when viewed: not while edited, empty or on a public
 
   await show({});
   expect(icons()).toHaveLength(1);
+  // Not the CSV's own icon, which stands beside it.
+  expect(icons()[0].querySelector('.lucide-image-down')).not.toBeNull();
   expect(icons()[0].closest('[data-card]')?.getAttribute('data-widget')).toBe('kpi');
   await show({ editing });
   expect(icons()).toHaveLength(0);

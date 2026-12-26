@@ -26,6 +26,8 @@ interface Scope {
    * chat's); undefined for the one picked, null for several (Portfolio).
    */
   brandId?: string | null;
+  /** The cards' icon, where a CSV download stands near each; else a download one. */
+  icon?: LucideIcon;
 }
 
 /**
@@ -39,6 +41,7 @@ export function CardImageScope({
   range,
   stale,
   brandId,
+  icon,
   children,
 }: {
   /**
@@ -53,6 +56,8 @@ export function CardImageScope({
    * the picture. Null for several brands: no brand's name, the workspace's kit.
    */
   brandId?: string | null;
+  /** Another icon for the cards in here, where each has a CSV download near it (a dashboard). */
+  icon?: LucideIcon;
   children: ReactNode;
 }) {
   const outer = useContext(CardImageContext);
@@ -60,6 +65,7 @@ export function CardImageScope({
     range: range === undefined ? outer?.range : range,
     stale: stale ?? outer?.stale ?? false,
     brandId: brandId === undefined ? outer?.brandId : brandId,
+    icon: icon ?? outer?.icon,
   };
   const value = typeof scope.range === 'string' ? (scope as Scope) : null;
   return <CardImageContext.Provider value={value}>{children}</CardImageContext.Provider>;
@@ -84,7 +90,7 @@ export function CardImage({
   range: ownRange,
   chartRef,
   stale = false,
-  icon: Icon = Download,
+  icon,
   className,
 }: {
   /** The card's name in the file name, e.g. "you-vs-rivals". */
@@ -120,6 +126,7 @@ export function CardImage({
     ) : null;
   }
 
+  const Icon = icon ?? scope.icon ?? Download;
   const fileName = (format: 'png' | 'svg') => chartFileName(card, brandName, new Date(), format);
 
   const draw = async (): Promise<Blob> => {

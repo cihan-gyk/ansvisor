@@ -200,7 +200,12 @@ export function DashboardWidgetView({
   const imageRange = [isKpi ? null : widget.settings.title, dates].filter(Boolean).join(' · ');
 
   return (
-    <CardImageScope range={shared ? null : imageRange} stale={pending} brandId={brandId}>
+    <CardImageScope
+      range={shared ? null : imageRange}
+      stale={pending}
+      brandId={brandId}
+      icon={ImageDown}
+    >
       <div
         data-slot="dashboard-widget"
         data-widget={widget.type}
@@ -227,11 +232,7 @@ export function DashboardWidgetView({
               {editing ? name : widget.type === 'note' ? '' : caption.join(' · ')}
             </p>
             {kpiPicture && (
-              <CardImage
-                card="dashboard-kpi"
-                title={widget.settings.title || dashboardName}
-                icon={ImageDown}
-              />
+              <CardImage card="dashboard-kpi" title={widget.settings.title || dashboardName} />
             )}
             {editing ? (
               <>
