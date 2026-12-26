@@ -11,6 +11,7 @@ import {
   PieChart,
   type LucideIcon,
 } from 'lucide-react';
+import { CardImageScope } from '@/components/card-image';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
 import { UpgradeCard } from '@/components/billing/upgrade-card';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
@@ -241,35 +242,42 @@ export function AdsView() {
         data-slot="ads-panel"
         data-tab={tab}
       >
-        {tab === 'ov' ? (
-          <AdsOverview period={period} onOpenTab={openTab} />
-        ) : tab === 'op' ? (
-          <AdsOpportunities
-            period={period}
-            writable={readable && !demo}
-            thresholds={thresholds}
-            onChatView={setListView}
-          />
-        ) : readable && tab === 'cmp' ? (
-          <AdsCampaigns period={period} onOpenTab={openTab} />
-        ) : readable && tab === 'con' ? (
-          <AdsConnections />
-        ) : readable ? (
-          <div data-slot="ads-empty" className="rounded-xl border border-dashed py-12 text-center">
-            <Icon aria-hidden className="mx-auto h-10 w-10 text-muted-foreground/40" />
-            <h2 className="mt-3 text-sm font-medium">{t('empty.title')}</h2>
-            <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">{t('empty.sov')}</p>
-          </div>
-        ) : (
-          <UpgradeCard
-            feature="ads_read"
-            source="ads"
-            title={t(trial ? 'locked.titleTrial' : 'locked.title', {
-              plan: requiredPlanFor('ads_read'),
-            })}
-            description={t('locked.description')}
-          />
-        )}
+        <CardImageScope range={rangeChipLabel(period, {}, tRange)}>
+          {tab === 'ov' ? (
+            <AdsOverview period={period} onOpenTab={openTab} />
+          ) : tab === 'op' ? (
+            <AdsOpportunities
+              period={period}
+              writable={readable && !demo}
+              thresholds={thresholds}
+              onChatView={setListView}
+            />
+          ) : readable && tab === 'cmp' ? (
+            <AdsCampaigns period={period} onOpenTab={openTab} />
+          ) : readable && tab === 'con' ? (
+            <AdsConnections />
+          ) : readable ? (
+            <div
+              data-slot="ads-empty"
+              className="rounded-xl border border-dashed py-12 text-center"
+            >
+              <Icon aria-hidden className="mx-auto h-10 w-10 text-muted-foreground/40" />
+              <h2 className="mt-3 text-sm font-medium">{t('empty.title')}</h2>
+              <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
+                {t('empty.sov')}
+              </p>
+            </div>
+          ) : (
+            <UpgradeCard
+              feature="ads_read"
+              source="ads"
+              title={t(trial ? 'locked.titleTrial' : 'locked.title', {
+                plan: requiredPlanFor('ads_read'),
+              })}
+              description={t('locked.description')}
+            />
+          )}
+        </CardImageScope>
       </div>
     </div>
   );

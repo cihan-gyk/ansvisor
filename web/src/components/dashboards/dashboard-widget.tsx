@@ -1,6 +1,6 @@
 'use client';
 
-import { memo, useDeferredValue, useMemo, useState } from 'react';
+import { memo, useDeferredValue, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import {
@@ -9,11 +9,14 @@ import {
   Columns3,
   Download,
   GripVertical,
+  ImageDown,
   RotateCw,
   Settings2,
   Trash2,
 } from 'lucide-react';
 import { useRouter } from '@/i18n/navigation';
+import { useSentimentShown } from '@/components/brand-visibility/use-sentiment-shown';
+import { CardImage, CardImageScope } from '@/components/card-image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -121,7 +124,8 @@ const ICON_BUTTON =
  * on the data the dashboard read for it. The line above the card names a
  * widget's own title and range, and holds its tools: Download CSV when
  * viewed; move, size, settings and remove when edited. A widget whose read
- * failed offers Retry.
+ * failed offers Retry. Each card saves as a picture (#3892): from its own
+ * header, or, for a KPI, which has no room there, from the line.
  */
 export function DashboardWidgetView({
   brandId,
@@ -186,121 +190,145 @@ export function DashboardWidgetView({
   const csvLater = widget.type !== 'note' && waiting && (!shared || shared.allowCsv);
   const showLine = editing || caption.length > 0 || csv || csvLater;
 
+  // The picture says the widget's own title and the dates of the figures on
+  // screen. A public link has no pictures, as every page outside the app.
+  const sentimentShown = useSentimentShown();
+  const isKpi = widget.type === 'kpi';
+  const kpiShown = isKpi && (sentimentShown || widget.settings.metric !== 'netSentiment');
+  const kpiPicture = kpiShown && !shared && !editing && data !== null;
+  const dates = t(`rangePhrase.${shownFilters.range ?? DEFAULT_DASHBOARD_RANGE}`);
+  const imageRange = [isKpi ? null : widget.settings.title, dates].filter(Boolean).join(' · ');
+
   return (
-    <div
-      data-slot="dashboard-widget"
-      data-widget={widget.type}
-      className="flex min-w-0 flex-1 flex-col gap-1"
+    <CardImageScope
+      range={shared ? null : imageRange}
+      stale={pending}
+      brandId={brandId}
+      icon={ImageDown}
     >
-      {showLine && (
-        <div className="flex min-h-7 items-center gap-0.5 ps-1" data-slot="widget-line">
-          {editing && (
-            <GripVertical
-              className="size-4 shrink-0 cursor-grab text-muted-foreground"
-              aria-hidden
-              data-slot="widget-drag-handle"
-            />
-          )}
-          <p
-            className="min-w-0 flex-1 truncate text-xs text-muted-foreground"
-            data-slot="widget-caption"
-          >
-            {editing ? name : widget.type === 'note' ? '' : caption.join(' · ')}
-          </p>
-          {editing ? (
-            <>
-              <button
-                type="button"
-                className={ICON_BUTTON}
-                disabled={editing.first}
-                aria-label={t('edit.moveEarlier', { widget: name })}
-                onClick={() => editing.onMove(-1)}
-              >
-                <ArrowLeft className="size-3.5 rtl:rotate-180" aria-hidden />
-              </button>
-              <button
-                type="button"
-                className={ICON_BUTTON}
-                disabled={editing.last}
-                aria-label={t('edit.moveLater', { widget: name })}
-                onClick={() => editing.onMove(1)}
-              >
-                <ArrowRight className="size-3.5 rtl:rotate-180" aria-hidden />
-              </button>
-              <DropdownMenu>
-                <DropdownMenuTrigger
-                  className={ICON_BUTTON}
-                  aria-label={t('edit.size', { widget: name })}
-                >
-                  <Columns3 className="size-3.5" aria-hidden />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-40">
-                  <DropdownMenuRadioGroup
-                    value={String(widget.w)}
-                    onValueChange={(v) => editing.onResize(Number(v) as DashboardWidget['w'])}
-                  >
-                    {SIZES.map((size) => (
-                      <DropdownMenuRadioItem key={size.w} value={String(size.w)}>
-                        {t(`sizes.${size.key}`)}
-                      </DropdownMenuRadioItem>
-                    ))}
-                  </DropdownMenuRadioGroup>
-                </DropdownMenuContent>
-              </DropdownMenu>
-              <button
-                type="button"
-                className={ICON_BUTTON}
-                aria-label={t('edit.settings', { widget: name })}
-                onClick={editing.onSettings}
-              >
-                <Settings2 className="size-3.5" aria-hidden />
-              </button>
-              <button
-                type="button"
-                className={cn(ICON_BUTTON, 'hover:text-destructive')}
-                aria-label={t('edit.remove', { widget: name })}
-                onClick={editing.onRemove}
-              >
-                <Trash2 className="size-3.5" aria-hidden />
-              </button>
-            </>
-          ) : (
-            csv && (
-              <button
-                type="button"
-                className={ICON_BUTTON}
-                // Not the last range's figures under the new range's name.
-                disabled={pending}
-                aria-label={t('csv.download', { widget: name })}
-                title={t('csv.download', { widget: name })}
-                onClick={download}
-                data-action="dashboards.csv"
-              >
-                <Download className="size-3.5" aria-hidden />
-              </button>
-            )
-          )}
-        </div>
-      )}
       <div
-        data-slot="widget-body"
-        aria-busy={pending || undefined}
-        className={cn(
-          'flex min-w-0 flex-1 flex-col [&>*]:flex-1',
-          pending && 'pointer-events-none opacity-60',
-        )}
+        data-slot="dashboard-widget"
+        data-widget={widget.type}
+        data-card={isKpi ? 'box' : undefined}
+        className="flex min-w-0 flex-1 flex-col gap-1"
       >
-        <WidgetBody
-          brandId={brandId}
-          widget={widget}
-          filters={shownFilters}
-          read={shownRead}
-          onRetry={onRetry}
-          onChange={editing?.onChange}
-          shared={Boolean(shared)}
-        />
+        {showLine && (
+          <div
+            className="flex min-h-7 items-center gap-0.5 ps-1"
+            data-slot="widget-line"
+            data-card-image="skip"
+          >
+            {editing && (
+              <GripVertical
+                className="size-4 shrink-0 cursor-grab text-muted-foreground"
+                aria-hidden
+                data-slot="widget-drag-handle"
+              />
+            )}
+            <p
+              className="min-w-0 flex-1 truncate text-xs text-muted-foreground"
+              data-slot="widget-caption"
+            >
+              {editing ? name : widget.type === 'note' ? '' : caption.join(' · ')}
+            </p>
+            {kpiPicture && (
+              <CardImage card="dashboard-kpi" title={widget.settings.title || dashboardName} />
+            )}
+            {editing ? (
+              <>
+                <button
+                  type="button"
+                  className={ICON_BUTTON}
+                  disabled={editing.first}
+                  aria-label={t('edit.moveEarlier', { widget: name })}
+                  onClick={() => editing.onMove(-1)}
+                >
+                  <ArrowLeft className="size-3.5 rtl:rotate-180" aria-hidden />
+                </button>
+                <button
+                  type="button"
+                  className={ICON_BUTTON}
+                  disabled={editing.last}
+                  aria-label={t('edit.moveLater', { widget: name })}
+                  onClick={() => editing.onMove(1)}
+                >
+                  <ArrowRight className="size-3.5 rtl:rotate-180" aria-hidden />
+                </button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger
+                    className={ICON_BUTTON}
+                    aria-label={t('edit.size', { widget: name })}
+                  >
+                    <Columns3 className="size-3.5" aria-hidden />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-40">
+                    <DropdownMenuRadioGroup
+                      value={String(widget.w)}
+                      onValueChange={(v) => editing.onResize(Number(v) as DashboardWidget['w'])}
+                    >
+                      {SIZES.map((size) => (
+                        <DropdownMenuRadioItem key={size.w} value={String(size.w)}>
+                          {t(`sizes.${size.key}`)}
+                        </DropdownMenuRadioItem>
+                      ))}
+                    </DropdownMenuRadioGroup>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+                <button
+                  type="button"
+                  className={ICON_BUTTON}
+                  aria-label={t('edit.settings', { widget: name })}
+                  onClick={editing.onSettings}
+                >
+                  <Settings2 className="size-3.5" aria-hidden />
+                </button>
+                <button
+                  type="button"
+                  className={cn(ICON_BUTTON, 'hover:text-destructive')}
+                  aria-label={t('edit.remove', { widget: name })}
+                  onClick={editing.onRemove}
+                >
+                  <Trash2 className="size-3.5" aria-hidden />
+                </button>
+              </>
+            ) : (
+              csv && (
+                <button
+                  type="button"
+                  className={ICON_BUTTON}
+                  // Not the last range's figures under the new range's name.
+                  disabled={pending}
+                  aria-label={t('csv.download', { widget: name })}
+                  title={t('csv.download', { widget: name })}
+                  onClick={download}
+                  data-action="dashboards.csv"
+                >
+                  <Download className="size-3.5" aria-hidden />
+                </button>
+              )
+            )}
+          </div>
+        )}
+        <div
+          data-slot="widget-body"
+          aria-busy={pending || undefined}
+          className={cn(
+            'flex min-w-0 flex-1 flex-col [&>*]:flex-1',
+            pending && 'pointer-events-none opacity-60',
+          )}
+        >
+          <WidgetBody
+            brandId={brandId}
+            widget={widget}
+            filters={shownFilters}
+            read={shownRead}
+            onRetry={onRetry}
+            onChange={editing?.onChange}
+            shared={Boolean(shared)}
+          />
+        </div>
       </div>
-    </div>
+    </CardImageScope>
   );
 }
 
@@ -329,6 +357,7 @@ const WidgetBody = memo(function WidgetBody({
   const t = useTranslations('dashboards');
   const router = useRouter();
   const [pinned, setPinned] = useState<string[] | null>(null);
+  const trafficChart = useRef<HTMLDivElement>(null);
 
   if (widget.type === 'note') {
     return (
@@ -445,7 +474,10 @@ const WidgetBody = memo(function WidgetBody({
       return (
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">{t('widgets.cited-domains')}</CardTitle>
+            <div className="flex min-h-6 items-center justify-between gap-2">
+              <CardTitle className="text-sm font-medium">{t('widgets.cited-domains')}</CardTitle>
+              {rows.length > 0 && <CardImage card="cited-domains" />}
+            </div>
           </CardHeader>
           <CardContent>
             <DomainsTable
@@ -472,11 +504,18 @@ const WidgetBody = memo(function WidgetBody({
       return (
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">{t('widgets.ai-traffic')}</CardTitle>
+            <div className="flex min-h-6 items-center justify-between gap-2">
+              <CardTitle className="text-sm font-medium">{t('widgets.ai-traffic')}</CardTitle>
+              {points.length > 0 && !shared && (
+                <CardImage card="ai-traffic" chartRef={trafficChart} />
+              )}
+            </div>
           </CardHeader>
           <CardContent>
             {points.length > 0 ? (
-              <ReferralTrendChart data={points} />
+              <div ref={trafficChart}>
+                <ReferralTrendChart data={points} />
+              </div>
             ) : (
               <p className="py-10 text-center text-sm text-muted-foreground">
                 {t('widget.noTraffic')}

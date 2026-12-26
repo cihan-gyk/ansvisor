@@ -30,6 +30,7 @@ import { formatAmount } from '@/lib/traffic-ai-value';
 import { PORTFOLIO_TABS, portfolioTabOf, type PortfolioTab } from '@/lib/portfolio-work';
 import { readUrlParam, writeUrlParams } from '@/lib/url-state';
 import { SEGMENT_OFF, SEGMENT_ON } from '@/components/ui/segmented';
+import { CardImage, CardImageRow, CardImageScope } from '@/components/card-image';
 import { BrandAvatar } from '@/components/brand-avatar';
 import { InfoTip } from '@/components/settings/info-tip';
 import { Button } from '@/components/ui/button';
@@ -202,6 +203,14 @@ export default function PortfolioPage() {
     );
   };
 
+  // The filters picked, on the pictures: whose brands these are.
+  const imageRange = [
+    activeFilter.client !== ALL && clientItems.find((i) => i.value === activeFilter.client)?.label,
+    activeFilter.owner !== ALL && ownerItems.find((i) => i.value === activeFilter.owner)?.label,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
   return (
     <div className="space-y-6">
       <div>
@@ -260,8 +269,12 @@ export default function PortfolioPage() {
           <Skeleton className="h-72" />
         </div>
       ) : (
-        <>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <CardImageScope range={imageRange} brandId={null}>
+          <CardImageRow
+            card="portfolio-figures"
+            title={t('title')}
+            className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+          >
             <SummaryCard
               title={t('cards.brands')}
               value={format.number(summary.brands)}
@@ -288,29 +301,32 @@ export default function PortfolioPage() {
               value={format.number(summary.openActions)}
               sub={t('cards.actionsSub')}
             />
-          </div>
+          </CardImageRow>
 
           <Card>
             <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0">
               <CardTitle className="text-base">{t('tableTitle')}</CardTitle>
-              <div role="group" aria-label={t('sortLabel')} className="flex flex-wrap gap-1.5">
-                {PORTFOLIO_SORTS.map((key) => (
-                  <button
-                    key={key}
-                    type="button"
-                    data-sort={key}
-                    aria-pressed={sort === key}
-                    onClick={() => setSort(key)}
-                    className={cn(
-                      'inline-flex h-8 items-center rounded-md border px-3 text-xs font-medium transition-colors',
-                      sort === key
-                        ? 'border-foreground bg-foreground text-background'
-                        : 'hover:bg-muted/50',
-                    )}
-                  >
-                    {t(`sorts.${key}`)}
-                  </button>
-                ))}
+              <div className="flex flex-wrap items-center gap-1.5">
+                <div role="group" aria-label={t('sortLabel')} className="flex flex-wrap gap-1.5">
+                  {PORTFOLIO_SORTS.map((key) => (
+                    <button
+                      key={key}
+                      type="button"
+                      data-sort={key}
+                      aria-pressed={sort === key}
+                      onClick={() => setSort(key)}
+                      className={cn(
+                        'inline-flex h-8 items-center rounded-md border px-3 text-xs font-medium transition-colors',
+                        sort === key
+                          ? 'border-foreground bg-foreground text-background'
+                          : 'hover:bg-muted/50',
+                      )}
+                    >
+                      {t(`sorts.${key}`)}
+                    </button>
+                  ))}
+                </div>
+                {sorted.length > 0 && <CardImage card="portfolio-brands" />}
               </div>
               {filterable && (
                 <div
@@ -339,17 +355,19 @@ export default function PortfolioPage() {
             </CardHeader>
             <CardContent className="overflow-x-auto">
               {canManage && chosen.length > 0 && (
-                <PortfolioBulkBar
-                  brands={chosen}
-                  onClear={() => setSelected(new Set())}
-                  onFinished={bulkFinished}
-                />
+                <div data-card-image="skip">
+                  <PortfolioBulkBar
+                    brands={chosen}
+                    onClear={() => setSelected(new Set())}
+                    onFinished={bulkFinished}
+                  />
+                </div>
               )}
               <table className="w-full min-w-[980px] text-sm">
                 <thead>
                   <tr className="border-b text-start text-xs text-muted-foreground">
                     {canManage && (
-                      <th className="w-8 py-2 pe-2">
+                      <th data-card-image="skip" className="w-8 py-2 pe-2">
                         <Checkbox
                           aria-label={t('bulk.selectAll')}
                           data-action="portfolio.selectAll"
@@ -383,7 +401,7 @@ export default function PortfolioPage() {
                     <th className="py-2 pe-3 text-end font-medium">{t('columns.actions')}</th>
                     <th className="py-2 text-start font-medium">{t('columns.report')}</th>
                     {canManage && (
-                      <th className="w-10 py-2">
+                      <th data-card-image="skip" className="w-10 py-2">
                         <span className="sr-only">{t('columns.edit')}</span>
                       </th>
                     )}
@@ -418,6 +436,7 @@ export default function PortfolioPage() {
                       {canManage && (
                         // Ticking, or a click beside the box, never opens the brand.
                         <td
+                          data-card-image="skip"
                           className="py-3 pe-2"
                           onClick={(event) => event.stopPropagation()}
                           onKeyDown={(event) => event.stopPropagation()}
@@ -504,7 +523,7 @@ export default function PortfolioPage() {
                           : t('noReport')}
                       </td>
                       {canManage && (
-                        <td className="py-3 text-end">
+                        <td data-card-image="skip" className="py-3 text-end">
                           <Button
                             variant="ghost"
                             size="icon"
@@ -530,7 +549,7 @@ export default function PortfolioPage() {
               </p>
             </CardContent>
           </Card>
-        </>
+        </CardImageScope>
       )}
 
       {canManage && (

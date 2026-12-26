@@ -1,10 +1,10 @@
 ---
 title: Generate visibility reports
 route: /dashboard/reports
-keywords: [reports, generate report, report templates, template cards, scheduled reports, PDF, executive summary, snapshot, site audit score, mention evidence, newest first, share link, read-only link, turn off link, board report, AI revenue, monthly summary report, one-page report from the e-mail]
+keywords: [report section as picture, reports, generate report, report templates, template cards, scheduled reports, PDF, executive summary, snapshot, site audit score, mention evidence, newest first, share link, read-only link, turn off link, board report, AI revenue, monthly summary report, one-page report from the e-mail]
 synonyms: [monthly report, client report, export a report, download PDF, report for my boss, score range, plus or minus, weekly report agent, automatic report, recurring report, send report to client, public link, link for my board, investor report, one-page report, report for the board, revenue from AI]
 plan: all
-updated: 2026-12-20
+updated: 2026-12-26
 last_checked: 2026-12-20
 owner: Cihan
 app_version: 0.3.0
@@ -93,6 +93,10 @@ In the **Competitor Leaderboard**, the **Visibility score** column shows each br
 **Download PDF** saves the report as a PDF with the same sections as the web view, the executive summary included. Its text stays selectable and sharp at any zoom, and the file is small enough to attach to an email. With white label in use, the report and its PDF carry your agency's logo, color, name and footer instead of Ansvisor's, with a "Prepared for" cover.
 
 Counts in a report and its PDF, such as mentions, citations and visits, are written with thousands separators in your interface language: **10,262** in English.
+
+## Save a section as a picture
+
+The icon in a section's header saves that section as a PNG or copies it, with the report's dates, to paste into a slide or a message. The key figures have one icon above them. A shared report and the PDF have none.
 
 ## Competitor Leaderboard ranking
 

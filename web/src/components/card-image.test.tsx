@@ -128,6 +128,19 @@ describe('CardImage', () => {
     );
   });
 
+  it('names no brand where the figures are of several, on the workspace’s own kit', async () => {
+    await show(
+      <CardImageScope range="Client A" brandId={null}>
+        <TestCard />
+      </CardImageScope>,
+    );
+    await pick(messages.cardImage.png);
+    await vi.waitFor(() => expect(files.downloadBlob).toHaveBeenCalled());
+    expect(cardToPng.mock.calls[0][1].meta).toMatch(/^Client A · \w+ \d+, \d{4}$/);
+    expect(pictureBranding).toHaveBeenCalledWith('b1');
+    expect(files.downloadBlob.mock.calls[0][1]).toMatch(/^you-vs-rivals-\d{4}-\d{2}-\d{2}\.png$/);
+  });
+
   it('writes a card’s own dates in place of the page’s, or none', async () => {
     await show(
       <CardImageScope range="Last 30 days">

@@ -1,7 +1,7 @@
 ---
 title: Save a card or chart as a picture
 route: /dashboard/insights
-keywords: [save chat table, chat chart picture, save audit report picture, product table picture, download chart, chart as png, chart as svg, save chart, export chart, chart image, chart for a deck, share a chart, card as picture, copy image, download table]
+keywords: [save dashboard widget, portfolio picture, report section picture, ads table picture, save chat table, chat chart picture, save audit report picture, product table picture, download chart, chart as png, chart as svg, save chart, export chart, chart image, chart for a deck, share a chart, card as picture, copy image, download table]
 synonyms: [chart screenshot, save graph, download graph, export image, picture of the chart, picture of the table]
 plan: all
 updated: 2026-12-26
@@ -28,10 +28,14 @@ The download icon sits at the end of a card's header, next to its tabs. It is on
 - **Content**: Opportunities, Plan, Library, a draft's live page results and a published FAQ's results
 - **Action Center**: Actions, its Summary, Signals, KPIs and what an action affects
 - **Chat**: the charts, tables and Site Audit cards in an answer
-
-A row of figures has one icon above it, for the whole row. A row that slides sideways comes out with all its cards.
+- **Dashboards**: each widget; a KPI's icon is above its card
+- **Portfolio**, on both tabs
+- **Reports**: each section of a report, and **What Ansvisor did for you**
+- **Ads**: Overview, Opportunities and Campaigns
 
 ## What you can choose
+
+A row of figures has one icon above it, for the whole row. A row that slides sideways comes out with all its cards.
 
 Click the icon and choose:
 
@@ -48,6 +52,10 @@ A brand whose logo can't be loaded shows its initial instead, and so does a prod
 ## From a Chat answer
 
 The icon sits above a table and at the top of a chart or a Site Audit card, once the answer is finished. The picture is named after the heading above the table, and carries the brand the chat is about and how fresh the answer's data was.
+
+## Where there is none
+
+A card without data, or still loading, has no icon. Neither does a public link to a dashboard or a report: a visitor there isn't signed in. **Portfolio** covers several brands, so its pictures name the client or owner you filtered by instead of a brand.
 
 ## Your agency's logo
 

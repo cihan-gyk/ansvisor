@@ -3,7 +3,15 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { CardImage, CardImageRow } from '@/components/card-image';
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useFeatureGate } from '@/hooks/use-feature-gate';
 import { readAdsOverview, type AdsOverview as Overview } from '@/lib/ads/api';
@@ -121,7 +129,8 @@ export function AdsOverview({
 
   return (
     <div data-slot="ads-overview" className="space-y-3">
-      <div
+      <CardImageRow
+        card="ads-figures"
         className={cn(
           'grid grid-cols-2 gap-3',
           GOOGLE_ADS_LIVE ? 'lg:grid-cols-4' : 'lg:grid-cols-3',
@@ -153,12 +162,20 @@ export function AdsOverview({
             {o.signups === null ? t('signupsNotMeasured') : t('signups', { count: o.signups })}
           </p>
         </Kpi>
-      </div>
+      </CardImageRow>
 
       <Card data-slot="ads-earn-or-pay">
         <CardHeader>
           <CardTitle>{t('barTitle', { count: o.total })}</CardTitle>
-          <CardDescription>{t('days', { days: Number.parseInt(period, 10) })}</CardDescription>
+          {/* The picture's own line says the days. */}
+          <CardDescription data-card-image="skip">
+            {t('days', { days: Number.parseInt(period, 10) })}
+          </CardDescription>
+          {o.total > 0 && (
+            <CardAction>
+              <CardImage card="ads-earn-or-pay" />
+            </CardAction>
+          )}
         </CardHeader>
         <CardContent className="space-y-3">
           <div aria-hidden className="flex h-3.5 overflow-hidden rounded-full bg-muted">
@@ -203,7 +220,7 @@ export function AdsOverview({
             {t('openPrompts', { count: o.bar.neither })}
           </Button>
           {o.locked > 0 && (
-            <p className="text-xs text-muted-foreground">
+            <p data-card-image="skip" className="text-xs text-muted-foreground">
               {t('locked', { count: o.locked, plan: requiredPlanFor('ads_read') })}
             </p>
           )}

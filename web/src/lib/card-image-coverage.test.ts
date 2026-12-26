@@ -7,8 +7,8 @@ import { describe, expect, it } from 'vitest';
  * Every dashboard card that draws data can be saved as a picture (#3892),
  * read from the code: a file that draws a chart, a table, bars or heat
  * colours has a CardImage (or a CardImageRow), or is named below with the
- * card that has it, why it needs none, or that its page's turn is still to
- * come. A new data card gets one, or a reason, before it ships.
+ * card that has it or why it needs none. A new data card gets one, or a
+ * reason, before it ships.
  *
  * It reads whole files: a second card in a file that already has a picture
  * isn't caught.
@@ -56,18 +56,6 @@ const PART_OF: Record<string, string> = {
   'components/action-center/kpi-table.tsx': 'action-center/kpis/page.tsx',
   'components/action-center/scorecard-table.tsx': 'components/action-center/summary-scorecard.tsx',
   'components/action-center/signal-table.tsx': 'action-center/signals/page.tsx',
-};
-
-/** Pages whose turn is still to come, by the step of #3892 that brings them. Only gets shorter. */
-const LATER: Record<string, string[]> = {
-  '6: dashboards and Portfolio': ['portfolio/_work-tab.tsx', 'portfolio/page.tsx'],
-  '7: Reports and Ads': [
-    'ads/_campaigns.tsx',
-    'ads/_opportunities.tsx',
-    'ads/_overview.tsx',
-    'reports/[id]/_report-body.tsx',
-    'components/reports/impact-report.tsx',
-  ],
 };
 
 /** Draws with bars or tables, and is no card of the brand's data: file → what it is. */
@@ -124,7 +112,6 @@ const without = drawing
   .filter((file) => !file.picture)
   .map((file) => file.name)
   .filter((name) => !NO_PICTURE_FOLDERS.some((folder) => name.startsWith(folder)));
-const later = Object.values(LATER).flat();
 
 describe('cards that draw data', () => {
   it('finds them', () => {
@@ -132,7 +119,7 @@ describe('cards that draw data', () => {
   });
 
   it('can each be saved as a picture, or say why not', () => {
-    const named = new Set([...Object.keys(PART_OF), ...later, ...Object.keys(NO_PICTURE)]);
+    const named = new Set([...Object.keys(PART_OF), ...Object.keys(NO_PICTURE)]);
     expect(
       without.filter((name) => !named.has(name)),
       'Add <CardImage> to the card (components/card-image.tsx), or name the file here with why it has none.',
@@ -140,7 +127,7 @@ describe('cards that draw data', () => {
   });
 
   it('names no file that has its own picture, or no longer draws data', () => {
-    const named = [...Object.keys(PART_OF), ...later, ...Object.keys(NO_PICTURE)];
+    const named = [...Object.keys(PART_OF), ...Object.keys(NO_PICTURE)];
     expect(named.filter((name) => !without.includes(name))).toEqual([]);
     expect(new Set(named).size).toBe(named.length);
   });

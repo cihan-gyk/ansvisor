@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { ArrowLeft, ChevronLeft, ChevronRight, Download, Info } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
+import { CardImage, CardImageRow, CardImageScope } from '@/components/card-image';
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -171,173 +172,182 @@ export function ImpactReportView() {
   }
 
   return (
-    <div className="space-y-5">
-      {/* The usual header (UX audit RP-15): Back to Reports, then the AI usage
+    <CardImageScope range={monthName(month, locale)}>
+      <div className="space-y-5">
+        {/* The usual header (UX audit RP-15): Back to Reports, then the AI usage
           meter and Ask Chat beside the page's own controls. */}
-      <HeaderWithAiUsage>
-        <header className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0 space-y-1">
-            <Link
-              href="/dashboard/reports"
-              data-action="impact.backToReports"
-              className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-            >
-              <ArrowLeft className="h-4 w-4" aria-hidden />
-              {tReports('backToReports')}
-            </Link>
-            <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
-            <p className="text-muted-foreground">
-              {brandName ? t('subtitle', { brand: brandName }) : t('subtitleNoBrand')}
-            </p>
-            {report && (
-              <p className="mt-1 text-xs text-muted-foreground">
-                {t('generated', {
-                  date: dayOf(report.generatedAt, locale),
-                  time: timeOf(report.generatedAt, locale),
-                })}
-                {report.dataAsOf &&
-                  ` · ${t('dataAsOf', { date: dayOf(report.dataAsOf, locale), time: timeOf(report.dataAsOf, locale) })}`}
+        <HeaderWithAiUsage>
+          <header className="flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0 space-y-1">
+              <Link
+                href="/dashboard/reports"
+                data-action="impact.backToReports"
+                className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+              >
+                <ArrowLeft className="h-4 w-4" aria-hidden />
+                {tReports('backToReports')}
+              </Link>
+              <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
+              <p className="text-muted-foreground">
+                {brandName ? t('subtitle', { brand: brandName }) : t('subtitleNoBrand')}
+              </p>
+              {report && (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {t('generated', {
+                    date: dayOf(report.generatedAt, locale),
+                    time: timeOf(report.generatedAt, locale),
+                  })}
+                  {report.dataAsOf &&
+                    ` · ${t('dataAsOf', { date: dayOf(report.dataAsOf, locale), time: timeOf(report.dataAsOf, locale) })}`}
+                </p>
+              )}
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="flex items-center rounded-lg border">
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  data-action="impact.changeMonth"
+                  aria-label={t('previousMonth')}
+                  onClick={() => setMonth((m) => normalize(m, -1))}
+                >
+                  <ChevronLeft aria-hidden />
+                </Button>
+                <span data-slot="month" className="min-w-[120px] px-1 text-center text-sm">
+                  {monthName(month, locale)}
+                </span>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  data-action="impact.changeMonth"
+                  aria-label={t('nextMonth')}
+                  disabled={atCurrent}
+                  onClick={() => setMonth((m) => normalize(m, 1))}
+                >
+                  <ChevronRight aria-hidden />
+                </Button>
+              </div>
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  data-action="impact.export"
+                  disabled={!report || report.rows.length === 0}
+                  className={buttonVariants({ variant: 'outline' })}
+                >
+                  {t('export')} ▾
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-44">
+                  <DropdownMenuItem data-action="impact.exportCsv" onClick={exportCsv}>
+                    <Download aria-hidden />
+                    {t('exportCsv')}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          </header>
+        </HeaderWithAiUsage>
+
+        {state.kind === 'loading' && (
+          <div className="space-y-3" data-slot="impact-loading">
+            <div className="grid gap-3 sm:grid-cols-3">
+              {[0, 1, 2].map((i) => (
+                <Skeleton key={i} className="h-20" />
+              ))}
+            </div>
+            <Skeleton className="h-48" />
+          </div>
+        )}
+
+        {state.kind === 'failed' && (
+          <div className="flex items-center gap-3 rounded-lg border px-4 py-3 text-sm">
+            <span>{t('loadFailed')}</span>
+            <Button size="sm" variant="outline" onClick={() => setAttempt((n) => n + 1)}>
+              {t('retry')}
+            </Button>
+          </div>
+        )}
+
+        {report && !report.everShipped && (
+          // Nothing has shipped on the brand yet: a short note, not a page of zeros.
+          <div
+            data-slot="impact-first-ship"
+            className="rounded-lg border bg-card px-4 py-6 text-center text-sm text-muted-foreground"
+          >
+            <p className="font-medium text-foreground">{t('firstShip.title')}</p>
+            <p className="mt-1">{t('firstShip.body')}</p>
+          </div>
+        )}
+
+        {report && report.everShipped && counts && (
+          <>
+            <Kpis report={report} month={month} />
+            {report.capped && (
+              <p data-slot="impact-capped" className="text-xs text-muted-foreground">
+                {t('capped', { count: report.rows.length, month: monthName(month, locale) })}
               </p>
             )}
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="flex items-center rounded-lg border">
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                data-action="impact.changeMonth"
-                aria-label={t('previousMonth')}
-                onClick={() => setMonth((m) => normalize(m, -1))}
-              >
-                <ChevronLeft aria-hidden />
-              </Button>
-              <span data-slot="month" className="min-w-[120px] px-1 text-center text-sm">
-                {monthName(month, locale)}
-              </span>
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                data-action="impact.changeMonth"
-                aria-label={t('nextMonth')}
-                disabled={atCurrent}
-                onClick={() => setMonth((m) => normalize(m, 1))}
-              >
-                <ChevronRight aria-hidden />
-              </Button>
-            </div>
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                data-action="impact.export"
-                disabled={!report || report.rows.length === 0}
-                className={buttonVariants({ variant: 'outline' })}
-              >
-                {t('export')} ▾
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-44">
-                <DropdownMenuItem data-action="impact.exportCsv" onClick={exportCsv}>
-                  <Download aria-hidden />
-                  {t('exportCsv')}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-        </header>
-      </HeaderWithAiUsage>
-
-      {state.kind === 'loading' && (
-        <div className="space-y-3" data-slot="impact-loading">
-          <div className="grid gap-3 sm:grid-cols-3">
-            {[0, 1, 2].map((i) => (
-              <Skeleton key={i} className="h-20" />
-            ))}
-          </div>
-          <Skeleton className="h-48" />
-        </div>
-      )}
-
-      {state.kind === 'failed' && (
-        <div className="flex items-center gap-3 rounded-lg border px-4 py-3 text-sm">
-          <span>{t('loadFailed')}</span>
-          <Button size="sm" variant="outline" onClick={() => setAttempt((n) => n + 1)}>
-            {t('retry')}
-          </Button>
-        </div>
-      )}
-
-      {report && !report.everShipped && (
-        // Nothing has shipped on the brand yet: a short note, not a page of zeros.
-        <div
-          data-slot="impact-first-ship"
-          className="rounded-lg border bg-card px-4 py-6 text-center text-sm text-muted-foreground"
-        >
-          <p className="font-medium text-foreground">{t('firstShip.title')}</p>
-          <p className="mt-1">{t('firstShip.body')}</p>
-        </div>
-      )}
-
-      {report && report.everShipped && counts && (
-        <>
-          <Kpis report={report} month={month} />
-          {report.capped && (
-            <p data-slot="impact-capped" className="text-xs text-muted-foreground">
-              {t('capped', { count: report.rows.length, month: monthName(month, locale) })}
-            </p>
-          )}
-          <HowWeMeasure />
-          <div role="group" aria-label={t('filterLabel')} className="flex flex-wrap gap-1.5">
-            {(['all', ...OUTCOMES] as const).map((key) => (
-              <button
-                key={key}
-                type="button"
-                data-action="impact.filterOutcome"
-                data-outcome={key}
-                aria-pressed={filter === key}
-                onClick={() => setFilter(key)}
-                className={cn(
-                  'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
-                  filter === key
-                    ? 'border-foreground bg-foreground text-background'
-                    : 'hover:bg-muted',
-                )}
-              >
-                {key === 'all' ? t('filters.all') : tOutcome(key)}
-                <span className="tabular-nums opacity-70">{counts[key]}</span>
-              </button>
-            ))}
-          </div>
-          <ImpactTable
-            rows={rows}
-            empty={
-              report.rows.length === 0 ? (
-                // Nothing shipped yet: say what starts it, and where (RP-15).
-                <>
-                  <span className="block">{t('empty', { month: monthName(month, locale) })}</span>
-                  <span className="mt-1 block">
-                    {t('emptyNext')}{' '}
-                    <Link
-                      href={ACTION_CENTER_TODAY}
-                      data-action="impact.openFocus"
-                      className="text-foreground underline underline-offset-2"
+            <HowWeMeasure />
+            <div data-card="box" className="space-y-5">
+              <div className="flex items-start justify-between gap-2">
+                <div role="group" aria-label={t('filterLabel')} className="flex flex-wrap gap-1.5">
+                  {(['all', ...OUTCOMES] as const).map((key) => (
+                    <button
+                      key={key}
+                      type="button"
+                      data-action="impact.filterOutcome"
+                      data-outcome={key}
+                      aria-pressed={filter === key}
+                      onClick={() => setFilter(key)}
+                      className={cn(
+                        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
+                        filter === key
+                          ? 'border-foreground bg-foreground text-background'
+                          : 'hover:bg-muted',
+                      )}
                     >
-                      {t('emptyNextLink')}
-                    </Link>
-                  </span>
-                </>
-              ) : (
-                t('emptyFilter', { month: monthName(month, locale) })
-              )
-            }
-            onOpen={setOpened}
-          />
-        </>
-      )}
+                      {key === 'all' ? t('filters.all') : tOutcome(key)}
+                      <span className="tabular-nums opacity-70">{counts[key]}</span>
+                    </button>
+                  ))}
+                </div>
+                {rows.length > 0 && <CardImage card="impact-actions" title={t('kpi.shipped')} />}
+              </div>
+              <ImpactTable
+                rows={rows}
+                empty={
+                  report.rows.length === 0 ? (
+                    // Nothing shipped yet: say what starts it, and where (RP-15).
+                    <>
+                      <span className="block">
+                        {t('empty', { month: monthName(month, locale) })}
+                      </span>
+                      <span className="mt-1 block">
+                        {t('emptyNext')}{' '}
+                        <Link
+                          href={ACTION_CENTER_TODAY}
+                          data-action="impact.openFocus"
+                          className="text-foreground underline underline-offset-2"
+                        >
+                          {t('emptyNextLink')}
+                        </Link>
+                      </span>
+                    </>
+                  ) : (
+                    t('emptyFilter', { month: monthName(month, locale) })
+                  )
+                }
+                onOpen={setOpened}
+              />
+            </div>
+          </>
+        )}
 
-      <Sheet open={!!opened} onOpenChange={(open) => !open && setOpened(null)}>
-        <SheetContent side="right" className="w-full sm:max-w-[440px]">
-          {opened && <Evidence row={opened} />}
-        </SheetContent>
-      </Sheet>
-    </div>
+        <Sheet open={!!opened} onOpenChange={(open) => !open && setOpened(null)}>
+          <SheetContent side="right" className="w-full sm:max-w-[440px]">
+            {opened && <Evidence row={opened} />}
+          </SheetContent>
+        </Sheet>
+      </div>
+    </CardImageScope>
   );
 }
 
@@ -408,109 +418,112 @@ function Kpis({ report, month }: { report: ImpactReport; month: Month }) {
       ? Math.round(((traffic.current - traffic.previous) / traffic.previous) * 100)
       : null;
   return (
-    <div
-      className={cn(
-        'grid gap-3',
-        revenue && !proofRevenue ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3',
-      )}
-      data-slot="impact-kpis"
-    >
-      <div className={card}>
-        <small className={label}>{t('kpi.shipped')}</small>
-        <b className={value}>{summary.shipped}</b>
-        {summary.previous !== null && (
-          <em className={cn(sub, 'not-italic')}>
-            {t('kpi.shippedBefore', {
-              month: monthName(month, locale, -1, 'short'),
-              count: summary.previous,
-            })}
-          </em>
+    <div data-slot="impact-kpis">
+      <CardImageRow
+        card="impact-figures"
+        className={cn(
+          'grid gap-3',
+          revenue && !proofRevenue ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3',
         )}
-      </div>
-      <div className={card}>
-        <small className={label}>{t('kpi.improved')}</small>
-        <b className={value}>
-          {t('kpi.improvedValue', { improved: summary.improved, judged: summary.judged })}
-        </b>
-        <em className={cn(sub, 'not-italic')}>
-          {typeof summary.averageEffect === 'number'
-            ? t('kpi.improvedSubAverage', {
-                value: summary.averageEffect,
-                pending: summary.pending,
-              })
-            : t('kpi.improvedSub', { pending: summary.pending })}
-        </em>
-      </div>
-      <div className={card}>
-        <small className={label}>{t('kpi.traffic')}</small>
-        {traffic ? (
-          <>
-            <b className={value}>
-              {change === null
-                ? traffic.current > 0
-                  ? t('kpi.trafficNew')
-                  : '–'
-                : `${signed(change)}%`}
-            </b>
+      >
+        <div className={card}>
+          <small className={label}>{t('kpi.shipped')}</small>
+          <b className={value}>{summary.shipped}</b>
+          {summary.previous !== null && (
             <em className={cn(sub, 'not-italic')}>
-              {t('kpi.trafficSub', { month: monthName(month, locale, -1, 'name') })}
-            </em>
-          </>
-        ) : (
-          <span className={cn(sub, 'mt-2')}>
-            {t('kpi.trafficConnect')}{' '}
-            <Link
-              href="/dashboard/settings/integrations"
-              data-action="integrations.connect"
-              className="text-foreground underline underline-offset-2"
-            >
-              {t('kpi.trafficConnectLink')}
-            </Link>
-          </span>
-        )}
-      </div>
-      {(revenue || proofRevenue) && (
-        <div className={cn(card, proofRevenue && 'sm:col-span-3')} data-slot="impact-revenue">
-          <small className={cn(label, 'flex items-center gap-1')}>
-            {t('kpi.revenue')}
-            <InfoTip
-              label={t('kpi.revenueAbout')}
-              text={[
-                ...(revenue ? [t('kpi.revenueTip')] : []),
-                ...(proofRevenue ? [t('kpi.revenueProofTip')] : []),
-              ]}
-            />
-          </small>
-          {revenue && (
-            <>
-              <b className={value}>{formatAmount(revenue.revenue.current, 0, locale)}</b>
-              <em className={cn(sub, 'not-italic')}>
-                {t('kpi.revenueSub', {
-                  purchases: revenue.purchases.current,
-                  month: monthName(month, locale, -1, 'short'),
-                  before: formatAmount(revenue.revenue.previous, 0, locale),
-                })}
-              </em>
-            </>
-          )}
-          {proofRevenue && (
-            <p data-slot="impact-revenue-proof" className="mt-1.5 text-sm">
-              {t.rich('kpi.revenueProof', {
-                page: proofRevenue.page,
-                kind: proofRevenue.kind,
-                amount: formatMoney(
-                  proofRevenue.amount.amount,
-                  proofRevenue.amount.currency,
-                  locale,
-                ),
-                before: formatMoney(proofRevenue.before, proofRevenue.amount.currency, locale),
-                days: proofRevenue.days,
-                b: (chunks) => <b className="font-semibold">{chunks}</b>,
+              {t('kpi.shippedBefore', {
+                month: monthName(month, locale, -1, 'short'),
+                count: summary.previous,
               })}
-            </p>
+            </em>
           )}
         </div>
-      )}
+        <div className={card}>
+          <small className={label}>{t('kpi.improved')}</small>
+          <b className={value}>
+            {t('kpi.improvedValue', { improved: summary.improved, judged: summary.judged })}
+          </b>
+          <em className={cn(sub, 'not-italic')}>
+            {typeof summary.averageEffect === 'number'
+              ? t('kpi.improvedSubAverage', {
+                  value: summary.averageEffect,
+                  pending: summary.pending,
+                })
+              : t('kpi.improvedSub', { pending: summary.pending })}
+          </em>
+        </div>
+        {/* Not connected: a link to do it, which says nothing in a picture. */}
+        <div className={card} data-card-image={traffic ? undefined : 'skip'}>
+          <small className={label}>{t('kpi.traffic')}</small>
+          {traffic ? (
+            <>
+              <b className={value}>
+                {change === null
+                  ? traffic.current > 0
+                    ? t('kpi.trafficNew')
+                    : '–'
+                  : `${signed(change)}%`}
+              </b>
+              <em className={cn(sub, 'not-italic')}>
+                {t('kpi.trafficSub', { month: monthName(month, locale, -1, 'name') })}
+              </em>
+            </>
+          ) : (
+            <span className={cn(sub, 'mt-2')}>
+              {t('kpi.trafficConnect')}{' '}
+              <Link
+                href="/dashboard/settings/integrations"
+                data-action="integrations.connect"
+                className="text-foreground underline underline-offset-2"
+              >
+                {t('kpi.trafficConnectLink')}
+              </Link>
+            </span>
+          )}
+        </div>
+        {(revenue || proofRevenue) && (
+          <div className={cn(card, proofRevenue && 'sm:col-span-3')} data-slot="impact-revenue">
+            <small className={cn(label, 'flex items-center gap-1')}>
+              {t('kpi.revenue')}
+              <InfoTip
+                label={t('kpi.revenueAbout')}
+                text={[
+                  ...(revenue ? [t('kpi.revenueTip')] : []),
+                  ...(proofRevenue ? [t('kpi.revenueProofTip')] : []),
+                ]}
+              />
+            </small>
+            {revenue && (
+              <>
+                <b className={value}>{formatAmount(revenue.revenue.current, 0, locale)}</b>
+                <em className={cn(sub, 'not-italic')}>
+                  {t('kpi.revenueSub', {
+                    purchases: revenue.purchases.current,
+                    month: monthName(month, locale, -1, 'short'),
+                    before: formatAmount(revenue.revenue.previous, 0, locale),
+                  })}
+                </em>
+              </>
+            )}
+            {proofRevenue && (
+              <p data-slot="impact-revenue-proof" className="mt-1.5 text-sm">
+                {t.rich('kpi.revenueProof', {
+                  page: proofRevenue.page,
+                  kind: proofRevenue.kind,
+                  amount: formatMoney(
+                    proofRevenue.amount.amount,
+                    proofRevenue.amount.currency,
+                    locale,
+                  ),
+                  before: formatMoney(proofRevenue.before, proofRevenue.amount.currency, locale),
+                  days: proofRevenue.days,
+                  b: (chunks) => <b className="font-semibold">{chunks}</b>,
+                })}
+              </p>
+            )}
+          </div>
+        )}
+      </CardImageRow>
     </div>
   );
 }
@@ -715,10 +728,17 @@ function Evidence({ row }: { row: ImpactRow }) {
     [t('drawer.who'), sourceLine(row, t)],
   ];
   return (
-    <div className="flex h-full flex-col overflow-y-auto" data-slot="impact-evidence">
+    <div data-card="" className="flex h-full flex-col overflow-y-auto" data-slot="impact-evidence">
       <SheetHeader className="pe-12">
-        <SheetTitle>{row.title}</SheetTitle>
-        <p className="text-xs text-muted-foreground">
+        <div className="flex items-start justify-between gap-2" data-card-image="skip">
+          <SheetTitle>{row.title}</SheetTitle>
+          <CardImage
+            card="impact-evidence"
+            title={row.title}
+            range={t('shipped', { date: dayOf(row.shippedAt, locale) })}
+          />
+        </div>
+        <p className="text-xs text-muted-foreground" data-card-image="skip">
           {t('shipped', { date: dayOf(row.shippedAt, locale) })}
         </p>
       </SheetHeader>

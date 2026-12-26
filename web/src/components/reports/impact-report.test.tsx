@@ -33,8 +33,10 @@ vi.mock('@/lib/download', () => download);
 const toast = vi.hoisted(() => Object.assign(vi.fn(), { error: vi.fn() }));
 vi.mock('sonner', () => ({ toast }));
 vi.mock('@/stores/use-brand-store', () => ({
-  useBrandStore: (pick: (s: unknown) => unknown) =>
-    pick({ activeBrandId: 'brand-1', brands: [{ id: 'brand-1', name: 'Acme Coffee' }] }),
+  useBrandStore: (pick: (s: unknown) => unknown) => {
+    const brand = { id: 'brand-1', name: 'Acme Coffee' };
+    return pick({ activeBrandId: 'brand-1', brands: [brand], getActiveBrand: () => brand });
+  },
 }));
 
 const { ImpactReportView } = await import('./impact-report');
@@ -196,6 +198,19 @@ describe('ImpactReportView', () => {
       previousFrom: new Date(2026, 8, 1).toISOString(),
       days: { from: '2026-10-01', to: '2026-11-01', previousFrom: '2026-09-01' },
     });
+  });
+
+  it('saves the figures and the changes as pictures (#3892), with nothing to save in an empty month', async () => {
+    const icons = () => host.querySelectorAll(`button[aria-label="${messages.cardImage.label}"]`);
+    await render();
+    expect(icons()).toHaveLength(2);
+    // The page's title names Ansvisor, which a white label's picture can't.
+    expect(icons()[1].closest('[data-card]')?.textContent).not.toContain('Ansvisor');
+    act(() => root.unmount());
+    root = createRoot(host);
+    read.mockResolvedValue({ ok: true, report: report({ rows: [] }) });
+    await render();
+    expect(icons()[1]).toBeUndefined();
   });
 
   it('shows the month’s headline, its method and a row a change, as the mockup does', async () => {
@@ -422,7 +437,7 @@ describe('ImpactReportView', () => {
     expect(card.querySelector('[data-slot="info-tip"]')?.getAttribute('aria-label')).toBe(
       'About AI revenue',
     );
-    expect($('[data-slot="impact-kpis"]')!.className).toContain('lg:grid-cols-4');
+    expect($('[data-slot="impact-kpis"] .grid')!.className).toContain('lg:grid-cols-4');
   });
 
   it('ties a change with proven lift to the AI revenue on its page, beside the 30 days before', async () => {
@@ -453,8 +468,8 @@ describe('ImpactReportView', () => {
     );
     // The sentence takes a row of its own under the three cards.
     expect(card.className).toContain('sm:col-span-3');
-    expect($('[data-slot="impact-kpis"]')!.className).toContain('sm:grid-cols-3');
-    expect($('[data-slot="impact-kpis"]')!.className).not.toContain('lg:grid-cols-4');
+    expect($('[data-slot="impact-kpis"] .grid')!.className).toContain('sm:grid-cols-3');
+    expect($('[data-slot="impact-kpis"] .grid')!.className).not.toContain('lg:grid-cols-4');
   });
 
   it('shows the tie-in without Analytics’ purchases, with the days so far and won deals', async () => {

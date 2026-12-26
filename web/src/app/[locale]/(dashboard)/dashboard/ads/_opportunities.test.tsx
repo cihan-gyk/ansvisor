@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../messages/en.json';
 import type { TeamRole } from '@/components/providers/role-provider';
+import { CardImageScope } from '@/components/card-image';
 import type { AdsDecision, AdsOpportunities, AdsOpportunity } from '@/lib/ads/api';
 
 // Google Ads live, as before the ChatGPT-only launch (lib/ads/channels.ts), for
@@ -152,7 +153,9 @@ async function render(
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
         <RoleProvider role={role}>
-          <Opportunities period="30d" writable={writable} thresholds={thresholds} />
+          <CardImageScope range="Last 30 days">
+            <Opportunities period="30d" writable={writable} thresholds={thresholds} />
+          </CardImageScope>
         </RoleProvider>
       </NextIntlClientProvider>,
     );
@@ -199,6 +202,18 @@ describe('AdsOpportunities', () => {
     // Open keeps the prompt opened, for its drawer.
     await click(rows()[2].querySelector('[data-action="ads.openOpportunity"]')!);
     expect(rows().map((r) => r.dataset.state ?? '')).toEqual(['', '', 'selected', '', '', '']);
+  });
+
+  it('saves the rows as a picture (#3892), without Open and the plan’s lock row', async () => {
+    const icon = () => container.querySelector(`button[aria-label="${messages.cardImage.label}"]`);
+    await render(page(ROWS, 9));
+    expect(icon()?.closest('[data-card]')?.querySelector('table')).not.toBeNull();
+    expect(
+      container.querySelector('[data-slot="ads-lock-row"]')?.closest('[data-card-image="skip"]'),
+    ).not.toBeNull();
+    expect(all('ads.openOpportunity')[0]?.closest('[data-card-image="skip"]')).not.toBeNull();
+    await render(page([]));
+    expect(icon()).toBeNull();
   });
 
   it('fills Channels only where the decision says to pay; Earn and Overlap need no ad', async () => {

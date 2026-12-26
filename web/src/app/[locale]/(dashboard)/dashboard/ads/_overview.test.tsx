@@ -3,6 +3,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../messages/en.json';
+import { CardImageScope } from '@/components/card-image';
 import type { AdsOverview as Overview } from '@/lib/ads/api';
 
 // Google Ads live, as before the ChatGPT-only launch (lib/ads/channels.ts), for
@@ -92,7 +93,9 @@ async function render(overview: Overview | Error = UNPAID, period: '7d' | '30d' 
   await act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
-        <AdsOverview period={period} onOpenTab={onOpenTab} />
+        <CardImageScope range="Last 30 days">
+          <AdsOverview period={period} onOpenTab={onOpenTab} />
+        </CardImageScope>
       </NextIntlClientProvider>,
     );
   });
@@ -115,6 +118,16 @@ describe('AdsOverview', () => {
     expect(container.querySelector('[data-slot="ads-earn-or-pay"]')?.textContent).toContain(
       'Earn or pay · 12 promptsLast 7 days',
     );
+  });
+
+  it('saves the figures and the bar as pictures (#3892), and no bar without prompts', async () => {
+    const icons = () =>
+      container.querySelectorAll(`button[aria-label="${messages.cardImage.label}"]`);
+    await render();
+    expect(icons()).toHaveLength(2);
+    await render({ ...UNPAID, total: 0, bar: { ...UNPAID.bar, earned: 0, neither: 0 } });
+    expect(container.querySelector('[data-slot="ads-earn-or-pay"]')).not.toBeNull();
+    expect(icons()).toHaveLength(1);
   });
 
   it('while paid isn’t measured, shows earned and neither, which add up, and says so (§9.2)', async () => {

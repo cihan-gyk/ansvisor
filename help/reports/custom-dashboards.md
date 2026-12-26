@@ -1,10 +1,10 @@
 ---
 title: Custom dashboards
 route: /dashboard/dashboards
-keywords: [dashboards, custom dashboard, widgets, board report, weekly report view, my own view, kpi board, share dashboard, public dashboard link]
+keywords: [widget as picture, dashboards, custom dashboard, widgets, board report, weekly report view, my own view, kpi board, share dashboard, public dashboard link]
 synonyms: [build my own dashboard, saved view, report page, one page with my numbers]
 plan: all
-updated: 2026-12-23
+updated: 2026-12-26
 last_checked: 2026-12-23
 owner: Cihan
 app_version: 0.5.0
@@ -48,6 +48,10 @@ The filters set while editing become the dashboard's defaults. Press **Save**. I
 ## Download a widget's data
 
 The download button above a widget saves what it shows as a CSV file, built from the data already on the page. On a public link it shows only when the link allows CSV downloads.
+
+## Save a widget as a picture
+
+The icon in a widget's header saves the card as a PNG or copies it, to paste into a deck or a message. A KPI has it above the card, next to the CSV download. The picture has the widget's title, your brand's name and the dates it shows. There is none while you edit, on a text note or on a public link.
 
 ## Share with your team
 

@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { ExternalLink } from 'lucide-react';
 import { CHOOSE_PLAN_HREF, useUpgradeDialog } from '@/components/providers/upgrade-gate';
+import { CardImage } from '@/components/card-image';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { buttonVariants } from '@/components/ui/button-variants';
@@ -188,6 +189,7 @@ export function AdsCampaigns({
   onOpenTab: (tab: AdsTab) => void;
 }) {
   const t = useTranslations('ads.campaigns');
+  const tTabs = useTranslations('ads.tabs');
   const brandId = useBrandStore((s) => s.activeBrandId);
   const read = useCampaigns(brandId, period);
   const accountName = new Map(
@@ -247,23 +249,29 @@ export function AdsCampaigns({
           <span className="ms-auto">{connections}</span>
         </div>
       )}
-      <div className="rounded-xl border">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              {COLUMNS.map((column) => (
-                <TableHead key={column} className={NUMERIC.has(column) ? 'text-end' : undefined}>
-                  {t(`columns.${column}`)}
-                </TableHead>
-              ))}
-            </TableRow>
-          </TableHeader>
-          <TableBody>{body}</TableBody>
-        </Table>
+      <div data-card="box" className="space-y-1.5">
+        <div data-card-image="skip" className="flex min-h-6 items-center justify-between gap-2">
+          <h2 className="text-xs font-medium text-muted-foreground">{tTabs('cmp')}</h2>
+          {!!read?.campaigns.length && <CardImage card="ads-campaigns" title={tTabs('cmp')} />}
+        </div>
+        <div className="rounded-xl border">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                {COLUMNS.map((column) => (
+                  <TableHead key={column} className={NUMERIC.has(column) ? 'text-end' : undefined}>
+                    {t(`columns.${column}`)}
+                  </TableHead>
+                ))}
+              </TableRow>
+            </TableHeader>
+            <TableBody>{body}</TableBody>
+          </Table>
+        </div>
+        {!!read?.campaigns.length && (
+          <p className="pt-1.5 text-xs text-muted-foreground">{t('currencyNote')}</p>
+        )}
       </div>
-      {!!read?.campaigns.length && (
-        <p className="text-xs text-muted-foreground">{t('currencyNote')}</p>
-      )}
       <Card size="sm" data-slot="ads-safety">
         <CardHeader>
           <CardTitle>{t('safety.title')}</CardTitle>

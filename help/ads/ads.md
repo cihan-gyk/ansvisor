@@ -4,7 +4,7 @@ route: /dashboard/ads
 keywords: [ads, advertising, paid ads, earn or pay, buying-intent prompts, sponsored ads, ads in chat, /earn-or-pay, /ad-drafts, paid opportunity, paid opportunity agent, chatgpt ads only, coming later]
 synonyms: [ad campaigns, paid search, ppc, chatgpt ads, google ads, microsoft advertising, advertise in ai answers, pay for ai answers, weekly ads agent]
 plan: all
-updated: 2026-12-05
+updated: 2026-12-26
 last_checked: 2026-12-05
 owner: Cihan
 app_version: 0.3.0
@@ -25,6 +25,8 @@ Ads works with **ChatGPT Ads** for now. **Google Ads**, **Microsoft Advertising*
 - **Connections**: the ad platforms and Google Analytics.
 
 The period switch (**7d**, **30d**, **90d**) works on **Overview**, **Opportunities** and **Campaigns**.
+
+On these three tabs, the icon above the figures, the bar or the table saves it as a picture with the period on it.
 
 ## Nothing reaches an ad platform
 

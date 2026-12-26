@@ -21,8 +21,13 @@ interface Scope {
   range: string;
   /** The last filters' figures are still on screen while the new ones are read. */
   stale: boolean;
-  /** The brand the figures are of, where it may not be the one picked (a chat's); undefined for the one picked. */
-  brandId?: string;
+  /**
+   * The brand the figures are of, where it may not be the one picked (a
+   * chat's); undefined for the one picked, null for several (Portfolio).
+   */
+  brandId?: string | null;
+  /** The cards' icon, where a CSV download stands near each; else a download one. */
+  icon?: LucideIcon;
 }
 
 /**
@@ -36,6 +41,7 @@ export function CardImageScope({
   range,
   stale,
   brandId,
+  icon,
   children,
 }: {
   /**
@@ -45,15 +51,21 @@ export function CardImageScope({
   range?: string | null;
   /** No picture meanwhile: it would put the new range over the old figures. */
   stale?: boolean;
-  /** Another brand than the one picked: its name and its white label are on the picture. */
-  brandId?: string;
+  /**
+   * Another brand than the one picked: its name and its white label are on
+   * the picture. Null for several brands: no brand's name, the workspace's kit.
+   */
+  brandId?: string | null;
+  /** Another icon for the cards in here, where each has a CSV download near it (a dashboard). */
+  icon?: LucideIcon;
   children: ReactNode;
 }) {
   const outer = useContext(CardImageContext);
   const scope = {
     range: range === undefined ? outer?.range : range,
     stale: stale ?? outer?.stale ?? false,
-    brandId: brandId ?? outer?.brandId,
+    brandId: brandId === undefined ? outer?.brandId : brandId,
+    icon: icon ?? outer?.icon,
   };
   const value = typeof scope.range === 'string' ? (scope as Scope) : null;
   return <CardImageContext.Provider value={value}>{children}</CardImageContext.Provider>;
@@ -78,7 +90,7 @@ export function CardImage({
   range: ownRange,
   chartRef,
   stale = false,
-  icon: Icon = Download,
+  icon,
   className,
 }: {
   /** The card's name in the file name, e.g. "you-vs-rivals". */
@@ -101,8 +113,10 @@ export function CardImage({
   const scope = useContext(CardImageContext);
   const brandId = scope?.brandId;
   const brand = useBrandStore((s) =>
-    brandId === undefined ? s.getActiveBrand() : s.brands.find((b) => b.id === brandId),
+    // The kit is the workspace's: with several brands, any of them reads it.
+    brandId == null ? s.getActiveBrand() : s.brands.find((b) => b.id === brandId),
   );
+  const brandName = brandId === null ? undefined : brand?.name;
   const trigger = useRef<HTMLButtonElement>(null);
   const [busy, setBusy] = useState(false);
 
@@ -112,7 +126,8 @@ export function CardImage({
     ) : null;
   }
 
-  const fileName = (format: 'png' | 'svg') => chartFileName(card, brand?.name, new Date(), format);
+  const Icon = icon ?? scope.icon ?? Download;
+  const fileName = (format: 'png' | 'svg') => chartFileName(card, brandName, new Date(), format);
 
   const draw = async (): Promise<Blob> => {
     // Read on the first click: a page's cards don't carry it.
@@ -128,7 +143,7 @@ export function CardImage({
     const today = new Date().toLocaleDateString(locale, { dateStyle: 'medium' });
     return cardToPng(element, {
       title: typeof title === 'function' ? title() : title,
-      meta: [brand?.name, ownRange ?? scope.range, today].filter(Boolean).join(' · '),
+      meta: [brandName, ownRange ?? scope.range, today].filter(Boolean).join(' · '),
       footer,
       logo,
       rows: (start, end, total) => {
