@@ -11063,6 +11063,8 @@
     "runAudit": "运行审计",
     "running": "正在审计…",
     "pages": {
+      "count": "{count, plural, other {# 个页面}}",
+      "shownOf": "{total, plural, other {# 个页面}}中的 {shown, number} 个",
       "title": "页面",
       "page": "页面",
       "score": "得分",
@@ -11345,7 +11347,6 @@
       "scoreRange": "浮动范围 (±)",
       "failed": "无法导出页面"
     },
-    "loadMore": "加载更多",
     "retry": "重试",
     "deleteAudit": "删除审核",
     "loadFailed": "无法加载此审核",
@@ -18085,7 +18086,37 @@
         "you": "您的问题",
         "volume": "每月 {volume}"
       },
+      "intro": {
+        "title": "为您自己的页面添加 FAQ",
+        "why": "回答您的买家提出的问题。",
+        "hide": "隐藏",
+        "pick": {
+          "title": "选择您的页面",
+          "text": "从没有 FAQ 的页面开始。"
+        },
+        "approve": {
+          "title": "批准问题",
+          "text": "我们会建议您的买家向 Google 和 AI 提出的问题。"
+        },
+        "send": {
+          "title": "发送或下载",
+          "text": "答案会以草稿形式发送到您的网站，您也可以下载。"
+        }
+      },
       "pages": {
+        "title": "{site} 上的 {count, plural, other {# 个页面}}",
+        "titleNoSite": "您网站上的 {count, plural, other {# 个页面}}",
+        "fromCatalog": "您自己的产品、类别和服务页面，来自您的站点地图和产品目录",
+        "fromSite": "您自己的产品、类别和服务页面，来自您的站点地图",
+        "withoutFaq": "{count, plural, =0 {没有缺少 FAQ 的页面} other {# 个页面没有 FAQ}}",
+        "noFaqSoFar": "目前 {count, number} 个页面没有 FAQ，{unread, number} 个尚未检查",
+        "unreadLabel": "关于尚未检查的页面",
+        "unreadHint": "页面在此处显示到屏幕上时，Ansvisor 会打开它并统计它已回答的问题。此过程不使用 AI。",
+        "sitemapOf": "您的站点地图约有 {listed, number} 个地址，Ansvisor 保留其中 {kept, number} 个。如果这里没有某个页面，请使用“添加地址”。",
+        "sitemapMore": "Ansvisor 保留您站点地图中的 {kept, number} 个地址，站点地图中还有更多。如果这里没有某个页面，请使用“添加地址”。",
+        "noneYet": "目前没有发现缺少 FAQ 的页面。在“全部”中滚动时会检查页面。",
+        "notChecked": "尚未检查",
+        "noFaqYet": "尚无 FAQ",
         "selectAll": "选择显示的所有页面",
         "filter": "页面类型",
         "search": "搜索页面",
@@ -18098,12 +18129,9 @@
         "noFaq": "无 FAQ",
         "existing": "{count, plural, other {已有 # 个问题}}",
         "results": "结果",
-        "range": "第 {from}–{to} 个，共 {total} 个",
-        "previous": "上一页",
-        "next": "下一页",
         "picked": "{count, plural, other {已选择 # 个页面}}",
-        "each": "每个页面准备 {chosen} 个问题和 {spares} 个备选",
-        "most": "一次最多 {max} 个页面",
+        "each": "每个页面 {chosen} 个问题、{spares} 个备选 · 在您发送之前，不会有任何内容进入您的网站",
+        "most": "这是一次可选的上限。请先为这些页面建议问题，然后再选择更多。",
         "suggest": "建议问题"
       },
       "questions": {
@@ -18752,6 +18780,7 @@
       "addAnother": "添加其他方式",
       "recommended": "推荐",
       "create": "创建连接",
+      "showAll": "显示所有方式",
       "notAllowed": "仅管理员和经理可以连接来源。",
       "planLimit": "AI Bot 报告随 Growth 方案提供。",
       "lastEvent": "最近请求于 {when}",
@@ -18760,6 +18789,16 @@
       "revokeConfirm": "撤回：停止读取",
       "cancel": "取消",
       "revoked": "连接已撤回。其发送方将不再被读取。",
+      "replace": {
+        "title": "新设置：{kind}",
+        "what": "您将获得新的密钥和需要粘贴的新设置，旧连接会被关闭。",
+        "warning": "如果您的网站已在使用旧设置，它们将停止工作：在您粘贴新设置之前，不会记录任何内容。",
+        "confirm": "获取新设置",
+        "arrived": "刚刚有 AI 机器人通过此连接到来，说明它可以正常工作。未做任何更改。",
+        "gone": "此连接已被关闭。未做任何更改。",
+        "failed": "无法获取新设置。请重试。",
+        "oldKept": "新连接已就绪，但无法关闭旧连接。请在“管理”中撤销它。"
+      },
       "usage": "本月：已用 {cap} 行详细数据中的 {stored} 行。",
       "usageNoCap": "本月：{stored} 个详细{count, plural, other {行}}。",
       "paused": "详细行已暂停记录至 {day}，总量仍会统计。",
@@ -18785,6 +18824,18 @@
       "copyLogFilter": "包含过滤条件",
       "vercelFormat": "格式：JSON。日志来源：{sources}。",
       "done": "完成",
+      "wordpress": {
+        "name": "WordPress 插件",
+        "what": "Ansvisor AI Bots 插件在每个页面发送之后，仅发送 AI 机器人的请求。由缓存或 CDN 提供的页面不会到达插件。",
+        "cost": "该插件免费。",
+        "link": "获取插件",
+        "secret": "密钥",
+        "steps": [
+          "从 GitHub 获取 Ansvisor AI Bots 插件，将其添加到您的网站并启用。",
+          "在 WordPress 中打开“设置 › Ansvisor AI bots”，粘贴下面的端点和密钥。",
+          "如果您的网站位于代理或 CDN 之后，请选择携带访问者 IP 地址的标头。"
+        ]
+      },
       "kinds": {
         "cloudflare_worker": {
           "name": "Cloudflare Worker",
@@ -18923,13 +18974,83 @@
         "search": "搜索索引",
         "user": "用户抓取"
       },
-      "connectBody": "在 2 分钟内连接 Cloudflare、Vercel 或 Fastly，或上传您的服务器访问日志。仅限经过验证的 Bot。不会影响您网站的访问速度。",
       "lockedBody": "AI Bot 报告包含在 Growth 方案中。仅限经过验证的 Bot，数据源自您自己的 Cloudflare、Vercel、Fastly 或服务器日志。",
-      "connect": "连接",
       "preview": "使用示例数据预览",
       "upgrade": "升级",
       "sampleNote": "示例数据：连接 Cloudflare、Vercel 或 Fastly，或上传日志文件以查看您自己的数据。",
       "waiting": "正在等待来自您的 Cloudflare、Vercel、Fastly 或日志传输工具的第一个 AI Bot 请求。请求一旦到达便会在此处显示。",
+      "setup": {
+        "title": "正在等待您网站的第一个 AI 机器人",
+        "badge": "尚无 AI 机器人",
+        "body": "{kind} · 创建于 {day}。Ansvisor 中的连接已就绪，但还没有 AI 机器人通过它到来。",
+        "others": "{count, plural, other {另有 # 个连接也在等待。}}",
+        "createdTitle": "连接已创建",
+        "createdBody": "已于 {day}在 Ansvisor 中完成。",
+        "lost": "密钥丢失了？新设置会取代旧设置。",
+        "newSettings": "获取新设置",
+        "waitTitle": "等待第一个 AI 机器人",
+        "waitBody": "它会自动显示在这里。访问量较小的网站可能需要等待几天。",
+        "uploadHint": "不想等待？上传最近 7 天的访问日志，立即查看其中的 AI 机器人。",
+        "upload": "上传日志",
+        "check": {
+          "cloudflare_worker": {
+            "title": "检查 Cloudflare 中的 Worker",
+            "body": "它需要 Ansvisor 提供的代码和密钥，以及您网站的路由，例如 example.com/*。"
+          },
+          "cloudflare_logpush": {
+            "title": "检查 Cloudflare 中的 Logpush 作业",
+            "body": "它需要 Ansvisor 提供的目标、字段和筛选条件，并且必须已启用。"
+          },
+          "vercel_drain": {
+            "title": "检查 Vercel 中的 Drain",
+            "body": "它需要 Ansvisor 提供的端点和标头、JSON 格式，以及您网站的项目。"
+          },
+          "fastly_log_stream": {
+            "title": "检查 Fastly 中的日志流",
+            "body": "它需要 Ansvisor 提供的端点、标头和日志格式，并且服务版本必须已激活。"
+          },
+          "netlify_log_drain": {
+            "title": "检查 Netlify 中的日志 Drain",
+            "body": "它需要 Ansvisor 提供的端点和标头，以及 JSON 格式。"
+          },
+          "akamai_datastream": {
+            "title": "检查 Akamai 中的数据流",
+            "body": "它需要 Ansvisor 提供的端点、用户名和密码，以及列出的字段，并且必须已激活。"
+          },
+          "cloudfront_firehose": {
+            "title": "检查 AWS 中的日志传送",
+            "body": "Firehose 流需要 Ansvisor 提供的端点和访问密钥，并且您的分配必须将日志发送到该流。"
+          },
+          "google_cloud_pubsub": {
+            "title": "检查 Google Cloud 中的日志导出",
+            "body": "接收器需要 Ansvisor 提供的过滤条件，推送订阅需要端点和受众，并且负载均衡器必须已启用日志记录。"
+          },
+          "log_webhook": {
+            "title": "检查发送日志的工具",
+            "body": "您的日志传送工具或 WordPress 插件需要 Ansvisor 提供的端点和密钥。"
+          }
+        }
+      },
+      "picker": {
+        "title": "哪些 AI 机器人在读取您的网站？",
+        "body": "选择您的网站运行在哪里。设置在您这一侧完成，只需一个连接。",
+        "unsure": "我不确定",
+        "unsureBody": "请询问管理您网站的人：把这段文字发给对方。有些托管建站平台不提供日志；指南说明了需要检查什么。",
+        "messageLabel": "要发送的文字",
+        "message": "您好，我们想用 Ansvisor 查看哪些 AI 机器人在读取我们的网站。请问网站运行在哪里（Cloudflare、Vercel、WordPress、AWS CloudFront、Google Cloud、Fastly、Netlify、Akamai 还是自有服务器），能否发送访问日志？设置指南在这里：{url}",
+        "guide": "打开设置指南",
+        "sites": {
+          "cloudflare": "Cloudflare",
+          "vercel": "Vercel",
+          "wordpress": "WordPress",
+          "cloudfront": "AWS CloudFront",
+          "googleCloud": "Google Cloud",
+          "fastly": "Fastly",
+          "netlify": "Netlify",
+          "akamai": "Akamai",
+          "server": "我自己的服务器"
+        }
+      },
       "emptyRange": "在此时间范围内没有 AI Bot 读取您的网站。",
       "failed": "无法加载 AI Bot 报告。",
       "morePages": "显示 {count} 个页面中的 {shown} 个 · 导出文件中包含全部页面",

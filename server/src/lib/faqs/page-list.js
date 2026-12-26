@@ -1,27 +1,34 @@
 import supabaseAdmin from '../../config/supabase.js';
 import { brandSite, categorySlug } from '../catalog/category-pages.js';
 import { selectInChunks } from '../chunked-in.js';
-import { onBrandDomain } from '../audit/host.js';
+import { normStoredDomain, onBrandDomain } from '../audit/host.js';
 import { checkPageUrl } from '../safe-fetch.js';
-import { sitemapPages } from '../site-pages.js';
+import { sitemapNote, sitemapPages } from '../site-pages.js';
 import { foldLetters } from '../letters.js';
 import { clip } from './text.js';
 
 /**
- * The pages Content › FAQs offers (#3867): the ones FAQs were asked for,
- * then the brand's category and service pages from the page inventory
- * (site_pages and the rest of its sitemap), then its catalog's products, or
- * the inventory's product pages for a brand without a catalog. A page's kind
- * is read from its address; a person says it for one they add.
+ * The pages Content › FAQs offers (#3867): the brand's category and service
+ * pages from the page inventory (site_pages and the rest of its sitemap),
+ * and its catalog's products, or the inventory's product pages for a brand
+ * without a catalog. The ones a person added come first, then those known to
+ * have no FAQ, then those with one in the works (RANK). A page's kind is
+ * read from its address; a person says it for one they add.
  */
 
 export const PAGE_TYPES = ['product', 'category', 'service'];
-export const PAGE_SIZE = 25;
+/** Rows a page of the list may have: the web's PAGE_SIZE_OPTIONS (lib/page-size.ts). */
+export const PAGE_SIZES = [50, 100, 250, 500, 1000];
+/** Pages read live in one request to count their questions. */
+export const CHECK_SIZE = 25;
+/** A page's count is read again after this long: its FAQ may have been added since. */
+const RECHECK_MS = 30 * 86_400_000;
 /** How long a brand's inventory is kept in memory: the list is paged through. */
 const INVENTORY_MS = 60_000;
 const INVENTORY_BRANDS = 50;
-/** Pages FAQs were asked for, read at most. */
-const MAX_TRACKED = 1000;
+/** Pages asked for or counted, read at most, and how many a read gives (PostgREST's cap). */
+const MAX_TRACKED = 10_000;
+const BATCH = 1000;
 /** Addresses in one filter: they are long, and a request's own address isn't. */
 const ADDRESS_CHUNK = 20;
 
@@ -88,13 +95,18 @@ export const shortTitle = (title) =>
 
 const inventories = new Map();
 
-/** The brand's inventory pages whose address says what they are. */
+/**
+ * The brand's inventory pages whose address says what they are, and its
+ * sitemap's size when it holds more than is kept ({ kept, listed }, listed
+ * null when that isn't known), else null.
+ */
 async function inventory(brandId, db) {
-  const kept = inventories.get(brandId);
-  if (kept && kept.until > Date.now()) return kept.pages;
-  const [read, rest] = await Promise.all([
+  const known = inventories.get(brandId);
+  if (known && known.until > Date.now()) return known;
+  const [read, rest, note] = await Promise.all([
     db.from('site_pages').select('url, title, h1, fetch_status').eq('brand_id', brandId),
     sitemapPages(brandId, { db }),
+    sitemapNote(brandId, { db }),
   ]);
   if (read.error) throw new Error(`site pages read: ${read.error.message}`);
   const pages = [];
@@ -111,8 +123,9 @@ async function inventory(brandId, db) {
   const order = { category: 0, service: 1, product: 2 };
   pages.sort((a, b) => order[a.type] - order[b.type] || a.name.localeCompare(b.name));
   if (inventories.size >= INVENTORY_BRANDS) inventories.delete(inventories.keys().next().value);
-  inventories.set(brandId, { pages, until: Date.now() + INVENTORY_MS });
-  return pages;
+  const made = { pages, sitemap: note, until: Date.now() + INVENTORY_MS };
+  inventories.set(brandId, made);
+  return made;
 }
 
 /** Forgets what is in memory (tests). */
@@ -121,30 +134,73 @@ export const forgetInventories = () => inventories.clear();
 const matches = (page, words) =>
   !words || foldLetters(`${page.name} ${page.url}`).includes(foldLetters(words));
 
-/** The brand's own FAQ page rows, the ones worked on last first. */
+/** The brand's own FAQ page rows, the newest first, each with its product when it has one. */
 async function trackedPages(brandId, db) {
+  const rows = [];
+  for (let from = 0; from < MAX_TRACKED; from += BATCH) {
+    const { data, error } = await db
+      .from('faq_pages')
+      .select(
+        'id, url, url_key, name, page_type, product_id, added, existing_count, checked_at, created_at, catalog_products!faq_pages_product_id_fkey(url, removed_at)',
+      )
+      .eq('brand_id', brandId)
+      .order('created_at', { ascending: false })
+      .order('id')
+      .range(from, from + BATCH - 1);
+    if (error) throw new Error(`faq_pages read: ${error.message}`);
+    rows.push(...(data ?? []));
+    if ((data ?? []).length < BATCH) break;
+  }
+  return rows;
+}
+
+/** The brand's site as people know it: its main domain, or null when none is stored. */
+async function siteName(brandId, db) {
   const { data, error } = await db
-    .from('faq_pages')
-    .select('id, url, url_key, name, page_type, product_id, added, existing_count, created_at')
-    .eq('brand_id', brandId)
-    .order('created_at', { ascending: false })
-    .limit(MAX_TRACKED);
-  if (error) throw new Error(`faq_pages read: ${error.message}`);
-  return data ?? [];
+    .from('brand_domains')
+    .select('domain, is_primary')
+    .eq('brand_id', brandId);
+  if (error) throw new Error(`brand_domains read: ${error.message}`);
+  const main = (data ?? []).find((d) => d.is_primary) ?? data?.[0];
+  return main ? normStoredDomain(main.domain) : null;
 }
 
 /**
- * A page of the list. `rows` are { id, url, name, type, productId, existing };
- * id is null for one never asked for. `setPages`: the ids of the pages with a
- * set, which come first with the added ones.
+ * Where a page stands in the list. A page's first count only ever moves it
+ * forward, from 'rest' to 'noFaq', and only pages on screen are counted: the
+ * first n rows are the same ones before and after, in another order, so the
+ * next page skips none and repeats none.
+ */
+const RANK = { added: 0, noFaq: 1, asked: 2, rest: 3 };
+
+/**
+ * A page of the list. `rows` are { id, url, name, type, productId, existing,
+ * recheck }; id is null for one never asked for. `total` counts what fits the
+ * filters; `counts` the whole list, `unread` the pages whose questions
+ * weren't counted yet, which aren't in `noFaq`.
+ *
+ * @param {string} brandId
+ * @param {{ type?: string|null, noFaq?: boolean, search?: string, offset?: number, pageSize?: number, setPages?: Set<string>, livePages?: Set<string>, db?: object }} [opts]
+ *   `setPages`: the ids of the pages with a set; `livePages`: those whose set
+ *   is published, so their page has a FAQ whatever was counted before
  */
 export async function listPages(
   brandId,
-  { type = null, search = '', offset = 0, setPages = new Set(), db = supabaseAdmin } = {},
+  {
+    type = null,
+    noFaq = false,
+    search = '',
+    offset = 0,
+    pageSize = PAGE_SIZES[0],
+    setPages = new Set(),
+    livePages = new Set(),
+    db = supabaseAdmin,
+  } = {},
 ) {
-  const [tracked, pages, catalog] = await Promise.all([
+  const [tracked, { pages, sitemap }, site, catalog] = await Promise.all([
     trackedPages(brandId, db),
     inventory(brandId, db),
+    siteName(brandId, db),
     db
       .from('catalog_products')
       .select('id', { count: 'exact', head: true })
@@ -156,7 +212,8 @@ export async function listPages(
   const hasCatalog = (catalog.count ?? 0) > 0;
   const words = clip(search, 200);
   const known = new Map(tracked.map((p) => [p.url_key, p]));
-  const fits = (p) => (!type || p.type === type) && matches(p, words);
+  const stale = (row) =>
+    row.checked_at != null && Date.parse(row.checked_at) < Date.now() - RECHECK_MS;
   const own = (p) => ({
     id: p.id,
     url: p.url,
@@ -164,65 +221,95 @@ export async function listPages(
     type: p.page_type,
     productId: p.product_id,
     existing: p.existing_count,
+    recheck: stale(p),
   });
+  const unasked = (page, row) => ({
+    id: row?.id ?? null,
+    ...page,
+    existing: row?.existing_count ?? null,
+    recheck: row ? stale(row) : false,
+  });
+  const isLive = (p) => p.id !== null && livePages.has(p.id);
+  const without = (p) => p.existing === 0 && !isLive(p);
 
-  const front = tracked.filter((p) => p.added || setPages.has(p.id)).map(own);
-  const frontKeys = new Set(front.map((p) => urlKey(p.url)));
-  const middle = pages
-    .filter((p) => !frontKeys.has(p.key) && !(hasCatalog && p.type === 'product'))
-    .map((p) => {
-      const row = known.get(p.key);
-      return {
-        id: row?.id ?? null,
-        url: p.url,
-        name: p.name,
-        type: p.type,
-        productId: null,
-        existing: row?.existing_count ?? null,
-      };
+  // In memory: the pages a person has to do with, and the inventory's.
+  const head = [];
+  const keys = new Set();
+  const take = (key, page, rank) => {
+    if (keys.has(key)) return;
+    keys.add(key);
+    head.push({ page, rank: rank ?? (without(page) ? RANK.noFaq : RANK.rest) });
+  };
+  for (const p of tracked) {
+    if (setPages.has(p.id)) take(p.url_key, own(p), RANK.asked);
+    else if (p.added) take(p.url_key, own(p), RANK.added);
+  }
+  for (const { key, ...page } of pages) {
+    if (hasCatalog && page.type === 'product') continue;
+    take(key, unasked({ ...page, productId: null }, known.get(key)));
+  }
+  // The catalog's products that have a row: faq_catalog_pages gives the others.
+  const sold = tracked.filter(
+    (p) => p.catalog_products && !p.catalog_products.removed_at && p.catalog_products.url,
+  );
+  for (const p of sold.sort((a, b) => a.name.localeCompare(b.name))) take(p.url_key, own(p));
+  head.sort((a, b) => a.rank - b.rank);
+
+  const listed = head.map((h) => h.page);
+  const fits = (p) => (!type || p.type === type) && (!noFaq || without(p)) && matches(p, words);
+  const found = listed.filter(fits);
+  const rows = found.slice(offset, offset + pageSize);
+  let total = found.length;
+
+  let untracked = 0;
+  if (hasCatalog) {
+    // A product without a row was never counted: it isn't known to have no FAQ.
+    const wanted = !noFaq && (!type || type === 'product');
+    const { data, error } = await db.rpc('faq_catalog_pages', {
+      p_brand_id: brandId,
+      p_search: words,
+      p_offset: Math.max(0, offset - found.length),
+      p_limit: wanted ? pageSize - rows.length : 0,
     });
-  const head = [...front, ...middle].filter(fits);
-  const rows = head.slice(offset, offset + PAGE_SIZE);
-  let total = head.length;
-
-  if (hasCatalog && (!type || type === 'product')) {
-    const from = Math.max(0, offset - head.length);
-    const room = PAGE_SIZE - rows.length;
-    let query = db
-      .from('catalog_products')
-      .select('id, title, url', { count: 'exact' })
-      .eq('brand_id', brandId)
-      .is('removed_at', null)
-      .not('url', 'is', null);
-    const like = words.replace(/[%_,()\\]/g, ' ').trim();
-    if (like) query = query.ilike('title', `%${like}%`);
-    const { data, error, count } = await query
-      .order('title', { ascending: true })
-      .order('id', { ascending: true })
-      .range(from, from + Math.max(room, 1) - 1);
-    if (error) throw new Error(`catalog_products read: ${error.message}`);
-    total += count ?? 0;
-    for (const product of room > 0 ? (data ?? []) : []) {
+    if (error) throw new Error(`faq_catalog_pages: ${error.message}`);
+    untracked = data.all;
+    if (wanted) total += data.total;
+    for (const product of data.rows) {
       let key;
       try {
         key = urlKey(product.url);
       } catch {
         continue;
       }
-      // Already at the top of the list.
-      if (frontKeys.has(key)) continue;
-      const row = known.get(key);
-      rows.push({
-        id: row?.id ?? null,
+      // Another product's row is about this page, and listed.
+      if (keys.has(key)) continue;
+      const page = {
         url: product.url,
         name: clip(product.title, 300),
         type: 'product',
         productId: product.id,
-        existing: row?.existing_count ?? null,
-      });
+      };
+      rows.push(unasked(page, known.get(key)));
     }
   }
-  return { rows, total, pageSize: PAGE_SIZE };
+
+  const count = (test) => listed.filter(test).length;
+  return {
+    rows,
+    total,
+    pageSize,
+    site,
+    hasCatalog,
+    sitemap,
+    counts: {
+      all: listed.length + untracked,
+      noFaq: count(without),
+      unread: count((p) => p.existing === null && !isLive(p)) + untracked,
+      product: count((p) => p.type === 'product') + untracked,
+      category: count((p) => p.type === 'category'),
+      service: count((p) => p.type === 'service'),
+    },
+  };
 }
 
 /** What a person can act on, with an HTTP status. */
@@ -294,7 +381,7 @@ export async function ensurePages(
   if (products.error) throw new Error(`catalog_products read: ${products.error.message}`);
   const have = new Map((rows.data ?? []).map((r) => [r.url_key, r]));
   const product = new Map((products.data ?? []).map((p) => [urlKey(p.url), p]));
-  const listed = new Map(known.map((p) => [p.key, p]));
+  const listed = new Map(known.pages.map((p) => [p.key, p]));
 
   const missing = keys
     .filter((key) => !have.has(key))

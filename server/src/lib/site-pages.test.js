@@ -14,6 +14,7 @@ const {
   normalizePageUrl,
   parseHead,
   parseSitemap,
+  readSitemaps,
   robotsSitemaps,
   selectPages,
   sitemapPages,
@@ -176,6 +177,60 @@ describe('sitemapPages', () => {
         ga_sessions: 0,
       },
     ]);
+  });
+});
+
+describe('readSitemaps', () => {
+  const urlset = (path, n) =>
+    `<urlset>${Array.from({ length: n }, (_, i) => `<url><loc>https://example.com/${path}/${i}</loc></url>`).join('')}</urlset>`;
+  const index = (names) =>
+    `<sitemapindex>${names.map((n) => `<sitemap><loc>https://example.com/${n}.xml</loc></sitemap>`).join('')}</sitemapindex>`;
+  const site = (files) => ({
+    direct: async () => ({ ok: false, status: 404, body: '' }),
+    read: async (url) => files[new URL(url).pathname.slice(1)] ?? null,
+  });
+
+  it('reads a small site whole, and knows it is all of it', async () => {
+    const found = await readSitemaps(
+      'example.com',
+      site({ 'sitemap.xml': index(['a', 'b']), 'a.xml': urlset('a', 2), 'b.xml': urlset('b', 1) }),
+    );
+    expect(found).toMatchObject({ more: false, listed: 3 });
+    expect(found.urls).toHaveLength(3);
+  });
+
+  it('counts the addresses of one long sitemap it read whole', async () => {
+    const found = await readSitemaps('example.com', site({ 'sitemap.xml': urlset('p', 5300) }));
+    expect(found).toMatchObject({ more: true, listed: 5300 });
+    expect(found.urls).toHaveLength(MAX_SITEMAP_URLS);
+  });
+
+  it('counts a page two files list once', async () => {
+    const found = await readSitemaps(
+      'example.com',
+      site({ 'sitemap.xml': urlset('p', 3000), 'sitemap_index.xml': urlset('p', 3000) }),
+    );
+    expect(found).toMatchObject({ more: false, listed: 3000 });
+    expect(found.urls).toHaveLength(3000);
+  });
+
+  it('says there are more, not how many, when a file is left unread', async () => {
+    const names = Array.from({ length: 30 }, (_, i) => `s${i}`);
+    const files = Object.fromEntries(names.map((n) => [`${n}.xml`, urlset(n, 10)]));
+    const found = await readSitemaps(
+      'example.com',
+      site({ ...files, 'sitemap.xml': index(names) }),
+    );
+    expect(found).toMatchObject({ more: true, listed: null });
+    expect(found.urls).toHaveLength(200);
+  });
+
+  it('gives no total when a file could not be read', async () => {
+    const found = await readSitemaps(
+      'example.com',
+      site({ 'sitemap.xml': index(['a', 'gone']), 'a.xml': urlset('a', 2) }),
+    );
+    expect(found).toMatchObject({ more: false, listed: null });
   });
 });
 

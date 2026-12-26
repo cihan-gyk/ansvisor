@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **AI Traffic & Revenue opens on 30 days, and Google Search never shows less than 28.** Google reports about two days late, so 24h and 7d were nearly empty there: the tab, its exports and the untracked count in Key figures read the last 28 reported days and say so. **Untracked Google searches** leaves out searches that are only the brand's own name
 - **Your own keywords, checked before anything is written.** The keyword import is now **Your own keywords…** in Find New Prompts, and **Use my keywords** on an empty Suggestions list. It groups the list without AI, shows each group with its topic (at most 10 new ones a list) and the funnel stage its searches point to, and writes prompts only for the groups kept. **By topic…** is in the same menu now. Find New Prompts picks its stage in one row and fits a laptop's screen
 - **A smaller server image that runs as a non-root user.** The server image is built on `node:24-slim` with production dependencies only and runs as `node`; `.dockerignore` files keep `.env` files, `node_modules` and tests out of both images (#3453)
+- **The AI bots tab says what is left to do.** With nothing connected it asks where the site runs and opens the setup that fits, WordPress included, or gives a text to send to whoever runs the site. Until the first AI bot it shows what is done and what to check for the newest connection, with **Get new settings** for a lost secret and **Upload log**.
 
 ### Added
 

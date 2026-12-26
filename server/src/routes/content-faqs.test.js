@@ -15,6 +15,7 @@ vi.mock('../lib/faqs/worker.js', () => ({ wakeFaqWorker: () => wake() }));
 vi.mock('./catalog.js', () => ({ assertWriter: (...a) => assertWriter(...a) }));
 vi.mock('../lib/access.js', () => ({ assertBrandAccess: (...a) => assertBrandAccess(...a) }));
 vi.mock('../middleware/rate-limiter.js', () => ({
+  contentFaqCheckLimiter: (_q, _s, next) => next(),
   contentFaqRunLimiter: (_q, _s, next) => next(),
   contentFaqEditLimiter: (_q, _s, next) => next(),
 }));
@@ -61,6 +62,14 @@ describe('content faqs routes', () => {
     expect(res.body.rows).toHaveLength(3);
     assertBrandAccess.mockRejectedValue(refused(403));
     expect((await call('GET', `/pages?brandId=${BRAND}`)).status).toBe(403);
+  });
+
+  it('takes the rows a page the web offers, and no other number', async () => {
+    const res = await call('GET', `/pages?brandId=${BRAND}&pageSize=1000`);
+    expect(res.body).toMatchObject({ pageSize: 1000, counts: { all: 3, noFaq: 0, unread: 3 } });
+    expect((await call('GET', `/pages?brandId=${BRAND}&pageSize=5000`)).status).toBe(400);
+    const none = await call('GET', `/pages?brandId=${BRAND}&faq=none`);
+    expect(none.body).toMatchObject({ rows: [], total: 0 });
   });
 
   it('starts a run and wakes the worker, for a writer only', async () => {
