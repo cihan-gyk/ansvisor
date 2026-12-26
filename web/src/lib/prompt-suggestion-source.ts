@@ -123,7 +123,7 @@ export interface KeywordImportSuggestionSourceData {
   groupLabel: string;
   keywords: string[];
   coversMore: number;
-  /** What the group is about in the store's catalog (00735): a category, or a product. */
+  /** What the group is about in the store's catalog (00734): a category, or a product. */
   catalog?: {
     category: string | null;
     categoryId: string | null;
@@ -337,7 +337,7 @@ export function validPromptSourceData(value: unknown): PromptSourceData | null {
 /**
  * What a prompt accepted from this suggestion keeps of where it came from:
  * the catalog's category or product, with when it was suggested; a keyword
- * group's match counts as one (00735). Null for
+ * group's match counts as one (00734). Null for
  * any other suggestion, whose prompt keeps nothing.
  */
 export function promptSourceData(

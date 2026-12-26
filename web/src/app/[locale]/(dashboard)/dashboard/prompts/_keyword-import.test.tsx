@@ -308,7 +308,7 @@ describe('KeywordImportDialog', () => {
     });
   });
 
-  describe('a store’s catalog (00735)', () => {
+  describe('a store’s catalog (00734)', () => {
     const BOOTS = { kind: 'category' as const, id: 'c1', name: 'Shoes > Boots' };
     const select = (group: string) =>
       dialog().querySelector<HTMLElement>(`[aria-label="What ${group} is about in your catalog"]`)!;

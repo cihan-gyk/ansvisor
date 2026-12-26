@@ -12,7 +12,7 @@
  * 'keyword_import', keyword_import_id), under the brand's topic a group
  * matched, or the new one the person saw beside it (keyword-topics.js): the
  * model names no topic. A store's group is matched to its catalog as it is
- * grouped (keyword-catalog.js, 00735): its prompts are written with the real
+ * grouped (keyword-catalog.js, 00734): its prompts are written with the real
  * prices and remember the category or product. Each has its funnel stage. One that
  * repeats a tracked prompt or a waiting suggestion is left out and counted.
  *
@@ -410,7 +410,7 @@ export async function groupImport(imp) {
   }
 }
 
-/** A group's match in the catalog as its columns (00735): one of the two at most. */
+/** A group's match in the catalog as its columns (00734): one of the two at most. */
 const catalogColumns = (match) => ({
   catalog_category_id: match?.kind === 'category' ? match.id : null,
   catalog_product_id: match?.kind === 'product' ? match.id : null,

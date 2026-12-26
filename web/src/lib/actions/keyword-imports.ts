@@ -55,7 +55,7 @@ export interface KeywordImportGroup {
 }
 
 /** A group the next round offers, before it is written. */
-/** A category or product of the brand's catalog, by its id (00735). */
+/** A category or product of the brand's catalog, by its id (00734). */
 export interface KeywordCatalogItem {
   kind: 'category' | 'product';
   id: string;

@@ -101572,10 +101572,10 @@ grant execute on function public.faq_catalog_pages(uuid, text, integer, integer)
 notify pgrst, 'reload schema';
 
 -- ─────────────────────────────────────────────────────────────────────────
--- migrations/00735_keyword_groups_catalog.sql
+-- migrations/00734_keyword_groups_catalog.sql
 -- ─────────────────────────────────────────────────────────────────────────
 -- ============================================================================
--- 00735: Prompts from your keywords: what a group is about in the catalog
+-- 00734: Prompts from your keywords: what a group is about in the catalog
 -- ============================================================================
 -- A store's keyword groups (keyword_import_groups, 00666) are matched to its
 -- catalog as they are grouped (server/src/lib/keyword-catalog.js), so their

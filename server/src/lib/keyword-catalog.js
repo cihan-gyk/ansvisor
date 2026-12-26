@@ -1,5 +1,5 @@
 /**
- * What a keyword group is about in a store's catalog (00735): a category, or
+ * What a keyword group is about in a store's catalog (00734): a category, or
  * a product when the group clearly names one. Decided as the list is grouped,
  * with no model, so the person sees it beside the topic and can change or
  * clear it; the writing then gets its real prices, and a prompt tracked from

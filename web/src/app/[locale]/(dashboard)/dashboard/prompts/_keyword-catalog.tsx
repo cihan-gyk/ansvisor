@@ -20,7 +20,7 @@ import { priceText } from '@/lib/shopping/price';
 import { cn } from '@/lib/utils';
 
 /**
- * What a keyword group is about in the store's catalog (00735), beside its
+ * What a keyword group is about in the store's catalog (00734), beside its
  * topic: the category or product it was matched to, another one searched for,
  * or none. Its prompts are written with that one's real prices.
  */

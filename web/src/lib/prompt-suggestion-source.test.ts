@@ -368,7 +368,7 @@ describe('ChatGPT fan-out suggestions', () => {
   });
 });
 
-describe('a prompt tracked from a keyword group matched to the catalog (00735)', () => {
+describe('a prompt tracked from a keyword group matched to the catalog (00734)', () => {
   const groupData = { group: 'g', groupLabel: 'Packs', keywords: ['packs'], coversMore: 0 };
   const sourceOf = (catalog?: object) =>
     promptSourceData({

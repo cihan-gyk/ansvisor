@@ -518,7 +518,7 @@ describe('an import from before the step', () => {
   });
 });
 
-describe('a store’s catalog (00735)', () => {
+describe('a store’s catalog (00734)', () => {
   const OTHER = '44444444-4444-4444-8444-444444444444';
   const id = (n) => `00000000-0000-4000-9000-${String(n).padStart(12, '0')}`;
   const SHOES = id(1);

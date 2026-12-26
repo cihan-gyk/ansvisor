@@ -1,5 +1,5 @@
 -- ============================================================================
--- 00735: Prompts from your keywords: what a group is about in the catalog
+-- 00734: Prompts from your keywords: what a group is about in the catalog
 -- ============================================================================
 -- A store's keyword groups (keyword_import_groups, 00666) are matched to its
 -- catalog as they are grouped (server/src/lib/keyword-catalog.js), so their

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 /**
- * What a keyword group is about in a store's catalog (00735,
+ * What a keyword group is about in a store's catalog (00734,
  * lib/keyword-catalog.js): the rules that match a category or a product, and
  * the prices as the writing call reads them.
  */

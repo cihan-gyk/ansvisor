@@ -49,7 +49,7 @@ import { CatalogSelect } from './_keyword-catalog';
 /**
  * The step before any prompt is written from a person's keywords (00731):
  * the groups the next round would write, each with a few of its keywords, its
- * topic, for a store what it is about in the catalog (00735), and its funnel
+ * topic, for a store what it is about in the catalog (00734), and its funnel
  * stage. The person unticks a group or changes those, and
  * Write is the first click that uses AI. The first round and each "Write
  * next" go through it; until then the import waits here.
