@@ -54,4 +54,4 @@ Ansvisor reads the file once and says how many lines it read, how many AI bot re
 
 Bot counts are kept by UTC day, so the 24-hour range reads yesterday and today (UTC), and All time reads the last 90 days.
 
-On the Starter plan, the section shows sample data with **Upgrade**. With no connection and no AI-bot data yet, it offers **Connect** or **Preview with sample data**.
+On the Starter plan, the section shows sample data with **Upgrade**. With no connection and no AI-bot data yet, it offers **Connect** or **Preview with sample data**. While it waits for the first request, **Manage** opens your connections, where you can also create another.

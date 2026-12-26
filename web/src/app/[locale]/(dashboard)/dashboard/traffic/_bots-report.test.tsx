@@ -395,6 +395,29 @@ describe('BotsReportSection', () => {
     expect(text()).toContain('Waiting for the first AI-bot request');
   });
 
+  it('leads back to the setup while it waits, for admins and managers', async () => {
+    getBotConnections.mockResolvedValue(
+      info({
+        connections: [{ id: 'c1', kind: 'cloudflare_worker', createdAt: 't', lastEventAt: null }],
+      }),
+    );
+    getTrafficBots.mockResolvedValue(
+      report({ firstDay: null, lastSeen: null, types: [], pages: [], pageCount: 0 }),
+    );
+    const manage = () =>
+      [...container.querySelectorAll('button')].find((b) => b.textContent === 'Manage')!;
+
+    await render(false);
+    expect(manage().disabled).toBe(true);
+
+    await render();
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    await act(async () => manage().click());
+    expect(document.querySelector('[role="dialog"]')!.textContent).toContain(
+      'Waiting for the first request',
+    );
+  });
+
   it('says when the range had no bot, and when the report failed', async () => {
     getTrafficBots.mockResolvedValue(report({ types: [], pages: [] }));
     await render();
