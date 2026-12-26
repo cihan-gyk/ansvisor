@@ -18107,6 +18107,7 @@
       },
       "sources": {
         "google": "Google",
+        "gsc": "Google Search Console",
         "fanout": "ChatGPT가 검색함",
         "followup": "ChatGPT의 다음 질문",
         "page": "내 페이지에서",

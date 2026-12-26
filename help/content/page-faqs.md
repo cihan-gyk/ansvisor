@@ -50,6 +50,7 @@ For pages that aren't listed, click **Add address** and paste one address or up 
 Each question shows its source:
 
 - **Google**: a search already measured for your prompts, with its monthly searches.
+- **Google Search Console**: a search Google showed your site for, from the last 28 days it reported. It is about your whole site, not this one page. It needs Search Console connected.
 - **ChatGPT searched**: a search ChatGPT made while answering your prompts.
 - **ChatGPT's next question**: a follow-up ChatGPT offered.
 - **From your page**: written from the page's own text, with no search data behind it.

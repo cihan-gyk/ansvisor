@@ -30,11 +30,13 @@ const questions = (name, n = TOPICS.length) =>
 let read;
 let suggest;
 let searchesOf;
+let consoleOf;
 const deps = (db) => ({
   db,
   read,
   suggest,
   searchesOf,
+  consoleOf,
   fanouts: async () => [],
   followUpsOf: async () => [],
 });
@@ -59,6 +61,7 @@ beforeEach(() => {
   });
   suggest = vi.fn(async ({ page }) => questions(page.name));
   searchesOf = vi.fn().mockResolvedValue([]);
+  consoleOf = vi.fn().mockResolvedValue([]);
 });
 
 describe('a run', () => {
@@ -86,6 +89,23 @@ describe('a run', () => {
     }
     expect(sets[0].items[0].sources[0]).toMatchObject({ type: 'google', volume: 500 });
     expect(rows('faq_sets').every((s) => s.claimed_at === null)).toBe(true);
+  });
+
+  it('gives the brand’s Search Console searches, and goes on without them', async () => {
+    const { db } = faqDb(brewline());
+    const found = [{ query: 'how to descale brewline one', words: new Set(['desca', 'one']) }];
+    consoleOf.mockResolvedValueOnce(found).mockRejectedValueOnce(new Error('timeout'));
+    await startSets(BRAND, [{ url: ONE }], { db });
+    await worker(db);
+    const [brandId, { names }] = consoleOf.mock.calls[0];
+    expect(brandId).toBe(BRAND);
+    expect(names[0]).toBe('Brewline Coffee');
+    expect(suggest.mock.calls[0][0].searchConsole).toBe(found);
+
+    await startSets(BRAND, [{ url: DUO }], { db });
+    await worker(db);
+    expect(suggest.mock.calls[1][0].searchConsole).toEqual([]);
+    expect((await readSets(BRAND, { db })).map((s) => s.status)).toEqual(['review', 'review']);
   });
 
   it('tells the model what the page and the brand’s other pages answer', async () => {

@@ -18132,6 +18132,7 @@
       },
       "sources": {
         "google": "Google",
+        "gsc": "Google Search Console",
         "fanout": "ChatGPT zocht",
         "followup": "Volgende vraag van ChatGPT",
         "page": "Van uw pagina",

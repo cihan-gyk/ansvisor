@@ -10,6 +10,7 @@ import { PlanLimitError } from '../plan-guard.js';
 import { selectInChunks } from '../chunked-in.js';
 import { brandFactRows, pageFacts } from './facts.js';
 import { MIN_TEXT_CHARS, readPage } from './page.js';
+import { searchConsoleQueries } from './search-console.js';
 import { CHOSEN, SPARES, rankQuestions, suggestQuestions } from './suggest.js';
 import { itemRows } from './store.js';
 import { sameQuestion, stemsOf } from './text.js';
@@ -121,7 +122,8 @@ async function replaceItems(set, rows, db) {
 
 /** One page read and its questions kept, still to rank. */
 async function suggestFor(set, ctx) {
-  const { db, brand, pages, site, factRows, searches, followUps, google, taken } = ctx;
+  const { db, brand, pages, site, factRows, searches, followUps, google, searchConsole, taken } =
+    ctx;
   // The budget ended on a page before: this one is left for the person to ask again.
   if (ctx.spent) throw ctx.spent;
   const page = pages.get(set.page_id);
@@ -155,6 +157,7 @@ async function suggestFor(set, ctx) {
       searches,
       followUps,
       google,
+      searchConsole,
       answered: [...(read?.questions ?? []), ...before.map((i) => i.question)],
       taken,
       brandName: brand.name,
@@ -230,6 +233,7 @@ export async function runSuggestions(
     searchesOf = storedSearches,
     fanouts = getFanoutSuggestionCandidates,
     followUpsOf = getFollowUpSuggestionCandidates,
+    consoleOf = searchConsoleQueries,
   } = {},
 ) {
   if (!sets.length) return;
@@ -240,12 +244,13 @@ export async function runSuggestions(
   const taken = await takenQuestions(brandId, new Set(sets.map((s) => s.page_id)), db);
 
   if (queued.length) {
-    const [pages, site, factRows, searches, followUps, google] = await Promise.all([
+    const siteRead = brandSite(db, brandId);
+    const [pages, site, factRows, searches, followUps, google, searchConsole] = await Promise.all([
       pageRows(
         queued.map((s) => s.page_id),
         db,
       ),
-      brandSite(db, brandId),
+      siteRead,
       brandFactRows(brandId, { db }),
       // Measured sources add to the page's own; their read failing leaves it those.
       fanouts(brandId, { trackedTexts: [] }).catch((err) => {
@@ -261,6 +266,15 @@ export async function runSuggestions(
         logger.warn({ err: { message: err?.message }, brandId }, '[faqs] volumes not read');
         return [];
       }),
+      siteRead
+        .then((names) => consoleOf(brandId, { names: [brand.name, ...names], db }))
+        .catch((err) => {
+          logger.warn(
+            { err: { message: err?.message }, brandId },
+            '[faqs] Search Console not read',
+          );
+          return [];
+        }),
     ]);
     const ctx = {
       db,
@@ -271,6 +285,7 @@ export async function runSuggestions(
       searches,
       followUps,
       google,
+      searchConsole,
       taken,
       read,
       suggest,

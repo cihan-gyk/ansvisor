@@ -18125,6 +18125,7 @@
       },
       "sources": {
         "google": "Google",
+        "gsc": "Google Search Console",
         "fanout": "ChatGPTが検索",
         "followup": "ChatGPTの次の質問",
         "page": "あなたのページから",
