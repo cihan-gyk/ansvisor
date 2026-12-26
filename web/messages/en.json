@@ -18781,6 +18781,7 @@
       "addAnother": "Add another way",
       "recommended": "Recommended",
       "create": "Create connection",
+      "showAll": "Show all ways",
       "notAllowed": "Only admins and managers can connect a source.",
       "planLimit": "The AI bot report comes with the Growth plan.",
       "lastEvent": "Last request {when}",
@@ -18789,6 +18790,16 @@
       "revokeConfirm": "Revoke: stop reading it",
       "cancel": "Cancel",
       "revoked": "Connection revoked. Its sender is no longer read.",
+      "replace": {
+        "title": "New settings: {kind}",
+        "what": "You get a new secret and new settings to paste, and the old connection is closed.",
+        "warning": "If your site already uses the old settings, they stop working: nothing is recorded until you paste the new ones there.",
+        "confirm": "Get new settings",
+        "arrived": "An AI bot has just come through this connection, so it works. Nothing was changed.",
+        "gone": "This connection was already closed. Nothing was changed.",
+        "failed": "Couldn't get new settings. Try again.",
+        "oldKept": "The new connection is ready, but the old one couldn't be closed. Revoke it under Manage."
+      },
       "usage": "This month: {stored} of {cap} detailed rows.",
       "usageNoCap": "This month: {stored} detailed {count, plural, one {row} other {rows}}.",
       "paused": "Detailed rows paused until {day}, totals still counted.",
@@ -18814,6 +18825,18 @@
       "copyLogFilter": "Inclusion filter",
       "vercelFormat": "Format: JSON. Log sources: {sources}.",
       "done": "Done",
+      "wordpress": {
+        "name": "WordPress plugin",
+        "what": "The Ansvisor AI Bots plugin sends only AI bot requests, after each page is sent. Pages served from a cache or a CDN never reach it.",
+        "cost": "The plugin is free.",
+        "link": "Get the plugin",
+        "secret": "Secret",
+        "steps": [
+          "Get the Ansvisor AI Bots plugin from GitHub, add it to your site and activate it.",
+          "In WordPress, open Settings › Ansvisor AI bots and paste the endpoint and the secret below.",
+          "If your site is behind a proxy or a CDN, choose the header that carries the visitor's IP address."
+        ]
+      },
       "kinds": {
         "cloudflare_worker": {
           "name": "Cloudflare Worker",
@@ -18952,13 +18975,83 @@
         "search": "Search index",
         "user": "User fetch"
       },
-      "connectBody": "Connect Cloudflare, Vercel or Fastly in 2 minutes, or upload your server's access log. Verified bots only. No change to your site's speed.",
       "lockedBody": "The AI bot report comes with the Growth plan. Verified bots only, from your own Cloudflare, Vercel, Fastly or server logs.",
-      "connect": "Connect",
       "preview": "Preview with sample data",
       "upgrade": "Upgrade",
       "sampleNote": "Sample data: connect Cloudflare, Vercel or Fastly, or upload a log file, to see yours.",
       "waiting": "Waiting for the first AI-bot request from your Cloudflare, Vercel, Fastly or log shipper. Requests show here as soon as they arrive.",
+      "setup": {
+        "title": "Waiting for the first AI bot from your site",
+        "badge": "No AI bot yet",
+        "body": "{kind} · created {day}. The connection is ready in Ansvisor, but no AI bot has come through it yet.",
+        "others": "{count, plural, one {# more connection is waiting too.} other {# more connections are waiting too.}}",
+        "createdTitle": "Connection created",
+        "createdBody": "Done in Ansvisor on {day}.",
+        "lost": "Lost the secret? New settings replace the old ones.",
+        "newSettings": "Get new settings",
+        "waitTitle": "Wait for the first AI bot",
+        "waitBody": "It shows here by itself. A quiet site may wait a few days.",
+        "uploadHint": "Don't want to wait? Upload an access log from the last 7 days to see its AI bots now.",
+        "upload": "Upload log",
+        "check": {
+          "cloudflare_worker": {
+            "title": "Check the Worker in Cloudflare",
+            "body": "It needs the code and the secret from Ansvisor, and a route for your site, such as example.com/*."
+          },
+          "cloudflare_logpush": {
+            "title": "Check the Logpush job in Cloudflare",
+            "body": "It needs the destination, the fields and the filter from Ansvisor, and it must be turned on."
+          },
+          "vercel_drain": {
+            "title": "Check the drain in Vercel",
+            "body": "It needs the endpoint and the header from Ansvisor, the JSON format, and your site's project."
+          },
+          "fastly_log_stream": {
+            "title": "Check the log stream in Fastly",
+            "body": "It needs the endpoint, the header and the log format from Ansvisor, and the service version must be active."
+          },
+          "netlify_log_drain": {
+            "title": "Check the log drain in Netlify",
+            "body": "It needs the endpoint and the header from Ansvisor, and the JSON format."
+          },
+          "akamai_datastream": {
+            "title": "Check the stream in Akamai",
+            "body": "It needs the endpoint, the username and the password from Ansvisor, the listed fields, and it must be active."
+          },
+          "cloudfront_firehose": {
+            "title": "Check the log delivery in AWS",
+            "body": "The Firehose stream needs the endpoint and the access key from Ansvisor, and your distribution must send its logs to it."
+          },
+          "google_cloud_pubsub": {
+            "title": "Check the log export in Google Cloud",
+            "body": "The sink needs the filter from Ansvisor, the push subscription the endpoint and the audience, and logging must be on for your load balancer."
+          },
+          "log_webhook": {
+            "title": "Check what sends your logs",
+            "body": "Your log shipper or the WordPress plugin needs the endpoint and the secret from Ansvisor."
+          }
+        }
+      },
+      "picker": {
+        "title": "Which AI bots read your site?",
+        "body": "Pick where your site runs. The setup is on your side and takes one connection.",
+        "unsure": "I'm not sure",
+        "unsureBody": "Ask whoever manages your site: send them this text. Some hosted site builders don't share their logs; the guide says what to check.",
+        "messageLabel": "Text to send",
+        "message": "Hi, we want to see which AI bots read our website, with Ansvisor. Could you tell me where the site runs (Cloudflare, Vercel, WordPress, AWS CloudFront, Google Cloud, Fastly, Netlify, Akamai or our own server), and whether it can send its access log? The setup guide is here: {url}",
+        "guide": "Open the setup guide",
+        "sites": {
+          "cloudflare": "Cloudflare",
+          "vercel": "Vercel",
+          "wordpress": "WordPress",
+          "cloudfront": "AWS CloudFront",
+          "googleCloud": "Google Cloud",
+          "fastly": "Fastly",
+          "netlify": "Netlify",
+          "akamai": "Akamai",
+          "server": "My own server"
+        }
+      },
       "emptyRange": "No AI bot read your site in this range.",
       "failed": "Couldn't load the AI bot report.",
       "morePages": "{shown} of {count} pages · the export has them all",

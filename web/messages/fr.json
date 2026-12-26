@@ -18806,6 +18806,7 @@
       "addAnother": "Ajouter une autre méthode",
       "recommended": "Recommandé",
       "create": "Créer la connexion",
+      "showAll": "Afficher toutes les options",
       "notAllowed": "Seuls les administrateurs et gestionnaires peuvent connecter une source.",
       "planLimit": "Le rapport sur les robots IA est inclus dans le forfait Growth.",
       "lastEvent": "Dernière requête {when}",
@@ -18814,6 +18815,16 @@
       "revokeConfirm": "Révoquer : arrêter la lecture",
       "cancel": "Annuler",
       "revoked": "Connexion révoquée. Son expéditeur n'est plus lu.",
+      "replace": {
+        "title": "Nouveaux paramètres : {kind}",
+        "what": "Vous recevez un nouveau secret et de nouveaux paramètres à coller, et l'ancienne connexion est fermée.",
+        "warning": "Si votre site utilise déjà les anciens paramètres, ils cessent de fonctionner : rien n'est enregistré tant que vous n'y avez pas collé les nouveaux.",
+        "confirm": "Obtenir de nouveaux paramètres",
+        "arrived": "Un bot IA vient de passer par cette connexion : elle fonctionne. Rien n'a été modifié.",
+        "gone": "Cette connexion était déjà fermée. Rien n'a été modifié.",
+        "failed": "Impossible d'obtenir de nouveaux paramètres. Réessayez.",
+        "oldKept": "La nouvelle connexion est prête, mais l'ancienne n'a pas pu être fermée. Révoquez-la dans Gérer."
+      },
       "usage": "Ce mois-ci : {stored} sur {cap} lignes détaillées.",
       "usageNoCap": "Ce mois-ci : {stored} {count, plural, one {ligne détaillée} other {lignes détaillées}}.",
       "paused": "Lignes détaillées suspendues jusqu'au {day}, totaux toujours comptabilisés.",
@@ -18839,6 +18850,18 @@
       "copyLogFilter": "Filtre d'inclusion",
       "vercelFormat": "Format : JSON. Sources de logs : {sources}.",
       "done": "Terminé",
+      "wordpress": {
+        "name": "Extension WordPress",
+        "what": "L'extension Ansvisor AI Bots n'envoie que les requêtes des bots IA, une fois chaque page servie. Les pages servies par un cache ou un CDN ne l'atteignent pas.",
+        "cost": "L'extension est gratuite.",
+        "link": "Obtenir l'extension",
+        "secret": "Secret",
+        "steps": [
+          "Récupérez l'extension Ansvisor AI Bots sur GitHub, ajoutez-la à votre site et activez-la.",
+          "Dans WordPress, ouvrez Réglages › Ansvisor AI bots et collez le point de terminaison et le secret ci-dessous.",
+          "Si votre site est derrière un proxy ou un CDN, choisissez l'en-tête qui contient l'adresse IP du visiteur."
+        ]
+      },
       "kinds": {
         "cloudflare_worker": {
           "name": "Cloudflare Worker",
@@ -18977,13 +19000,83 @@
         "search": "Index de recherche",
         "user": "Requête utilisateur"
       },
-      "connectBody": "Connectez Cloudflare, Vercel ou Fastly en 2 minutes, ou importez le journal d'accès de votre serveur. Robots vérifiés uniquement. Aucun impact sur la vitesse de votre site.",
       "lockedBody": "Le rapport sur les robots IA est inclus dans le forfait Growth. Robots vérifiés uniquement, issus de vos propres journaux Cloudflare, Vercel, Fastly ou serveur.",
-      "connect": "Connecter",
       "preview": "Aperçu avec des données d'exemple",
       "upgrade": "Mettre à niveau",
       "sampleNote": "Données d'exemple : connectez Cloudflare, Vercel ou Fastly, ou importez un fichier journal pour afficher les vôtres.",
       "waiting": "En attente de la première requête de robot IA depuis votre Cloudflare, Vercel, Fastly ou expéditeur de journaux. Les requêtes s'afficheront ici dès leur arrivée.",
+      "setup": {
+        "title": "En attente du premier bot IA de votre site",
+        "badge": "Aucun bot IA pour l'instant",
+        "body": "{kind} · créée le {day}. La connexion est prête dans Ansvisor, mais aucun bot IA n'est encore passé par elle.",
+        "others": "{count, plural, one {# autre connexion attend aussi.} other {# autres connexions attendent aussi.}}",
+        "createdTitle": "Connexion créée",
+        "createdBody": "Fait dans Ansvisor le {day}.",
+        "lost": "Secret perdu ? Les nouveaux paramètres remplacent les anciens.",
+        "newSettings": "Obtenir de nouveaux paramètres",
+        "waitTitle": "Attendez le premier bot IA",
+        "waitBody": "Il apparaît ici tout seul. Sur un site peu visité, cela peut prendre quelques jours.",
+        "uploadHint": "Vous ne voulez pas attendre ? Importez un journal d'accès des 7 derniers jours pour voir ses bots IA dès maintenant.",
+        "upload": "Importer un journal",
+        "check": {
+          "cloudflare_worker": {
+            "title": "Vérifiez le Worker dans Cloudflare",
+            "body": "Il lui faut le code et le secret d'Ansvisor, et une route pour votre site, par exemple example.com/*."
+          },
+          "cloudflare_logpush": {
+            "title": "Vérifiez la tâche Logpush dans Cloudflare",
+            "body": "Il lui faut la destination, les champs et le filtre d'Ansvisor, et elle doit être activée."
+          },
+          "vercel_drain": {
+            "title": "Vérifiez le drain dans Vercel",
+            "body": "Il lui faut le point de terminaison et l'en-tête d'Ansvisor, le format JSON et le projet de votre site."
+          },
+          "fastly_log_stream": {
+            "title": "Vérifiez le flux de logs dans Fastly",
+            "body": "Il lui faut le point de terminaison, l'en-tête et le format de log d'Ansvisor, et la version du service doit être active."
+          },
+          "netlify_log_drain": {
+            "title": "Vérifiez le log drain dans Netlify",
+            "body": "Il lui faut le point de terminaison et l'en-tête d'Ansvisor, et le format JSON."
+          },
+          "akamai_datastream": {
+            "title": "Vérifiez le flux dans Akamai",
+            "body": "Il lui faut le point de terminaison, le nom d'utilisateur et le mot de passe d'Ansvisor, les champs indiqués, et il doit être actif."
+          },
+          "cloudfront_firehose": {
+            "title": "Vérifiez l'envoi des logs dans AWS",
+            "body": "Le flux Firehose a besoin du point de terminaison et de la clé d'accès d'Ansvisor, et votre distribution doit lui envoyer ses logs."
+          },
+          "google_cloud_pubsub": {
+            "title": "Vérifiez l'export des logs dans Google Cloud",
+            "body": "Le récepteur a besoin du filtre d'Ansvisor, l'abonnement push du point de terminaison et de l'audience, et la journalisation doit être activée sur votre équilibreur de charge."
+          },
+          "log_webhook": {
+            "title": "Vérifiez ce qui envoie vos logs",
+            "body": "Votre outil d'envoi de logs ou l'extension WordPress a besoin du point de terminaison et du secret d'Ansvisor."
+          }
+        }
+      },
+      "picker": {
+        "title": "Quels bots IA lisent votre site ?",
+        "body": "Choisissez où votre site est hébergé. La configuration se fait de votre côté et une seule connexion suffit.",
+        "unsure": "Je ne sais pas",
+        "unsureBody": "Demandez à la personne qui gère votre site : envoyez-lui ce texte. Certains créateurs de sites hébergés ne partagent pas leurs logs ; le guide indique quoi vérifier.",
+        "messageLabel": "Texte à envoyer",
+        "message": "Bonjour, nous souhaitons voir avec Ansvisor quels bots IA lisent notre site web. Pouvez-vous me dire où le site est hébergé (Cloudflare, Vercel, WordPress, AWS CloudFront, Google Cloud, Fastly, Netlify, Akamai ou notre propre serveur) et s'il peut envoyer son journal d'accès ? Le guide de configuration est ici : {url}",
+        "guide": "Ouvrir le guide de configuration",
+        "sites": {
+          "cloudflare": "Cloudflare",
+          "vercel": "Vercel",
+          "wordpress": "WordPress",
+          "cloudfront": "AWS CloudFront",
+          "googleCloud": "Google Cloud",
+          "fastly": "Fastly",
+          "netlify": "Netlify",
+          "akamai": "Akamai",
+          "server": "Mon propre serveur"
+        }
+      },
       "emptyRange": "Aucun robot IA n'a consulté votre site sur cette période.",
       "failed": "Impossible de charger le rapport sur les robots IA.",
       "morePages": "{shown} sur {count} pages · l'export les contient toutes",

@@ -175,7 +175,7 @@ Bot counts are kept by UTC day, so the 24-hour range reads yesterday and today (
 
 <Steps>
   <Step title="Open the dialog">
-    Click **Connect** on the **AI bots** card in the Data sources strip.
+    On the **AI bots** tab, pick where your site runs: only the ways that fit it open. **Connect** on the **AI bots** card in the Data sources strip opens them all.
   </Step>
   <Step title="Choose how your site sends AI-bot requests">
     - **Cloudflare Worker** (recommended) — a small Worker on your site's route passes every request through and sends only AI-bot requests, in batches.
@@ -189,9 +189,17 @@ Bot counts are kept by UTC day, so the 24-hour range reads yesterday and today (
     Each option says what it costs on your own bill before you connect. None of them changes your site's speed.
   </Step>
   <Step title="Create the connection and copy its settings">
-    Click **Create connection** and follow the numbered steps. **Copy the settings right away: the secret in them isn't shown again.** If you lose it, revoke the connection and create a new one.
+    Click **Create connection** and follow the numbered steps. **Copy the settings right away: the secret in them isn't shown again.** If you lose it before the first AI bot comes, click **Get new settings** on the **AI bots** tab: they replace the old ones.
   </Step>
 </Steps>
+
+**Not sure where your site runs?** Ask whoever manages it to check, in this order:
+
+1. Whether a CDN answers for the site: Cloudflare, AWS CloudFront, Google Cloud CDN, Fastly or Akamai. If so, connect that one, because it sees every request.
+2. Otherwise, whether the site is hosted on Vercel or Netlify, runs on WordPress, or is on a server whose access log you can read.
+3. On a hosted site builder, whether it lets you export or stream access logs. Some don't, and then nothing can be connected there.
+
+**While you wait**, the tab shows what is done and what to check on your site, until the first verified AI bot comes through. **Upload log** shows the bots in an access log from the last 7 days without waiting.
 
 **Manage** on the card lists your connections with their last request, lets you **Revoke** one, and shows this month's use. Cloud plans store a monthly number of detailed rows; past it, detailed rows pause until the next month and the totals are still counted. Log records from Fastly, Logpush, a Vercel drain, the webhook or an upload have a monthly cap of their own. Only requests to your brand's own domains, or their subdomains, are kept.
 
@@ -279,7 +287,7 @@ Pub/Sub can't send a header of your own. It signs in with a token that carries t
 
 #### WordPress plugin
 
-On a WordPress site without Cloudflare, Vercel, Fastly or Netlify, and without access to its server logs, use the **Ansvisor AI Bots** plugin in [`integrations/wordpress`](https://github.com/ansvisor/ansvisor/tree/main/integrations/wordpress). Choose **Any server (webhook)** in the connection dialog and copy the endpoint and the secret. Install and activate the plugin, then paste both in **Settings › Ansvisor AI bots**. Behind a proxy or CDN, also pick the header that carries the visitor's IP.
+On a WordPress site without Cloudflare, Vercel, Fastly or Netlify, and without access to its server logs, use the **Ansvisor AI Bots** plugin in [`integrations/wordpress`](https://github.com/ansvisor/ansvisor/tree/main/integrations/wordpress). Pick **WordPress** on the **AI bots** tab, or **Any server (webhook)** in the connection dialog, create the connection and copy the endpoint and the secret. Install and activate the plugin, then paste both in **Settings › Ansvisor AI bots**. Behind a proxy or CDN, also pick the header that carries the visitor's IP.
 
 The plugin sends only requests whose user agent names an AI bot, in batches, after the page has been sent, so it doesn't slow the site. Requests served from a page cache or a CDN in front of WordPress never reach the plugin.
 

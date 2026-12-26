@@ -18802,6 +18802,7 @@
       "addAnother": "Nog een manier toevoegen",
       "recommended": "Aanbevolen",
       "create": "Verbinding maken",
+      "showAll": "Alle manieren tonen",
       "notAllowed": "Alleen beheerders en managers kunnen een bron verbinden.",
       "planLimit": "Het AI-botrapport is inbegrepen bij het Growth-abonnement.",
       "lastEvent": "Laatste verzoek {when}",
@@ -18810,6 +18811,16 @@
       "revokeConfirm": "Intrekken: stop met lezen",
       "cancel": "Annuleren",
       "revoked": "Verbinding ingetrokken. De afzender wordt niet meer gelezen.",
+      "replace": {
+        "title": "Nieuwe instellingen: {kind}",
+        "what": "U krijgt een nieuw geheim en nieuwe instellingen om te plakken, en de oude verbinding wordt gesloten.",
+        "warning": "Als uw site de oude instellingen al gebruikt, werken die niet meer: er wordt niets vastgelegd totdat u daar de nieuwe plakt.",
+        "confirm": "Nieuwe instellingen ophalen",
+        "arrived": "Er is net een AI-bot via deze verbinding binnengekomen, dus die werkt. Er is niets gewijzigd.",
+        "gone": "Deze verbinding was al gesloten. Er is niets gewijzigd.",
+        "failed": "Nieuwe instellingen ophalen is niet gelukt. Probeer het opnieuw.",
+        "oldKept": "De nieuwe verbinding staat klaar, maar de oude kon niet worden gesloten. Trek die in onder Beheren."
+      },
       "usage": "Deze maand: {stored} van {cap} gedetailleerde rijen.",
       "usageNoCap": "Deze maand: {stored} gedetailleerde {count, plural, one {rij} other {rijen}}.",
       "paused": "Gedetailleerde rijen gepauzeerd tot {day}, totalen worden nog steeds geteld.",
@@ -18835,6 +18846,18 @@
       "copyLogFilter": "Insluitingsfilter",
       "vercelFormat": "Indeling: JSON. Logbronnen: {sources}.",
       "done": "Klaar",
+      "wordpress": {
+        "name": "WordPress-plugin",
+        "what": "De plugin Ansvisor AI Bots verstuurt alleen verzoeken van AI-bots, nadat elke pagina is verzonden. Pagina's uit een cache of CDN bereiken de plugin niet.",
+        "cost": "De plugin is gratis.",
+        "link": "Plugin ophalen",
+        "secret": "Geheim",
+        "steps": [
+          "Haal de plugin Ansvisor AI Bots van GitHub, voeg die toe aan uw site en activeer de plugin.",
+          "Open in WordPress Instellingen › Ansvisor AI bots en plak het eindpunt en het geheim hieronder.",
+          "Staat uw site achter een proxy of CDN, kies dan de header met het IP-adres van de bezoeker."
+        ]
+      },
       "kinds": {
         "cloudflare_worker": {
           "name": "Cloudflare Worker",
@@ -18973,13 +18996,83 @@
         "search": "Zoekindex",
         "user": "Gebruikersophaling"
       },
-      "connectBody": "Koppel Cloudflare, Vercel of Fastly in 2 minuten, of upload het toegangslogboek van uw server. Alleen geverifieerde bots. Geen invloed op de snelheid van uw site.",
       "lockedBody": "Het AI-botrapport is inbegrepen bij het Growth-abonnement. Alleen geverifieerde bots, vanuit uw eigen Cloudflare-, Vercel-, Fastly- of serverlogs.",
-      "connect": "Koppelen",
       "preview": "Voorbeeld met voorbeeldgegevens",
       "upgrade": "Upgraden",
       "sampleNote": "Voorbeeldgegevens: koppel Cloudflare, Vercel of Fastly, of upload een logbestand om uw eigen gegevens te zien.",
       "waiting": "Wachten op het eerste AI-botverzoek van uw Cloudflare, Vercel, Fastly of log-shipper. Verzoeken verschijnen hier zodra ze binnenkomen.",
+      "setup": {
+        "title": "Wachten op de eerste AI-bot van uw site",
+        "badge": "Nog geen AI-bot",
+        "body": "{kind} · gemaakt op {day}. De verbinding staat klaar in Ansvisor, maar er is nog geen AI-bot via binnengekomen.",
+        "others": "{count, plural, one {Er wacht nog # verbinding.} other {Er wachten nog # verbindingen.}}",
+        "createdTitle": "Verbinding gemaakt",
+        "createdBody": "Klaar in Ansvisor op {day}.",
+        "lost": "Geheim kwijt? Nieuwe instellingen vervangen de oude.",
+        "newSettings": "Nieuwe instellingen",
+        "waitTitle": "Wacht op de eerste AI-bot",
+        "waitBody": "Die verschijnt hier vanzelf. Bij een rustige site kan dat een paar dagen duren.",
+        "uploadHint": "Wilt u niet wachten? Upload een toegangslog van de afgelopen 7 dagen om de AI-bots daarin nu te zien.",
+        "upload": "Log uploaden",
+        "check": {
+          "cloudflare_worker": {
+            "title": "Controleer de Worker in Cloudflare",
+            "body": "Die heeft de code en het geheim uit Ansvisor nodig, en een route voor uw site, zoals example.com/*."
+          },
+          "cloudflare_logpush": {
+            "title": "Controleer de Logpush-taak in Cloudflare",
+            "body": "Die heeft de bestemming, de velden en het filter uit Ansvisor nodig en moet aan staan."
+          },
+          "vercel_drain": {
+            "title": "Controleer de drain in Vercel",
+            "body": "Die heeft het eindpunt en de header uit Ansvisor nodig, het JSON-formaat en het project van uw site."
+          },
+          "fastly_log_stream": {
+            "title": "Controleer de logstream in Fastly",
+            "body": "Die heeft het eindpunt, de header en het logformaat uit Ansvisor nodig, en de serviceversie moet actief zijn."
+          },
+          "netlify_log_drain": {
+            "title": "Controleer de log drain in Netlify",
+            "body": "Die heeft het eindpunt en de header uit Ansvisor nodig, en het JSON-formaat."
+          },
+          "akamai_datastream": {
+            "title": "Controleer de stream in Akamai",
+            "body": "Die heeft het eindpunt, de gebruikersnaam en het wachtwoord uit Ansvisor nodig, plus de vermelde velden, en moet actief zijn."
+          },
+          "cloudfront_firehose": {
+            "title": "Controleer de loglevering in AWS",
+            "body": "De Firehose-stream heeft het eindpunt en de toegangssleutel uit Ansvisor nodig, en uw distributie moet haar logs ernaartoe sturen."
+          },
+          "google_cloud_pubsub": {
+            "title": "Controleer de logexport in Google Cloud",
+            "body": "De sink heeft het filter uit Ansvisor nodig, het push-abonnement het eindpunt en de audience, en logging moet aan staan voor uw load balancer."
+          },
+          "log_webhook": {
+            "title": "Controleer wat uw logs verstuurt",
+            "body": "Uw logverzender of de WordPress-plugin heeft het eindpunt en het geheim uit Ansvisor nodig."
+          }
+        }
+      },
+      "picker": {
+        "title": "Welke AI-bots lezen uw site?",
+        "body": "Kies waar uw site draait. De installatie doet u aan uw kant en vraagt één verbinding.",
+        "unsure": "Ik weet het niet zeker",
+        "unsureBody": "Vraag het aan wie uw site beheert en stuur deze tekst. Sommige websitebouwers delen hun logs niet; in de handleiding staat wat u kunt nagaan.",
+        "messageLabel": "Tekst om te versturen",
+        "message": "Hallo, we willen met Ansvisor zien welke AI-bots onze website lezen. Kunt u mij laten weten waar de site draait (Cloudflare, Vercel, WordPress, AWS CloudFront, Google Cloud, Fastly, Netlify, Akamai of onze eigen server) en of die het toegangslog kan versturen? De installatiehandleiding staat hier: {url}",
+        "guide": "Installatiehandleiding openen",
+        "sites": {
+          "cloudflare": "Cloudflare",
+          "vercel": "Vercel",
+          "wordpress": "WordPress",
+          "cloudfront": "AWS CloudFront",
+          "googleCloud": "Google Cloud",
+          "fastly": "Fastly",
+          "netlify": "Netlify",
+          "akamai": "Akamai",
+          "server": "Mijn eigen server"
+        }
+      },
       "emptyRange": "Geen enkele AI-bot heeft uw site in dit bereik gelezen.",
       "failed": "Kan het AI-botrapport niet laden.",
       "morePages": "{shown} van {count} pagina's · de export bevat ze allemaal",

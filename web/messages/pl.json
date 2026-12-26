@@ -18796,6 +18796,7 @@
       "addAnother": "Dodaj inny sposób",
       "recommended": "Zalecane",
       "create": "Utwórz połączenie",
+      "showAll": "Pokaż wszystkie sposoby",
       "notAllowed": "Tylko administratorzy i menedżerowie mogą podłączyć źródło.",
       "planLimit": "Raport botów AI jest dostępny w planie Growth.",
       "lastEvent": "Ostatnie żądanie {when}",
@@ -18804,6 +18805,16 @@
       "revokeConfirm": "Odwołaj: przestań odczytywać",
       "cancel": "Anuluj",
       "revoked": "Połączenie zostało unieważnione. Dane od tego nadawcy nie są już odczytywane.",
+      "replace": {
+        "title": "Nowe ustawienia: {kind}",
+        "what": "Otrzymasz nowy sekret i nowe ustawienia do wklejenia, a stare połączenie zostanie zamknięte.",
+        "warning": "Jeśli Twoja witryna używa już starych ustawień, przestaną one działać: nic nie zostanie zapisane, dopóki nie wkleisz tam nowych.",
+        "confirm": "Pobierz nowe ustawienia",
+        "arrived": "Przez to połączenie właśnie przeszedł bot AI, więc ono działa. Niczego nie zmieniono.",
+        "gone": "To połączenie było już zamknięte. Niczego nie zmieniono.",
+        "failed": "Nie udało się pobrać nowych ustawień. Spróbuj ponownie.",
+        "oldKept": "Nowe połączenie jest gotowe, ale nie udało się zamknąć starego. Unieważnij je w sekcji Zarządzaj."
+      },
       "usage": "W tym miesiącu: {stored} z {cap} szczegółowych wierszy.",
       "usageNoCap": "W tym miesiącu: {stored} {count, plural, one {szczegółowy wiersz} few {szczegółowe wiersze} many {szczegółowych wierszy} other {szczegółowego wiersza}}.",
       "paused": "Szczegółowe wiersze wstrzymane do {day}, sumy są nadal zliczane.",
@@ -18829,6 +18840,18 @@
       "copyLogFilter": "Filtr uwzględniania",
       "vercelFormat": "Format: JSON. Źródła dzienników: {sources}.",
       "done": "Gotowe",
+      "wordpress": {
+        "name": "Wtyczka WordPress",
+        "what": "Wtyczka Ansvisor AI Bots wysyła tylko żądania botów AI, po wysłaniu każdej strony. Strony z pamięci podręcznej lub CDN do niej nie docierają.",
+        "cost": "Wtyczka jest bezpłatna.",
+        "link": "Pobierz wtyczkę",
+        "secret": "Sekret",
+        "steps": [
+          "Pobierz wtyczkę Ansvisor AI Bots z GitHuba, dodaj ją do witryny i włącz.",
+          "W WordPressie otwórz Ustawienia › Ansvisor AI bots i wklej poniższy punkt końcowy oraz sekret.",
+          "Jeśli witryna działa za proxy lub CDN, wybierz nagłówek z adresem IP odwiedzającego."
+        ]
+      },
       "kinds": {
         "cloudflare_worker": {
           "name": "Cloudflare Worker",
@@ -18967,13 +18990,83 @@
         "search": "Indeks wyszukiwania",
         "user": "Pobrania użytkowników"
       },
-      "connectBody": "Połącz Cloudflare, Vercel lub Fastly w 2 minuty albo prześlij dziennik dostępu ze swojego serwera. Tylko zweryfikowane boty. Bez wpływu na szybkość witryny.",
       "lockedBody": "Raport botów AI jest dostępny w planie Growth. Tylko zweryfikowane boty z Cloudflare, Vercel, Fastly lub dzienników Twojego serwera.",
-      "connect": "Połącz",
       "preview": "Podgląd z przykładowymi danymi",
       "upgrade": "Uaktualnij",
       "sampleNote": "Dane przykładowe: połącz Cloudflare, Vercel lub Fastly albo prześlij plik dziennika, aby zobaczyć swoje dane.",
       "waiting": "Oczekiwanie na pierwsze żądanie bota AI z Cloudflare, Vercel, Fastly lub systemu przesyłania dzienników. Żądania pojawią się tutaj, gdy tylko nadejdą.",
+      "setup": {
+        "title": "Czekamy na pierwszego bota AI z Twojej witryny",
+        "badge": "Jeszcze bez botów AI",
+        "body": "{kind} · utworzono {day}. Połączenie jest gotowe w Ansvisor, ale nie przeszedł przez nie jeszcze żaden bot AI.",
+        "others": "{count, plural, one {Czeka też jeszcze # połączenie.} few {Czekają też jeszcze # połączenia.} many {Czeka też jeszcze # połączeń.} other {Czeka też jeszcze # połączenia.}}",
+        "createdTitle": "Połączenie utworzone",
+        "createdBody": "Gotowe w Ansvisor: {day}.",
+        "lost": "Zgubiony sekret? Nowe ustawienia zastępują stare.",
+        "newSettings": "Pobierz nowe ustawienia",
+        "waitTitle": "Poczekaj na pierwszego bota AI",
+        "waitBody": "Pojawi się tu sam. W mało odwiedzanej witrynie może to potrwać kilka dni.",
+        "uploadHint": "Nie chcesz czekać? Prześlij log dostępu z ostatnich 7 dni, aby od razu zobaczyć jego boty AI.",
+        "upload": "Prześlij log",
+        "check": {
+          "cloudflare_worker": {
+            "title": "Sprawdź Workera w Cloudflare",
+            "body": "Potrzebuje kodu i sekretu z Ansvisor oraz trasy dla Twojej witryny, np. example.com/*."
+          },
+          "cloudflare_logpush": {
+            "title": "Sprawdź zadanie Logpush w Cloudflare",
+            "body": "Potrzebuje miejsca docelowego, pól i filtra z Ansvisor i musi być włączone."
+          },
+          "vercel_drain": {
+            "title": "Sprawdź drain w Vercel",
+            "body": "Potrzebuje punktu końcowego i nagłówka z Ansvisor, formatu JSON i projektu Twojej witryny."
+          },
+          "fastly_log_stream": {
+            "title": "Sprawdź strumień logów w Fastly",
+            "body": "Potrzebuje punktu końcowego, nagłówka i formatu logów z Ansvisor, a wersja usługi musi być aktywna."
+          },
+          "netlify_log_drain": {
+            "title": "Sprawdź log drain w Netlify",
+            "body": "Potrzebuje punktu końcowego i nagłówka z Ansvisor oraz formatu JSON."
+          },
+          "akamai_datastream": {
+            "title": "Sprawdź strumień w Akamai",
+            "body": "Potrzebuje punktu końcowego, nazwy użytkownika i hasła z Ansvisor oraz podanych pól i musi być aktywny."
+          },
+          "cloudfront_firehose": {
+            "title": "Sprawdź dostarczanie logów w AWS",
+            "body": "Strumień Firehose potrzebuje punktu końcowego i klucza dostępu z Ansvisor, a Twoja dystrybucja musi wysyłać do niego logi."
+          },
+          "google_cloud_pubsub": {
+            "title": "Sprawdź eksport logów w Google Cloud",
+            "body": "Ujście potrzebuje filtra z Ansvisor, subskrypcja push punktu końcowego i odbiorców (audience), a w systemie równoważenia obciążenia musi być włączone logowanie."
+          },
+          "log_webhook": {
+            "title": "Sprawdź, co wysyła Twoje logi",
+            "body": "Narzędzie do wysyłania logów lub wtyczka WordPress potrzebuje punktu końcowego i sekretu z Ansvisor."
+          }
+        }
+      },
+      "picker": {
+        "title": "Które boty AI czytają Twoją witrynę?",
+        "body": "Wybierz, gdzie działa Twoja witryna. Konfiguracja odbywa się po Twojej stronie i wymaga jednego połączenia.",
+        "unsure": "Nie mam pewności",
+        "unsureBody": "Zapytaj osobę, która zarządza witryną: wyślij jej ten tekst. Niektóre kreatory stron nie udostępniają logów; przewodnik mówi, co sprawdzić.",
+        "messageLabel": "Tekst do wysłania",
+        "message": "Dzień dobry, chcemy sprawdzić w Ansvisor, które boty AI czytają naszą witrynę. Gdzie działa witryna (Cloudflare, Vercel, WordPress, AWS CloudFront, Google Cloud, Fastly, Netlify, Akamai czy własny serwer) i czy może wysyłać swój log dostępu? Przewodnik konfiguracji jest tutaj: {url}",
+        "guide": "Otwórz przewodnik konfiguracji",
+        "sites": {
+          "cloudflare": "Cloudflare",
+          "vercel": "Vercel",
+          "wordpress": "WordPress",
+          "cloudfront": "AWS CloudFront",
+          "googleCloud": "Google Cloud",
+          "fastly": "Fastly",
+          "netlify": "Netlify",
+          "akamai": "Akamai",
+          "server": "Mój własny serwer"
+        }
+      },
       "emptyRange": "Żaden bot AI nie odwiedził Twojej witryny w tym zakresie.",
       "failed": "Nie udało się załadować raportu botów AI.",
       "morePages": "Wyświetlono {shown} z {count} stron · eksport zawiera wszystkie",
