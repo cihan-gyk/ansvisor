@@ -18169,6 +18169,15 @@
         "address": "ページのアドレス",
         "addresses": "{count, plural, =0 {アドレスはまだありません} other {#件のアドレス}}",
         "tooMany": "一度に追加できるのは{limit}件までです。現在{count}件あります。",
+        "pickFirst": "おまかせで{count}件選ぶ",
+        "pickNone": "ここには選べるページがありません。FAQがあるか、作業中です。",
+        "orderLabel": "並び順について",
+        "orderHint": "FAQがないとわかっているページが先に並びます。その中では、AIに引用されたページ、訪問のあったページ（過去30日間）、Googleに表示されたページ（報告済みの直近28日間）の順です。ボタンは、ここでFAQがあると確認されていない先頭のページにチェックを入れます。質問の提案を依頼するまで、何も始まりません。",
+        "reasons": {
+          "citations": "AIが引用",
+          "visits": "{count, plural, other {訪問#件}}",
+          "views": "{count, plural, other {Google表示#回}}"
+        },
         "typeAuto": "アドレスから判断",
         "added": "{count, plural, =0 {追加されたページはありません} other {#ページを追加しました}}",
         "repeated": "{count, plural, =0 {すでに一覧にあったものはありません。} other {#件は重複しているか、すでに一覧にありました。}}",

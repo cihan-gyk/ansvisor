@@ -33,6 +33,12 @@ export interface FaqPageRow {
   existing: number | null;
   /** The count is old: read again when the page is on screen. */
   recheck?: boolean;
+  /**
+   * What put it where it is in the list, when anything is measured: AI
+   * citations or visits in the last 30 days, or Google's impressions in the
+   * last 28 it reported.
+   */
+  reason?: { kind: 'citations' | 'visits' | 'views'; count: number } | null;
   status: FaqSetStatus | null;
   setId: string | null;
   publishedSetId: string | null;

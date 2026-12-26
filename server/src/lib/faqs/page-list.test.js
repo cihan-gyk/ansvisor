@@ -134,7 +134,16 @@ describe('listPages', () => {
       title: `Grinder ${String(i).padStart(3, '0')}`,
       url: `https://brewline.example/products/grinder-${i}`,
     }));
-    const { db, rows } = faqDb(brewline({ catalog_products: products }));
+    // Some of them measured, so that figures and counts order the list together.
+    const measured = products.filter((_, i) => i % 7 === 0);
+    const signals = measured.map(({ id, title, url }, i) => ({
+      url,
+      citations: i % 2,
+      visits: i,
+      views: 0,
+      product: { id, title, url },
+    }));
+    const { db, rows } = faqDb(brewline({ catalog_products: products, signals }));
     const seen = [];
     for (let offset = 0; offset < 171; offset += 50) {
       const list = await listPages(BRAND, { db, offset, pageSize: 50 });
@@ -150,6 +159,69 @@ describe('listPages', () => {
     }
     expect(seen).toHaveLength(171);
     expect(new Set(seen).size).toBe(171);
+  });
+
+  it('puts the pages with no FAQ first, and each kind by what is measured', async () => {
+    const signal = (path, over) => ({
+      url: `https://www.brewline.example${path}/`,
+      citations: 0,
+      visits: 0,
+      views: 0,
+      product: null,
+      ...over,
+    });
+    const products = ['a', 'b', 'c', 'd', 'e'].map((id) => ({
+      id,
+      brand_id: BRAND,
+      title: `Grinder ${id}`,
+      url: `https://brewline.example/products/${id}`,
+    }));
+    const product = (id) => ({
+      id,
+      title: `Grinder ${id}`,
+      url: products[0].url.slice(0, -1) + id,
+    });
+    const { db } = faqDb(
+      brewline({
+        catalog_products: products,
+        faq_pages: [
+          page('a', '/products/a', { product_id: 'a', existing_count: 0 }),
+          page('b', '/products/b', { product_id: 'b', existing_count: 0 }),
+        ],
+        signals: [
+          signal('/products/d', { citations: 2, visits: 5, product: product('d') }),
+          signal('/products/b', { visits: 30, views: 9, product: product('b') }),
+          signal('/collections/espresso-machines', { views: 1200 }),
+        ],
+      }),
+    );
+    const { rows, total, counts } = await listPages(BRAND, { db });
+    expect(rows.map((r) => [r.name, r.reason])).toEqual([
+      ['b', { kind: 'visits', count: 30 }],
+      ['a', null],
+      ['Grinder d', { kind: 'citations', count: 2 }],
+      ['Espresso machines', { kind: 'views', count: 1200 }],
+      ['Grinder c', null],
+      ['Grinder e', null],
+    ]);
+    expect([total, counts.all, counts.noFaq, counts.unread]).toEqual([6, 6, 2, 4]);
+    // The next page goes on where the first stopped.
+    const paged = await listPages(BRAND, { db, offset: 4, pageSize: 50 });
+    expect(paged.rows.map((r) => r.name)).toEqual(['Grinder c', 'Grinder e']);
+  });
+
+  it('lists the pages as before when the figures can’t be read', async () => {
+    const { db } = faqDb(brewline());
+    const failing = {
+      ...db,
+      rpc: (name, args) =>
+        name === 'faq_page_signals'
+          ? Promise.resolve({ data: null, error: { message: 'timeout' } })
+          : db.rpc(name, args),
+    };
+    const { rows } = await listPages(BRAND, { db: failing });
+    expect(rows).toHaveLength(3);
+    expect(rows.every((r) => r.reason === null)).toBe(true);
   });
 
   it('leaves out a product the catalog no longer has', async () => {

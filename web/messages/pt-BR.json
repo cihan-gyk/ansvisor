@@ -18178,6 +18178,15 @@
         "address": "Endereços das páginas",
         "addresses": "{count, plural, =0 {Nenhum endereço ainda} one {# endereço} other {# endereços}}",
         "tooMany": "Até {limit} por vez. Aqui há {count}.",
+        "pickFirst": "Escolher {count} para mim",
+        "pickNone": "Nenhuma página para escolher aqui: elas têm FAQ ou estão em andamento.",
+        "orderLabel": "Sobre a ordem",
+        "orderHint": "Primeiro vêm as páginas que sabidamente não têm FAQ. Entre elas, as citadas pela IA, depois as visitadas (últimos 30 dias) e depois as exibidas pelo Google (os últimos 28 dias informados). O botão marca as primeiras daqui sem FAQ conhecido. Nada começa até você pedir sugestões de perguntas.",
+        "reasons": {
+          "citations": "Citada pela IA",
+          "visits": "{count, plural, one {# visita} other {# visitas}}",
+          "views": "{count, plural, one {# impressão no Google} other {# impressões no Google}}"
+        },
         "typeAuto": "Pelo endereço",
         "added": "{count, plural, =0 {Nenhuma página adicionada} one {# página adicionada} other {# páginas adicionadas}}",
         "repeated": "{count, plural, =0 {Nenhuma já estava na lista.} one {# estava repetida ou já na lista.} other {# estavam repetidas ou já na lista.}}",

@@ -3,6 +3,7 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { Plus } from 'lucide-react';
+import { toast } from 'sonner';
 import { InfoTip } from '@/components/settings/info-tip';
 import { PAGE_SIZE_OPTIONS, TablePager, usePageSize } from '@/components/table-pager';
 import { Button } from '@/components/ui/button';
@@ -34,6 +35,11 @@ type Picked = Pick<FaqPageRow, 'url' | 'type'>;
 /** A page with a set in the works, or published, is opened, not picked. */
 const pickable = (row: FaqPageRow) => row.status === null || row.status === 'failed';
 
+/** Pages "Pick 10 for me" ticks. */
+const PICK = 10;
+/** The pages it looks through when the ones loaded hold too few. */
+const PICK_FROM = 1000;
+
 const VIEWS: readonly FaqPageView[] = ['all', 'noFaq', ...FAQ_PAGE_TYPES];
 
 /** Step 1: the brand's product, category and service pages, to ask questions for. */
@@ -54,6 +60,7 @@ export function PagesStep({ brandId, canManage, go, onChange }: StepProps) {
   const [picked, setPicked] = useState<Map<string, Picked>>(new Map());
   const [starting, setStarting] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [picking, setPicking] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
 
@@ -107,6 +114,31 @@ export function PagesStep({ brandId, canManage, go, onChange }: StepProps) {
       return next;
     });
   }, []);
+  /** Ticks the first pages of what is filtered that aren't known to have a FAQ. It asks for nothing. */
+  async function pickFirst() {
+    if (!list) return;
+    const first = (rows: FaqPageRow[]) =>
+      rows.filter((r) => pickable(r) && !((read[r.url] ?? r.existing) || 0)).slice(0, PICK);
+    let rows = list.page === 0 ? first(list.rows) : [];
+    if (rows.length < PICK && (list.page > 0 || list.total > list.rows.length)) {
+      setPicking(true);
+      const result = await listFaqPages(brandId, {
+        view,
+        search: query,
+        offset: 0,
+        pageSize: PICK_FROM,
+      });
+      setPicking(false);
+      if (!result.ok) return fail(result);
+      rows = first(result.value.rows);
+    }
+    if (!rows.length) return void toast.info(t('pages.pickNone'));
+    toggle(rows, true);
+    if (list.page > 0) {
+      setPage(0);
+      cardRef.current?.scrollIntoView?.({ block: 'start' });
+    }
+  }
   const openSet = useCallback(
     (row: FaqPageRow) => row.status && row.setId && go(stepOf(row.status), row.setId),
     [go],
@@ -242,6 +274,20 @@ export function PagesStep({ brandId, canManage, go, onChange }: StepProps) {
               </button>
             ))}
           </div>
+          {canManage && (
+            <div className="ms-auto flex shrink-0 items-center gap-1.5">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={!list?.total || full || picking}
+                onClick={() => void pickFirst()}
+              >
+                {picking && <LoadingDots />}
+                {t('pages.pickFirst', { count: PICK })}
+              </Button>
+              <InfoTip label={t('pages.orderLabel')} text={t('pages.orderHint')} />
+            </div>
+          )}
         </div>
         {list === null ? (
           failed ? (
@@ -433,8 +479,16 @@ const PageRow = memo(function PageRow({
       <TypeTile type={row.type} />
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium">{row.name}</p>
-        <p className="truncate text-xs text-muted-foreground" dir="ltr">
-          {pathOf(row.url)}
+        <p className="flex gap-1 text-xs text-muted-foreground">
+          <span className="truncate" dir="ltr">
+            {pathOf(row.url)}
+          </span>
+          {row.reason && (
+            <span className="shrink-0">
+              {'· '}
+              {t(`pages.reasons.${row.reason.kind}`, { count: row.reason.count })}
+            </span>
+          )}
         </p>
       </div>
       <span className="hidden w-20 shrink-0 @2xl:block">

@@ -18124,6 +18124,15 @@
         "address": "页面地址",
         "addresses": "{count, plural, =0 {还没有地址} other {# 个地址}}",
         "tooMany": "一次最多 {limit} 个。这里有 {count} 个。",
+        "pickFirst": "帮我选 {count} 个",
+        "pickNone": "这里没有可选的页面：它们已有 FAQ 或正在处理中。",
+        "orderLabel": "关于排序",
+        "orderHint": "已知没有 FAQ 的页面排在最前。其中先是被 AI 引用的页面，然后是有访问的页面（最近 30 天），再是 Google 展示过的页面（最近报告的 28 天）。该按钮会勾选此处排在最前、尚不确定有 FAQ 的页面。在您请求建议问题之前，不会开始任何操作。",
+        "reasons": {
+          "citations": "被 AI 引用",
+          "visits": "{count, plural, other {# 次访问}}",
+          "views": "{count, plural, other {# 次 Google 展示}}"
+        },
         "typeAuto": "根据地址判断",
         "added": "{count, plural, =0 {没有添加页面} other {已添加 # 个页面}}",
         "repeated": "{count, plural, =0 {没有页面已在列表中。} other {# 个重复或已在列表中。}}",

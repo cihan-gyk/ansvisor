@@ -17559,6 +17559,15 @@
         "address": "Page addresses",
         "addresses": "{count, plural, =0 {No address yet} one {# address} other {# addresses}}",
         "tooMany": "Up to {limit} at a time. There are {count} here.",
+        "pickFirst": "Pick {count} for me",
+        "pickNone": "No page to pick here: they have a FAQ or are in the works.",
+        "orderLabel": "About the order",
+        "orderHint": "Pages known to have no FAQ come first. Within them, pages AI cites, then pages people visit (last 30 days), then pages Google shows (last 28 days it reported). The button ticks the first ones here not known to have a FAQ. Nothing starts until you click Suggest questions.",
+        "reasons": {
+          "citations": "Cited by AI",
+          "visits": "{count, plural, one {# visit} other {# visits}}",
+          "views": "{count, plural, one {# Google view} other {# Google views}}"
+        },
         "typeAuto": "Tell from address",
         "added": "{count, plural, =0 {No page added} one {# page added} other {# pages added}}",
         "repeated": "{count, plural, =0 {None was in the list already.} one {# was a repeat or in the list already.} other {# were repeats or in the list already.}}",
