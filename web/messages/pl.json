@@ -18172,6 +18172,16 @@
         "address": "Adresy stron",
         "addresses": "{count, plural, =0 {Brak adresów} one {# adres} few {# adresy} many {# adresów} other {# adresu}}",
         "tooMany": "Maksymalnie {limit} naraz. Tutaj: {count}.",
+        "pickFirst": "Wybierz {count} za mnie",
+        "pickNone": "Nie ma tu stron do wybrania: mają FAQ albo są w toku.",
+        "orderLabel": "O kolejności",
+        "orderHint": "Najpierw strony, o których wiadomo, że nie mają FAQ. Wśród nich te cytowane przez AI, potem odwiedzane (ostatnie 30 dni), a potem wyświetlane przez Google (ostatnie 28 zgłoszonych dni).",
+        "pickHint": "Przycisk zaznacza pierwsze strony, o których nie wiadomo, by miały FAQ. Nic się nie zacznie, dopóki nie poprosisz o propozycje pytań.",
+        "reasons": {
+          "citations": "Cytowana przez AI",
+          "visits": "{count, plural, one {# wizyta} few {# wizyty} many {# wizyt} other {# wizyty}}",
+          "views": "{count, plural, one {# wyświetlenie w Google} few {# wyświetlenia w Google} many {# wyświetleń w Google} other {# wyświetlenia w Google}}"
+        },
         "typeAuto": "Na podstawie adresu",
         "added": "{count, plural, =0 {Nie dodano żadnej strony} one {Dodano # stronę} few {Dodano # strony} many {Dodano # stron} other {Dodano # strony}}",
         "repeated": "{count, plural, =0 {Żadnej nie było wcześniej na liście.} one {# powtórzyła się lub była już na liście.} few {# powtórzyły się lub były już na liście.} many {# powtórzyło się lub było już na liście.} other {# strony powtórzyło się lub było już na liście.}}",

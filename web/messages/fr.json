@@ -18182,6 +18182,16 @@
         "address": "Adresses des pages",
         "addresses": "{count, plural, =0 {Aucune adresse pour le moment} one {# adresse} other {# adresses}}",
         "tooMany": "Jusqu'à {limit} à la fois. Il y en a {count} ici.",
+        "pickFirst": "En choisir {count} pour moi",
+        "pickNone": "Aucune page à choisir ici : elles ont une FAQ ou sont en cours.",
+        "orderLabel": "À propos de l'ordre",
+        "orderHint": "Les pages dont on sait qu'elles n'ont pas de FAQ viennent d'abord. Parmi elles, celles que l'IA cite, puis celles qui sont visitées (30 derniers jours), puis celles que Google affiche (les 28 derniers jours communiqués).",
+        "pickHint": "Le bouton coche les premières ici sans FAQ connue. Rien ne démarre tant que vous n'avez pas demandé de questions.",
+        "reasons": {
+          "citations": "Citée par l'IA",
+          "visits": "{count, plural, one {# visite} other {# visites}}",
+          "views": "{count, plural, one {# affichage Google} other {# affichages Google}}"
+        },
         "typeAuto": "Selon l'adresse",
         "added": "{count, plural, =0 {Aucune page ajoutée} one {# page ajoutée} other {# pages ajoutées}}",
         "repeated": "{count, plural, =0 {Aucune n'était déjà dans la liste.} one {# était en double ou déjà dans la liste.} other {# étaient en double ou déjà dans la liste.}}",

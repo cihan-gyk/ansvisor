@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 /**
  * An in-memory stand-in for the tables Content › FAQs reads and writes, with
  * the PostgREST calls lib/faqs makes, the parent row embedded as the queries
- * ask, and claim_faq_sets (00709) and faq_catalog_pages (00733). Tests only.
+ * ask, and claim_faq_sets (00709) and faq_catalog_pages (00735). Tests only.
  */
 
 const PARENTS = {
@@ -185,11 +185,13 @@ export function faqDb(seed = {}) {
       const free = rows('catalog_products')
         .filter((c) => c.brand_id === args.p_brand_id && !c.removed_at && c.url)
         .filter((c) => !rows('faq_pages').some((p) => p.product_id === c.id))
+        .filter((c) => !args.p_except.includes(c.id))
         .sort((a, b) => (a.title < b.title ? -1 : 1));
       const hit = free.filter((c) => c.title.toLowerCase().includes(args.p_search.toLowerCase()));
       const shown = hit.slice(args.p_offset, args.p_offset + args.p_limit);
       return { data: { all: free.length, total: hit.length, rows: shown }, error: null };
     }
+    if (name === 'faq_page_signals') return { data: rows('signals'), error: null };
     if (name === 'faq_page_results') return { data: rows('results')[0], error: null };
     if (name === 'start_faq_sets') {
       const sets = rows('faq_sets');

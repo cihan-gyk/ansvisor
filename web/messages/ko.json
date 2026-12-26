@@ -18153,6 +18153,16 @@
         "address": "페이지 주소",
         "addresses": "{count, plural, =0 {아직 주소가 없습니다} other {주소 #개}}",
         "tooMany": "한 번에 최대 {limit}개까지 가능합니다. 지금은 {count}개입니다.",
+        "pickFirst": "알아서 {count}개 선택",
+        "pickNone": "여기에는 선택할 페이지가 없습니다. FAQ가 있거나 작업 중입니다.",
+        "orderLabel": "정렬 순서 안내",
+        "orderHint": "FAQ가 없는 것으로 확인된 페이지가 먼저 나옵니다. 그 안에서는 AI가 인용한 페이지, 방문이 있는 페이지(최근 30일), Google에 노출된 페이지(보고된 최근 28일) 순입니다.",
+        "pickHint": "버튼은 여기서 FAQ가 있다고 확인되지 않은 앞쪽 페이지를 선택합니다. 질문 제안을 요청하기 전에는 아무것도 시작되지 않습니다.",
+        "reasons": {
+          "citations": "AI가 인용함",
+          "visits": "{count, plural, other {방문 #회}}",
+          "views": "{count, plural, other {Google 노출 #회}}"
+        },
         "typeAuto": "주소로 판단",
         "added": "{count, plural, =0 {추가된 페이지가 없습니다} other {페이지 #개를 추가했습니다}}",
         "repeated": "{count, plural, =0 {이미 목록에 있던 페이지는 없습니다.} other {#개는 중복이거나 이미 목록에 있었습니다.}}",

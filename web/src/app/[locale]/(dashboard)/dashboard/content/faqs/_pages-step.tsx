@@ -3,6 +3,7 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { Plus } from 'lucide-react';
+import { toast } from 'sonner';
 import { InfoTip } from '@/components/settings/info-tip';
 import { PAGE_SIZE_OPTIONS, TablePager, usePageSize } from '@/components/table-pager';
 import { Button } from '@/components/ui/button';
@@ -34,7 +35,16 @@ type Picked = Pick<FaqPageRow, 'url' | 'type'>;
 /** A page with a set in the works, or published, is opened, not picked. */
 const pickable = (row: FaqPageRow) => row.status === null || row.status === 'failed';
 
+/** Pages "Pick 10 for me" ticks. */
+const PICK = 10;
+/** The pages it looks through when the ones loaded hold too few. */
+const PICK_FROM = 1000;
+
 const VIEWS: readonly FaqPageView[] = ['all', 'noFaq', ...FAQ_PAGE_TYPES];
+
+/** Names a list: whose pages, which filter and which search. */
+const listKey = (brandId: string, view: FaqPageView, words: string) =>
+  JSON.stringify([brandId, view, words]);
 
 /** Step 1: the brand's product, category and service pages, to ask questions for. */
 export function PagesStep({ brandId, canManage, go, onChange }: StepProps) {
@@ -49,21 +59,31 @@ export function PagesStep({ brandId, canManage, go, onChange }: StepProps) {
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = usePageSize('ansvisor.faqs.pageSize', PAGE_SIZE_OPTIONS[0]);
   const [turn, setTurn] = useState(0);
-  const [list, setList] = useState<(FaqPageList & { page: number }) | null>(null);
+  const [list, setList] = useState<(FaqPageList & { page: number; of: string }) | null>(null);
   const [failed, setFailed] = useState(false);
   const [picked, setPicked] = useState<Map<string, Picked>>(new Map());
   const [starting, setStarting] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [picking, setPicking] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
 
+  /** What the person asked to see; the list is of it once it is loaded (`list.of`). */
+  const words = search.trim();
+  const wanted = listKey(brandId, view, words);
+  const wantedNow = useRef(wanted);
   useEffect(() => {
+    wantedNow.current = wanted;
+  }, [wanted]);
+
+  useEffect(() => {
+    if (words === query) return;
     const timer = setTimeout(() => {
-      setQuery(search.trim());
+      setQuery(words);
       setPage(0);
     }, 300);
     return () => clearTimeout(timer);
-  }, [search]);
+  }, [words, query]);
 
   useEffect(() => {
     let live = true;
@@ -71,7 +91,7 @@ export function PagesStep({ brandId, canManage, go, onChange }: StepProps) {
     void listFaqPages(brandId, { view, search: query, offset, pageSize }).then((result) => {
       if (!live) return;
       setFailed(!result.ok);
-      if (result.ok) setList({ ...result.value, page });
+      if (result.ok) setList({ ...result.value, page, of: listKey(brandId, view, query) });
     });
     return () => {
       live = false;
@@ -107,6 +127,35 @@ export function PagesStep({ brandId, canManage, go, onChange }: StepProps) {
       return next;
     });
   }, []);
+  /** Ticks the first pages of what is filtered that aren't known to have a FAQ. It asks for nothing. */
+  async function pickFirst() {
+    if (!list) return;
+    const first = (rows: FaqPageRow[]) =>
+      rows.filter((r) => pickable(r) && !((read[r.url] ?? r.existing) || 0)).slice(0, PICK);
+    // Right after a filter or a search the list on screen is still the old one.
+    const onScreen = list.of === wanted && list.page === 0;
+    let rows = onScreen ? first(list.rows) : [];
+    if (!onScreen || (rows.length < PICK && list.total > list.rows.length)) {
+      setPicking(true);
+      const result = await listFaqPages(brandId, {
+        view,
+        search: words,
+        offset: 0,
+        pageSize: PICK_FROM,
+      });
+      setPicking(false);
+      // Another filter or search since the click: these aren't its pages.
+      if (wantedNow.current !== wanted) return;
+      if (!result.ok) return fail(result);
+      rows = first(result.value.rows);
+    }
+    if (!rows.length) return void toast.info(t('pages.pickNone'));
+    toggle(rows, true);
+    if (page > 0) {
+      setPage(0);
+      cardRef.current?.scrollIntoView?.({ block: 'start' });
+    }
+  }
   const openSet = useCallback(
     (row: FaqPageRow) => row.status && row.setId && go(stepOf(row.status), row.setId),
     [go],
@@ -199,7 +248,7 @@ export function PagesStep({ brandId, canManage, go, onChange }: StepProps) {
               : t('pages.sitemapMore', { kept: list.sitemap.kept })}
           </p>
         )}
-        <div className="flex items-start gap-2 border-b px-4 py-3">
+        <div className="flex flex-wrap items-start gap-2 border-b px-4 py-3">
           {canManage && (
             <Checkbox
               aria-label={t('pages.selectAll')}
@@ -213,7 +262,7 @@ export function PagesStep({ brandId, canManage, go, onChange }: StepProps) {
           <div
             role="group"
             aria-label={t('pages.filter')}
-            className="flex min-w-0 flex-wrap gap-0.5"
+            className="flex min-w-0 flex-1 basis-72 flex-wrap gap-0.5"
           >
             {VIEWS.map((value) => (
               <button
@@ -241,6 +290,23 @@ export function PagesStep({ brandId, canManage, go, onChange }: StepProps) {
                 )}
               </button>
             ))}
+          </div>
+          <div className="ms-auto flex shrink-0 items-center gap-1.5">
+            {canManage && (
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={!list?.total || full || picking}
+                onClick={() => void pickFirst()}
+              >
+                {picking && <LoadingDots />}
+                {t('pages.pickFirst', { count: PICK })}
+              </Button>
+            )}
+            <InfoTip
+              label={t('pages.orderLabel')}
+              text={[t('pages.orderHint'), ...(canManage ? [t('pages.pickHint')] : [])]}
+            />
           </div>
         </div>
         {list === null ? (
@@ -433,8 +499,16 @@ const PageRow = memo(function PageRow({
       <TypeTile type={row.type} />
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium">{row.name}</p>
-        <p className="truncate text-xs text-muted-foreground" dir="ltr">
-          {pathOf(row.url)}
+        <p className="flex gap-1 text-xs text-muted-foreground">
+          <span className="min-w-0 shrink-[999] truncate" dir="ltr">
+            {pathOf(row.url)}
+          </span>
+          {row.reason && (
+            <span className="min-w-0 truncate">
+              {'· '}
+              {t(`pages.reasons.${row.reason.kind}`, { count: row.reason.count })}
+            </span>
+          )}
         </p>
       </div>
       <span className="hidden w-20 shrink-0 @2xl:block">

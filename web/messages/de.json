@@ -18182,6 +18182,16 @@
         "address": "Seitenadressen",
         "addresses": "{count, plural, =0 {Noch keine Adresse} one {# Adresse} other {# Adressen}}",
         "tooMany": "Höchstens {limit} auf einmal. Hier sind es {count}.",
+        "pickFirst": "{count} für mich auswählen",
+        "pickNone": "Hier gibt es keine Seite zum Auswählen: Sie haben ein FAQ oder sind in Arbeit.",
+        "orderLabel": "Zur Reihenfolge",
+        "orderHint": "Seiten, die bekanntlich kein FAQ haben, stehen zuerst. Darunter zuerst Seiten, die KI zitiert, dann besuchte Seiten (letzte 30 Tage), dann Seiten, die Google anzeigt (die letzten 28 gemeldeten Tage).",
+        "pickHint": "Die Schaltfläche markiert die ersten hier, von denen kein FAQ bekannt ist. Nichts beginnt, bevor Sie auf „Fragen vorschlagen“ klicken.",
+        "reasons": {
+          "citations": "Von KI zitiert",
+          "visits": "{count, plural, one {# Besuch} other {# Besuche}}",
+          "views": "{count, plural, one {# Google-Einblendung} other {# Google-Einblendungen}}"
+        },
         "typeAuto": "Aus der Adresse",
         "added": "{count, plural, =0 {Keine Seite hinzugefügt} one {# Seite hinzugefügt} other {# Seiten hinzugefügt}}",
         "repeated": "{count, plural, =0 {Keine war schon in der Liste.} one {# war doppelt oder schon in der Liste.} other {# waren doppelt oder schon in der Liste.}}",
