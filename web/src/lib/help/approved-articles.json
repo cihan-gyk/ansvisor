@@ -8736,7 +8736,7 @@
         "AI readiness check"
       ],
       "plan": "all",
-      "updated": "2026-12-22",
+      "updated": "2026-12-26",
       "sections": [
         {
           "heading": null,
@@ -8744,7 +8744,7 @@
         },
         {
           "heading": "Start an audit",
-          "text": "The field under the tabs already holds your brand's own address, ready to run, on every tab. Replace it with the page you want to check and click **Run Audit**. Switch brands and it shows that brand's address; a brand without a domain leaves it empty.\n\nYou can audit any page: your own, or a competitor's page to see what it does better. Audits of other sites are listed with your pages but kept out of your site's score."
+          "text": "On the **Pages** tab, the field at the top already holds your brand's own address, ready to run. Replace it with the page you want to check and click **Run Audit**. On **Overview**, **Run Audit** beside the dates takes you there; until your first audit, the field is on **Overview** too. Switch brands and it shows that brand's address; a brand without a domain leaves it empty.\n\nYou can audit any page: your own, or a competitor's page to see what it does better. Audits of other sites are listed with your pages but kept out of your site's score."
         },
         {
           "heading": "While it runs",
@@ -8760,11 +8760,15 @@
         },
         {
           "heading": "Following a bulk audit",
-          "text": "While a bulk audit runs, a bar under **Run Audit**, on every tab, shows **12 of 235 done · about 70 min left**. The time left is worked out from how fast the audits have finished since you opened the page, so it appears once the first one is done and settles as more finish. Audits run a few at a time, so a large batch takes a while.\n\nClick **This batch** to list only the pages in the bulk audit on **Pages**, and **All pages** to go back. When every audit is done the bar says so until you dismiss it."
+          "text": "While a bulk audit runs, a bar at the top of every tab shows **12 of 235 done · about 70 min left**. The time left is worked out from how fast the audits have finished since you opened the page, so it appears once the first one is done and settles as more finish. Audits run a few at a time, so a large batch takes a while.\n\nClick **This batch** to list only the pages in the bulk audit on **Pages**, and **All pages** to go back. When every audit is done the bar says so until you dismiss it."
+        },
+        {
+          "heading": "The Pages list",
+          "text": "The line above the list says how many of your pages it shows, such as **100 of 486 pages**. Under the list, choose 50, 100, 250, 500 or 1,000 rows a page; this browser remembers it. The box at the top left ticks the pages shown, and pages ticked earlier stay ticked when you move to the next ones."
         },
         {
           "heading": "The Pages list during a bulk audit",
-          "text": "While audits run, the **Pages** list updates in place: each page's status changes on its row, and the rows you loaded with **Load more** stay where they are. Your selection stays too, however many pages it holds. A page leaves the selection only when its audit starts, since a page being audited can't be audited again."
+          "text": "While audits run, the **Pages** list updates in place: each page's status changes on its row, and the rows stay where they are. Your selection stays too, however many pages it holds. A page leaves the selection only when its audit starts, since a page being audited can't be audited again."
         },
         {
           "heading": "When an audit can't read the page",
@@ -8841,7 +8845,7 @@
         "pages by status"
       ],
       "plan": "all",
-      "updated": "2026-12-10",
+      "updated": "2026-12-26",
       "sections": [
         {
           "heading": null,
@@ -8849,7 +8853,7 @@
         },
         {
           "heading": "Status line",
-          "text": "The status line under **Run Audit**, on a dark card with the run's news, sums up the last auto-audit: its date, its pages, its critical issues in red, and the next run with how many pages. **View issues →** opens the **Issues** tab, and **View pages** the **Pages** tab. When a run couldn't audit any of its pages, the line says so in red, with **How to let Ansvisor in**, instead of counting zero pages. Once you dismiss a run, the line says when the next auto-audit runs, or that it's off."
+          "text": "The status line at the top of **Overview**, on a dark card with the run's news, sums up the last auto-audit: its date, its pages, its critical issues in red, and the next run with how many pages. **View issues →** opens the **Issues** tab, and **View pages** the **Pages** tab. When a run couldn't audit any of its pages, the line says so in red, with **How to let Ansvisor in**, instead of counting zero pages. Once you dismiss a run, the line says when the next auto-audit runs, or that it's off."
         },
         {
           "heading": "Cards",

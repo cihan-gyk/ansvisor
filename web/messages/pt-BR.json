@@ -11117,6 +11117,8 @@
     "runAudit": "Executar Auditoria",
     "running": "Auditando…",
     "pages": {
+      "count": "{count, plural, one {# página} other {# páginas}}",
+      "shownOf": "{shown, number} de {total, plural, one {# página} other {# páginas}}",
       "title": "Páginas",
       "page": "Página",
       "score": "Pontuação",
@@ -11399,7 +11401,6 @@
       "scoreRange": "Intervalo (±)",
       "failed": "Não foi possível exportar as páginas"
     },
-    "loadMore": "Carregar mais",
     "retry": "Tentar novamente",
     "deleteAudit": "Excluir auditoria",
     "loadFailed": "Não foi possível carregar esta auditoria",

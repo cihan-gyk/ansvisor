@@ -226,8 +226,8 @@ export function AuditPagesTable({
   pages,
   total,
   primaryHost,
-  loadingMore,
-  onLoadMore,
+  loading = false,
+  pager,
   onDeleteRun,
   onWorkStatus,
   selected,
@@ -240,8 +240,10 @@ export function AuditPagesTable({
   pages: AuditedPage[];
   total: number;
   primaryHost: string | null;
-  loadingMore: boolean;
-  onLoadMore: () => void;
+  /** The page's rows are still being read. */
+  loading?: boolean;
+  /** Under the rows: the list's pages and its rows per page. */
+  pager?: ReactNode;
   /** Deleting an earlier audit: admins and managers only, else none. */
   onDeleteRun?: (id: string) => void;
   /** Setting a page's work status: admins and managers only, else it is shown read-only. */
@@ -252,7 +254,7 @@ export function AuditPagesTable({
   /** Beside the title, e.g. Export. */
   headerAction?: ReactNode;
   toolbar?: ReactNode;
-  /** Off inside the Pages tab, whose trigger already names the list. */
+  /** Off inside the Pages tab, whose trigger already names the list: how many rows of all are shown. */
   showTitle?: boolean;
   /** Given while Group by template is on (SA-007): rows grouped under their template. */
   templates?: AuditTemplate[] | null;
@@ -276,14 +278,25 @@ export function AuditPagesTable({
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center gap-2 space-y-0">
-        {showTitle && (
+      <CardHeader className="flex flex-row flex-wrap items-center gap-2 space-y-0">
+        {showTitle ? (
           <>
             <CardTitle className="text-base">{t('pages.title')}</CardTitle>
             <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium tabular-nums text-muted-foreground">
               {formatNumber(total)}
             </span>
           </>
+        ) : (
+          <span
+            data-slot="audit-pages-shown"
+            aria-live="polite"
+            className="flex items-center gap-2 text-sm text-muted-foreground tabular-nums"
+          >
+            {pages.length < total
+              ? t('pages.shownOf', { shown: pages.length, total })
+              : t('pages.count', { count: total })}
+            {loading && <Loader2 aria-hidden className="h-3.5 w-3.5 animate-spin" />}
+          </span>
         )}
         <div className="ms-auto flex items-center gap-2">
           {headerAction}
@@ -466,18 +479,7 @@ export function AuditPagesTable({
             ))}
           </TableBody>
         </Table>
-        {pages.length < total && (
-          <div
-            data-slot="table-count"
-            data-total={total}
-            className="flex justify-center pt-3 text-xs text-muted-foreground"
-          >
-            <Button variant="outline" size="sm" onClick={onLoadMore} disabled={loadingMore}>
-              {loadingMore && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
-              {t('loadMore')}
-            </Button>
-          </div>
-        )}
+        {pager}
       </CardContent>
     </Card>
   );

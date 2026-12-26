@@ -1,4 +1,4 @@
-import { act, type ReactNode } from 'react';
+import { act, type ReactElement, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -77,7 +77,14 @@ const pagesTable = vi.hoisted(() => ({
   props: null as null | {
     pages: { key: string; url: string; workStatus?: string | null }[];
     total: number;
-    onLoadMore: () => void;
+    pager?: ReactElement<{
+      page: number;
+      totalPages: number;
+      start: number;
+      end: number;
+      onPage: (page: number) => void;
+      onPageSize: (size: number) => void;
+    }>;
     onDeleteRun?: (id: string) => void;
     onWorkStatus?: (page: { key: string; url: string }, status: string | null) => void;
     onSelect: (keys: string[], on: boolean) => void;
@@ -271,6 +278,7 @@ beforeEach(() => {
   address.query = '';
   brandState.activeBrandId = 'b1';
   brandState.brands = [ACME];
+  window.localStorage.clear();
   window.history.replaceState(null, '', '/dashboard/audit');
   seenActions.readPageSeen.mockResolvedValue({});
   seenActions.markPageSeen.mockResolvedValue({ ok: true });
@@ -329,6 +337,25 @@ const openTab = (id: string) => act(async () => tab(id)!.click());
 const named = (name: string) =>
   [...container.querySelectorAll('button')].find((b) => b.textContent === name);
 const shown = (testId: string) => container.querySelector(`[data-testid="${testId}"]`) !== null;
+
+/** An audited page, as the Pages list reads it. */
+const auditRow = (key: string) => ({
+  key,
+  host: 'acme.com',
+  path: `/${key}`,
+  url: `https://acme.com/${key}`,
+  auditId: `a-${key}`,
+  score: 0.6,
+  previousScore: null,
+  firstScore: null,
+  firstAuditedAt: null,
+  status: 'good',
+  lastAuditedAt: '2026-11-19T10:00:00Z',
+  trend: [],
+  issues: 2,
+  runs: [],
+  runCount: 1,
+});
 
 describe('SiteAuditPage Run audit', () => {
   it('starts no audit on a read-only workspace: the button and Enter open the upgrade dialog', async () => {
@@ -405,14 +432,30 @@ describe('SiteAuditPage Run audit', () => {
     expect(audits.runAudit).toHaveBeenCalledExactlyOnceWith('b1', 'https://acme.com/pricing');
   });
 
-  it('is on every tab, the page’s main action', async () => {
+  it('is on Pages only once a page is audited; Overview’s button opens it, ready to type in', async () => {
+    audits.getAuditHub.mockResolvedValue(
+      hub({ pages: { pages: [auditRow('one')], total: 1, primaryHost: 'acme.com' } }),
+    );
     await render(false);
-    for (const id of ['overview', 'pages', 'issues']) {
-      await openTab(id);
-      expect(selectedTab()).toBe(id);
-      expect(urlField()).not.toBeNull();
-      expect(runButton()).toBeDefined();
-    }
+    expect(urlField()).toBeNull();
+    await act(async () => runButton().click());
+    expect(selectedTab()).toBe('pages');
+    expect(audits.runAudit).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(urlField());
+
+    await openTab('issues');
+    expect(urlField()).toBeNull();
+    expect(runButton()).toBeUndefined();
+  });
+
+  it('is on Overview too while nothing is audited, with no second button', async () => {
+    await render(false);
+    expect(urlField()).not.toBeNull();
+    expect(
+      [...container.querySelectorAll('button')].filter((b) => b.textContent === 'Run Audit'),
+    ).toHaveLength(1);
+    await openTab('issues');
+    expect(urlField()).toBeNull();
   });
 });
 
@@ -831,19 +874,19 @@ describe('SiteAuditPage Pages tab', () => {
     runCount: 1,
   });
 
-  it('lists the pages with Group by template, Export, Load more, delete and Re-audit, as before', async () => {
+  it('lists the pages with Group by template, Export, delete and Re-audit, and reads the rows the page lacks', async () => {
     audits.getAuditHub.mockResolvedValue(
-      hub({ pages: { pages: [row('one'), row('two')], total: 60, primaryHost: 'acme.com' } }),
+      hub({ pages: { pages: [row('one'), row('two')], total: 3, primaryHost: 'acme.com' } }),
     );
     audits.getAuditPages.mockResolvedValue({
       pages: [row('three')],
-      total: 60,
+      total: 3,
       primaryHost: 'acme.com',
     });
     audits.getAuditTemplates.mockResolvedValue([]);
     await render(false);
     await openTab('pages');
-    expect(pagesTable.props!.total).toBe(60);
+    expect(pagesTable.props!.total).toBe(3);
     expect(pagesTable.props!.onDeleteRun).toBeTypeOf('function');
     expect(shown('export-menu')).toBe(true);
 
@@ -852,14 +895,47 @@ describe('SiteAuditPage Pages tab', () => {
     await act(async () => named('Group by template')!.click());
     expect(audits.getAuditTemplates).toHaveBeenCalledExactlyOnceWith('b1');
 
-    await act(async () => pagesTable.props!.onLoadMore());
-    expect(audits.getAuditPages).toHaveBeenCalledWith('b1', 2, 50, undefined);
+    // The one the first read left is asked for once.
+    expect(audits.getAuditPages).toHaveBeenCalledExactlyOnceWith('b1', 2, 1, undefined);
     expect(pagesTable.props!.pages.map((p) => p.key)).toEqual(['one', 'two', 'three']);
 
     // Re-audit asks first, in the confirm dialog.
     await act(async () => pagesTable.props!.onSelect(['one'], true));
     await act(async () => named('Bulk audit')!.click());
     expect(document.querySelector('[role=dialog]')!.textContent).toContain('Audit 1 page');
+  });
+
+  it('shows the rows a page picked, kept in this browser, and reads the next page when opened', async () => {
+    const many = (from: number, n: number) =>
+      Array.from({ length: n }, (_, i) => row(`p${from + i}`));
+    window.localStorage.setItem('ansvisor.audit.pageSize', '50');
+    audits.getAuditHub.mockResolvedValue(
+      hub({ pages: { pages: many(0, 50), total: 120, primaryHost: 'acme.com' } }),
+    );
+    audits.getAuditPages.mockImplementation(async (_brand, offset, limit) => ({
+      pages: many(offset, Math.min(limit, 120 - offset)),
+      total: 120,
+      primaryHost: 'acme.com',
+    }));
+    await render(false);
+    expect(audits.getAuditHub).toHaveBeenCalledExactlyOnceWith('b1', 50);
+    await openTab('pages');
+    expect(audits.getAuditPages).not.toHaveBeenCalled();
+    const pager = () => pagesTable.props!.pager!.props;
+
+    // Ticks stay on the pages left behind.
+    await act(async () => pagesTable.props!.onSelect(['p0'], true));
+    await act(async () => pager().onPage(1));
+    expect(audits.getAuditPages).toHaveBeenLastCalledWith('b1', 50, 50, undefined);
+    expect(pagesTable.props!.pages.map((p) => p.key)).toEqual(many(50, 50).map((p) => p.key));
+    expect(named('Bulk audit')).toBeDefined();
+    await act(async () => pager().onPage(2));
+    expect(pagesTable.props!.pages).toHaveLength(20);
+
+    await act(async () => pager().onPageSize(100));
+    expect(pager()).toMatchObject({ page: 0, totalPages: 2, start: 0, end: 100 });
+    expect(pagesTable.props!.pages).toHaveLength(100);
+    expect(window.localStorage.getItem('ansvisor.audit.pageSize')).toBe('100');
   });
 
   it('gives other members no delete, and no work status to set', async () => {
@@ -1108,6 +1184,8 @@ describe("what Chat's side panel sees (the owner's plan, step 9)", () => {
   });
 
   it('sends the Pages list by the Site Audit each row opens', async () => {
+    // The two others can't be read: the list isn't asked for them again.
+    audits.getAuditPages.mockResolvedValue({ pages: [], total: 3, primaryHost: 'acme.com' });
     audits.getAuditHub.mockResolvedValue(
       hub({
         pages: {
@@ -1239,13 +1317,13 @@ describe('SiteAuditPage bulk audit progress', () => {
         ['This batch', 'All pages'].includes(b.textContent ?? ''),
       )!;
     await act(async () => toggle().click());
-    expect(audits.getAuditPages).toHaveBeenLastCalledWith('b1', 0, 50, SINCE);
+    expect(audits.getAuditPages).toHaveBeenLastCalledWith('b1', 0, 100, SINCE);
     expect(toggle().textContent).toBe('All pages');
     expect(toggle().getAttribute('aria-pressed')).toBe('true');
     expect(selectedTab()).toBe('pages');
 
     await act(async () => toggle().click());
-    expect(audits.getAuditPages).toHaveBeenLastCalledWith('b1', 0, 50, undefined);
+    expect(audits.getAuditPages).toHaveBeenLastCalledWith('b1', 0, 100, undefined);
     expect(toggle().textContent).toBe('This batch');
   });
 });

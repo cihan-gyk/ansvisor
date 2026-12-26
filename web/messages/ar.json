@@ -11100,6 +11100,8 @@
     "runAudit": "إجراء فحص",
     "running": "جارٍ الفحص…",
     "pages": {
+      "count": "{count, plural, zero {لا صفحات} one {صفحة واحدة} two {صفحتان} few {# صفحات} many {# صفحة} other {# صفحة}}",
+      "shownOf": "{shown, number} من {total, plural, one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}}",
       "title": "الصفحات",
       "page": "الصفحة",
       "score": "الدرجة",
@@ -11382,7 +11384,6 @@
       "scoreRange": "النطاق (±)",
       "failed": "تعذر تصدير الصفحات"
     },
-    "loadMore": "تحميل المزيد",
     "retry": "إعادة المحاولة",
     "deleteAudit": "حذف التدقيق",
     "loadFailed": "تعذر تحميل هذا التدقيق",

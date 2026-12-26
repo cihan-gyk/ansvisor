@@ -11107,6 +11107,8 @@
     "runAudit": "Denetimi Çalıştır",
     "running": "Denetleniyor…",
     "pages": {
+      "count": "{count, plural, one {# sayfa} other {# sayfa}}",
+      "shownOf": "{total, plural, one {# sayfanın} other {# sayfanın}} {shown, number} tanesi",
       "title": "Sayfalar",
       "page": "Sayfa",
       "score": "Puan",
@@ -11389,7 +11391,6 @@
       "scoreRange": "Aralık (±)",
       "failed": "Sayfalar dışa aktarılamadı"
     },
-    "loadMore": "Daha fazla yükle",
     "retry": "Tekrar dene",
     "deleteAudit": "Denetimi sil",
     "loadFailed": "Bu denetim yüklenemedi",

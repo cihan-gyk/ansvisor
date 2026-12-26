@@ -11108,6 +11108,8 @@
     "runAudit": "監査を実行",
     "running": "監査中…",
     "pages": {
+      "count": "{count, plural, other {#ページ}}",
+      "shownOf": "{total, plural, other {#ページ}}中{shown, number}ページ",
       "title": "ページ",
       "page": "ページ",
       "score": "スコア",
@@ -11390,7 +11392,6 @@
       "scoreRange": "範囲 (±)",
       "failed": "ページをエクスポートできませんでした"
     },
-    "loadMore": "さらに読み込む",
     "retry": "再試行",
     "deleteAudit": "監査を削除",
     "loadFailed": "この監査を読み込めませんでした",
