@@ -8,16 +8,7 @@ import { PAGE_SIZE_OPTIONS, TablePager, usePageSize } from '@/components/table-p
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { LoadingDots } from '@/components/ui/loading-dots';
 import { SEGMENT_OFF, SEGMENT_ON } from '@/components/ui/segmented';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -27,15 +18,14 @@ import {
   FAQ_PAGE_TYPES,
   FAQ_SPARES,
   MAX_FAQ_PAGES,
-  addFaqPage,
   listFaqPages,
   suggestFaqs,
   type FaqPageList,
   type FaqPageRow,
-  type FaqPageType,
   type FaqPageView,
 } from '@/lib/content/faqs-client';
 import { cn } from '@/lib/utils';
+import { AddDialog } from './_add-dialog';
 import { StatePill, TypePill, TypeTile, useFaqsFailure } from './_parts';
 import { stepOf, type StepProps } from './_steps';
 import { useLiveCounts } from './_use-live-counts';
@@ -324,19 +314,21 @@ export function PagesStep({ brandId, canManage, go, onChange }: StepProps) {
       </Card>
       {adding && (
         <AddDialog
+          brandId={brandId}
+          site={list?.site ?? null}
           onClose={() => setAdding(false)}
-          onAdd={async (url, kind) => {
-            const result = await addFaqPage(brandId, url, kind);
-            if (!result.ok) return fail(result);
-            setAdding(false);
+          onAdded={(added) => {
             setSearch('');
             setView('all');
             setPage(0);
-            setPicked((now) =>
-              now.size < MAX_FAQ_PAGES
-                ? new Map(now).set(result.value.page.url, result.value.page)
-                : now,
-            );
+            setPicked((now) => {
+              const next = new Map(now);
+              for (const { url, type } of added) {
+                if (next.size >= MAX_FAQ_PAGES) break;
+                next.set(url, { url, type });
+              }
+              return next;
+            });
             setTurn((n) => n + 1);
           }}
         />
@@ -494,74 +486,4 @@ function pathOf(url: string) {
   } catch {
     return url;
   }
-}
-
-function AddDialog({
-  onClose,
-  onAdd,
-}: {
-  onClose: () => void;
-  onAdd: (url: string, type: FaqPageType) => Promise<unknown>;
-}) {
-  const t = useTranslations('content.faqs');
-  const [url, setUrl] = useState('');
-  const [type, setType] = useState<FaqPageType>('product');
-  const [saving, setSaving] = useState(false);
-  return (
-    <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent>
-        <form
-          className="space-y-4"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            setSaving(true);
-            await onAdd(url.trim(), type);
-            setSaving(false);
-          }}
-        >
-          <DialogHeader>
-            <DialogTitle>{t('pages.add')}</DialogTitle>
-            <DialogDescription>{t('pages.addHint')}</DialogDescription>
-          </DialogHeader>
-          <div className="space-y-1.5">
-            <Label htmlFor="faq-page-url">{t('pages.address')}</Label>
-            <Input
-              id="faq-page-url"
-              dir="ltr"
-              value={url}
-              onChange={(e) => setUrl(e.target.value)}
-              maxLength={2048}
-              required
-            />
-          </div>
-          <div role="radiogroup" aria-label={t('pages.filter')} className="flex flex-wrap gap-1">
-            {FAQ_PAGE_TYPES.map((value) => (
-              <button
-                key={value}
-                type="button"
-                role="radio"
-                aria-checked={type === value}
-                onClick={() => setType(value)}
-                className={cn(
-                  'cursor-pointer rounded-md px-3 py-1 text-[13px] font-medium',
-                  type === value ? SEGMENT_ON : SEGMENT_OFF,
-                )}
-              >
-                {t(`types.${value}`)}
-              </button>
-            ))}
-          </div>
-          <DialogFooter>
-            <Button type="button" variant="ghost" onClick={onClose}>
-              {t('cancel')}
-            </Button>
-            <Button type="submit" disabled={!url.trim() || saving}>
-              {saving && <LoadingDots />}
-              {t('add')}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
-  );
 }

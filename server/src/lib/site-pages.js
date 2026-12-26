@@ -11,8 +11,8 @@
  * - the brand's own pages AI answers cite.
  *
  * Up to 500 are kept, pages with AI citations and traffic first. Every
- * address the sitemap lists, up to 5,000, is kept besides in
- * site_sitemap_urls (00581), unread: similar pages and category pages are
+ * address the sitemap lists, up to 5,000 (a longer one gives a share of each
+ * of its files), is kept besides in site_sitemap_urls (00581), unread: similar pages and category pages are
  * matched on them too (sitemapPages). For each,
  * only the title, meta description and first heading are read, and a page is
  * re-read every 30 days. Pages, robots.txt and the sitemaps are asked for
@@ -41,6 +41,10 @@ export const MAX_SITEMAP_URLS = 5000;
 /** Rows written or read in one request: PostgREST answers 1,000 rows at most. */
 const BATCH = 1000;
 const MAX_CHILD_SITEMAPS = 20;
+/** The most of all sitemaps read once MAX_SITEMAP_URLS pages were found. */
+const SITEMAPS_MAX_BYTES = 40 * 1024 * 1024;
+/** The most sitemap pages counted: past it, the sitemap holds "more". */
+const MAX_COUNTED = 100_000;
 const FETCH_TIMEOUT_MS = 10_000;
 const CONCURRENCY = 5;
 const FIELD_MAX = 300;
@@ -355,60 +359,148 @@ const cutShort = (xml) =>
   Buffer.byteLength(xml) >= SITEMAP_MAX_BYTES - 4 &&
   !/<\/(?:[\w.-]+:)?(?:urlset|sitemapindex)>/i.test(xml.slice(-2000));
 
+/** A sitemap's kind, from its address: products_1.xml and products_2.xml are one. */
+const sitemapKind = (url) => url.replace(/\d+/g, '');
+
+/** Files waiting to be read, taken by turns among their kinds. */
+class Turns {
+  #kinds = new Map();
+
+  add(kind, item) {
+    const kept = this.#kinds.get(kind);
+    if (kept) kept.items.push(item);
+    else this.#kinds.set(kind, { items: [item], taken: 0 });
+  }
+
+  /** The next item, of the kind that had the fewest turns, or undefined when none is left. */
+  take() {
+    let next = null;
+    for (const kind of this.#kinds.values()) {
+      if (kind.items.length && (!next || kind.taken < next.taken)) next = kind;
+    }
+    if (!next) return undefined;
+    next.taken += 1;
+    return next.items.shift();
+  }
+}
+
+/**
+ * MAX_SITEMAP_URLS pages out of files that list more: the kinds of file take
+ * turns, and a kind's files take turns in it, so 40 product files don't crowd
+ * out the one that lists the categories. The same files give the same pages.
+ *
+ * @param {{ url: string, pages: Map<string, object> }[]} files
+ */
+function dealPages(files) {
+  const kinds = new Map();
+  for (const file of files) {
+    const kind = sitemapKind(file.url);
+    if (!kinds.has(kind)) kinds.set(kind, []);
+    kinds.get(kind).push(file.pages.entries());
+  }
+  const dealt = new Map();
+  const queues = [...kinds.values()];
+  while (queues.length && dealt.size < MAX_SITEMAP_URLS) {
+    for (let k = 0; k < queues.length && dealt.size < MAX_SITEMAP_URLS; k += 1) {
+      const queue = queues[k];
+      // This kind's next page none has given yet; a file with none left drops out.
+      while (queue.length) {
+        const file = queue.shift();
+        let next = file.next();
+        while (!next.done && dealt.has(next.value[0])) next = file.next();
+        if (next.done) continue;
+        dealt.set(...next.value);
+        queue.push(file);
+        break;
+      }
+      if (!queue.length) queues.splice(k--, 1);
+    }
+  }
+  return [...dealt.values()];
+}
+
 /**
  * Page entries from the site's sitemaps, following one level of sitemap
- * index, MAX_SITEMAP_URLS at most. `more`: they list others, left out here;
- * `listed`: how many they list, known only when every file was read whole.
+ * index, MAX_SITEMAP_URLS at most: in the files' own order when they all fit,
+ * else dealt evenly from the files (dealPages). `more`: they list others, left
+ * out here; `listed`: how many they list, known only when every file was read
+ * whole.
+ *
+ * Past MAX_SITEMAP_URLS pages it reads on, for the kinds of page not seen yet,
+ * within MAX_CHILD_SITEMAPS files and SITEMAPS_MAX_BYTES in all.
  *
  * @param {string} domain
  * @param {{ direct?: typeof fetchDirect, read?: typeof fetchSitemap }} [opts] for tests
  */
 export async function readSitemaps(domain, { direct = fetchDirect, read = fetchSitemap } = {}) {
   const robots = await direct(`https://${domain}/robots.txt`, { kind: 'robots' });
-  let queue = robots.ok ? robotsSitemaps(robots.body) : [];
   const guessed = [`https://${domain}/sitemap.xml`, `https://${domain}/sitemap_index.xml`];
-  if (!queue.length) queue = [...guessed];
+  const declared = robots.ok ? robotsSitemaps(robots.body) : [];
 
-  const urls = [];
-  const seen = new Set();
-  let children = 0;
+  const found = new Set();
+  const roots = new Turns();
+  const children = new Turns();
+  const list = (turns, url) => {
+    if (found.has(url)) return;
+    turns.add(sitemapKind(url), { url, order: found.size });
+    found.add(url);
+  };
+  for (const url of declared.length ? declared : guessed) list(roots, url);
+
+  const files = [];
+  // Every page listed, counted once however many files list it, up to MAX_COUNTED.
+  const all = new Set();
+  let bytes = 0;
+  let reads = 0;
+  let childReads = 0;
   // A declared file left unread says there may be more; one that failed, only
   // that the total isn't known.
   let unread = false;
   let missed = false;
-  while (queue.length && urls.length < MAX_SITEMAP_URLS) {
-    const next = queue.shift();
-    if (seen.has(next)) continue;
-    seen.add(next);
-    const xml = await read(next);
+  for (;;) {
+    const full = all.size >= MAX_SITEMAP_URLS;
+    const stop = full && (reads >= MAX_CHILD_SITEMAPS || bytes >= SITEMAPS_MAX_BYTES);
+    const root = stop ? undefined : roots.take();
+    const next = root ?? (stop || childReads >= MAX_CHILD_SITEMAPS ? undefined : children.take());
+    if (!next) break;
+    if (!root) childReads += 1;
+    reads += 1;
+    const xml = await read(next.url);
     if (!xml) {
-      if (!guessed.includes(next)) missed = true;
+      if (!guessed.includes(next.url)) missed = true;
       continue;
     }
+    bytes += Buffer.byteLength(xml);
     if (cutShort(xml)) unread = true;
     const parsed = parseSitemap(xml);
-    urls.push(...parsed.urls);
-    for (const child of parsed.sitemaps) {
-      if (seen.has(child)) continue;
-      if (children >= MAX_CHILD_SITEMAPS) {
-        unread = true;
-        break;
-      }
-      children += 1;
-      queue.push(child);
+    const pages = new Map();
+    for (const u of parsed.urls) {
+      const page = normalizePageUrl(u.loc, domain);
+      if (!page) continue;
+      if (all.size <= MAX_COUNTED) all.add(page);
+      if (pages.size < MAX_SITEMAP_URLS && !pages.has(page)) pages.set(page, u);
+    }
+    files.push({ ...next, pages });
+    for (const child of parsed.sitemaps) list(children, child);
+  }
+  for (const turns of [roots, children]) {
+    for (let left = turns.take(); left; left = turns.take()) {
+      if (!guessed.includes(left.url)) unread = true;
     }
   }
-  if (queue.some((url) => !seen.has(url) && !guessed.includes(url))) unread = true;
-  // Two files often list the same pages: each counts once.
-  const pages = new Map();
-  for (const u of urls) {
-    const page = normalizePageUrl(u.loc, domain);
-    if (page && !pages.has(page)) pages.set(page, u);
+
+  files.sort((a, b) => a.order - b.order);
+  const more = all.size > MAX_SITEMAP_URLS;
+  const whole = new Map();
+  if (!more) {
+    for (const file of files) {
+      for (const [page, u] of file.pages) if (!whole.has(page)) whole.set(page, u);
+    }
   }
   return {
-    urls: [...pages.values()].slice(0, MAX_SITEMAP_URLS),
-    more: unread || pages.size > MAX_SITEMAP_URLS,
-    listed: unread || missed ? null : pages.size,
+    urls: more ? dealPages(files) : [...whole.values()],
+    more: unread || more,
+    listed: unread || missed || all.size > MAX_COUNTED ? null : all.size,
   };
 }
 

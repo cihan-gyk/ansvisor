@@ -21,6 +21,10 @@ export const PAGE_TYPES = ['product', 'category', 'service'];
 export const PAGE_SIZES = [50, 100, 250, 500, 1000];
 /** Pages read live in one request to count their questions. */
 export const CHECK_SIZE = 25;
+/** The longest address kept. */
+export const MAX_ADDRESS = 2048;
+/** Addresses one pasted list adds, at most. */
+export const ADD_SIZE = 200;
 /** A page's count is read again after this long: its FAQ may have been added since. */
 const RECHECK_MS = 30 * 86_400_000;
 /** How long a brand's inventory is kept in memory: the list is paged through. */
@@ -165,6 +169,18 @@ async function siteName(brandId, db) {
   return main ? normStoredDomain(main.domain) : null;
 }
 
+/** Whether the brand's catalog has products with a page: the list's products are then those. */
+async function sellsProducts(brandId, db) {
+  const { count, error } = await db
+    .from('catalog_products')
+    .select('id', { count: 'exact', head: true })
+    .eq('brand_id', brandId)
+    .is('removed_at', null)
+    .not('url', 'is', null);
+  if (error) throw new Error(`catalog_products count: ${error.message}`);
+  return (count ?? 0) > 0;
+}
+
 /**
  * Where a page stands in the list. A page's first count only ever moves it
  * forward, from 'rest' to 'noFaq', and only pages on screen are counted: the
@@ -197,19 +213,12 @@ export async function listPages(
     db = supabaseAdmin,
   } = {},
 ) {
-  const [tracked, { pages, sitemap }, site, catalog] = await Promise.all([
+  const [tracked, { pages, sitemap }, site, hasCatalog] = await Promise.all([
     trackedPages(brandId, db),
     inventory(brandId, db),
     siteName(brandId, db),
-    db
-      .from('catalog_products')
-      .select('id', { count: 'exact', head: true })
-      .eq('brand_id', brandId)
-      .is('removed_at', null)
-      .not('url', 'is', null),
+    sellsProducts(brandId, db),
   ]);
-  if (catalog.error) throw new Error(`catalog_products count: ${catalog.error.message}`);
-  const hasCatalog = (catalog.count ?? 0) > 0;
   const words = clip(search, 200);
   const known = new Map(tracked.map((p) => [p.url_key, p]));
   const stale = (row) =>
@@ -346,7 +355,12 @@ export function ownPageUrl(value, site) {
  * @param {string} brandId
  * @param {Array<{ url: string, type?: string|null, name?: string|null }>} pages
  */
-export async function ensurePages(
+export async function ensurePages(brandId, pages, opts = {}) {
+  return (await keepPages(brandId, pages, opts)).rows;
+}
+
+/** ensurePages' rows, and `before`: what was known of each, by its row's url_key. */
+async function keepPages(
   brandId,
   pages,
   { userId = null, added = false, db = supabaseAdmin } = {},
@@ -382,6 +396,16 @@ export async function ensurePages(
   const have = new Map((rows.data ?? []).map((r) => [r.url_key, r]));
   const product = new Map((products.data ?? []).map((p) => [urlKey(p.url), p]));
   const listed = new Map(known.pages.map((p) => [p.key, p]));
+  const before = new Map(
+    keys.map((key) => [
+      key,
+      {
+        added: have.get(key)?.added ?? false,
+        sold: product.has(key),
+        type: listed.get(key)?.type ?? null,
+      },
+    ]),
+  );
 
   const missing = keys
     .filter((key) => !have.has(key))
@@ -411,5 +435,45 @@ export async function ensurePages(
     if (error) throw new Error(`faq_pages insert: ${error.message}`);
     for (const row of data ?? []) have.set(row.url_key, row);
   }
-  return keys.map((key) => have.get(key)).filter(Boolean);
+  return { rows: keys.map((key) => have.get(key)).filter(Boolean), before };
+}
+
+/**
+ * A list of addresses a person pasted, added to the pages to pick from. Each
+ * is checked on its own, so one that can't be used doesn't stop the others.
+ *
+ * @param {string} brandId
+ * @param {string[]} urls ADD_SIZE at most (the route checks it)
+ * @param {{ type?: string|null, userId?: string|null, db?: object }} [opts]
+ *   `type`: what they all are; left out, each address tells
+ * @returns {Promise<{ added: number, repeated: number, refused: { url: string, code: string }[], rows: object[] }>}
+ *   `repeated`: named twice, or in the list already (`rows` has these too)
+ */
+export async function addAddresses(
+  brandId,
+  urls,
+  { type = null, userId = null, db = supabaseAdmin } = {},
+) {
+  const site = await brandSite(db, brandId);
+  const own = new Map();
+  const refused = [];
+  for (const value of urls) {
+    try {
+      const url = ownPageUrl(value, site);
+      if (url.length > MAX_ADDRESS) throw new FaqsError(400, 'invalid_url', 'Too long.');
+      if (!own.has(urlKey(url))) own.set(urlKey(url), { url, type });
+    } catch (err) {
+      if (!(err instanceof FaqsError)) throw err;
+      refused.push({ url: value, code: err.code });
+    }
+  }
+  if (!own.size) return { added: 0, repeated: 0, refused, rows: [] };
+  const [{ rows, before }, hasCatalog] = await Promise.all([
+    keepPages(brandId, [...own.values()], { userId, added: true, db }),
+    sellsProducts(brandId, db),
+  ]);
+  const inList = ({ added, sold, type: known }) =>
+    added || sold || (known !== null && !(hasCatalog && known === 'product'));
+  const added = rows.filter((row) => !inList(before.get(row.url_key))).length;
+  return { added, repeated: urls.length - refused.length - added, refused, rows };
 }

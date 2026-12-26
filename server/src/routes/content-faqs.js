@@ -1,10 +1,18 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { assertBrandAccess } from '../lib/access.js';
-import { CHECK_SIZE, FaqsError, PAGE_SIZES, PAGE_TYPES } from '../lib/faqs/page-list.js';
+import {
+  ADD_SIZE,
+  CHECK_SIZE,
+  FaqsError,
+  MAX_ADDRESS,
+  PAGE_SIZES,
+  PAGE_TYPES,
+} from '../lib/faqs/page-list.js';
 import {
   MAX_PAGES,
   addPage,
+  addPages,
   addSpare,
   answerFromFact,
   approveSets,
@@ -45,6 +53,8 @@ import { assertWriter } from './catalog.js';
  *     the pages to pick from, each with where its FAQs stand, and how many
  *     there are of each kind;
  *   - POST /api/content-faqs/pages { brandId, url, type? }: an address added;
+ *   - POST /api/content-faqs/pages/list { brandId, urls, type? }: a pasted list
+ *     of them, each checked on its own;
  *   - POST /api/content-faqs/pages/check { brandId, urls }: how many
  *     questions these pages answer already, read live, no AI;
  *   - GET  /api/content-faqs/status?brandId: how many sets stand at each step;
@@ -105,7 +115,7 @@ const handle = (schema, from, what, run) => async (req, res) => {
 };
 
 const brandId = z.guid();
-const pageUrl = z.string().min(1).max(2048);
+const pageUrl = z.string().min(1).max(MAX_ADDRESS);
 const pageType = z.enum(PAGE_TYPES);
 
 const listQuery = z.object({
@@ -145,6 +155,24 @@ router.post(
     await assertWriter(input.brandId, req.user.id, MAY);
     const page = { url: input.url, type: input.type };
     return { page: await addPage(input.brandId, page, { userId: req.user.id }) };
+  }),
+);
+
+// One too long to be an address is refused on its own, not with the whole list.
+const addListBody = z
+  .object({
+    brandId,
+    urls: z.array(z.string().max(10_000)).min(1).max(ADD_SIZE),
+    type: pageType.optional(),
+  })
+  .strict();
+
+router.post(
+  '/pages/list',
+  contentFaqEditLimiter,
+  handle(addListBody, 'body', 'add pages', async (input, req) => {
+    await assertWriter(input.brandId, req.user.id, MAY);
+    return addPages(input.brandId, input.urls, { type: input.type, userId: req.user.id });
   }),
 );
 

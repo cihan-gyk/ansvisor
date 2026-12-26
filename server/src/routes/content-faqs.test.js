@@ -103,6 +103,21 @@ describe('content faqs routes', () => {
     expect(other).toMatchObject({ status: 400, body: { code: 'other_site' } });
   });
 
+  it('adds a pasted list of 200 at most, for a writer only', async () => {
+    const urls = [`${ONE}-new`, 'https://other.example/p'];
+    const res = await call('POST', '/pages/list', { brandId: BRAND, urls });
+    expect(res).toMatchObject({
+      status: 200,
+      body: { added: 1, repeated: 0, refused: [{ code: 'other_site' }], pages: [{}] },
+    });
+    expect(box.rows('faq_pages')).toMatchObject([{ brand_id: BRAND, added: true }]);
+    const many = Array.from({ length: 201 }, (_, i) => `${ONE}-${i}`);
+    expect((await call('POST', '/pages/list', { brandId: BRAND, urls: many })).status).toBe(400);
+    assertWriter.mockRejectedValue(refused(403));
+    expect((await call('POST', '/pages/list', { brandId: BRAND, urls })).status).toBe(403);
+    expect(box.rows('faq_pages')).toHaveLength(1);
+  });
+
   it('checks the person against the question’s own brand', async () => {
     const set = { id: 's', brand_id: OTHER_BRAND, page_id: 'pg', status: 'review' };
     const id = '00000000-0000-4000-8000-0000000000f1';
