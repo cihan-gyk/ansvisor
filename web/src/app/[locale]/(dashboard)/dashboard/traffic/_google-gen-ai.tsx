@@ -64,11 +64,14 @@ export function GoogleGenAiCard({
   brandId,
   dateWindow,
   canUpload,
+  imageRange,
 }: {
   brandId: string;
   dateWindow: TrafficDateWindow;
   /** Admins and managers upload; others see the numbers. */
   canUpload: boolean;
+  /** The picture's dates, when the tab reads others than the page's range. */
+  imageRange?: string;
 }) {
   const t = useTranslations('traffic.google.genAi');
   const tActions = useTranslations('readOnly.actions');
@@ -310,7 +313,9 @@ export function GoogleGenAiCard({
           </div>
           <div className="flex shrink-0 items-center gap-1.5">
             {uploadButton}
-            {result && result.days.length > 0 && <CardImage card="google-ai-answers" />}
+            {result && result.days.length > 0 && (
+              <CardImage card="google-ai-answers" range={imageRange} />
+            )}
           </div>
         </div>
         {status && (

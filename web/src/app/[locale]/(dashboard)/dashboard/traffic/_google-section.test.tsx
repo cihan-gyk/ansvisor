@@ -34,8 +34,19 @@ vi.mock('./_page-prompts-dialog', () => ({
 }));
 
 // The untracked queries card has its own tests.
-vi.mock('./_untracked-queries', () => ({ UntrackedQueriesCard: () => null }));
-vi.mock('./_google-gen-ai', () => ({ GoogleGenAiCard: () => null }));
+const cardWindows: Record<string, unknown> = {};
+vi.mock('./_untracked-queries', () => ({
+  UntrackedQueriesCard: ({ dateWindow }: { dateWindow: unknown }) => {
+    cardWindows.untracked = dateWindow;
+    return null;
+  },
+}));
+vi.mock('./_google-gen-ai', () => ({
+  GoogleGenAiCard: ({ dateWindow }: { dateWindow: unknown }) => {
+    cardWindows.genAi = dateWindow;
+    return null;
+  },
+}));
 // The viewer: a manager unless a test says otherwise.
 const viewer = vi.hoisted(() => ({ canManage: true }));
 vi.mock('@/hooks/use-user-role', () => ({
@@ -47,7 +58,10 @@ const { GoogleSection } = await import('./_google-section');
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;
 
-const WEEK: TrafficDateWindow = { dateFrom: '2026-10-12T09:00:00.000Z' };
+const MONTH: TrafficDateWindow = {
+  dateFrom: '2026-09-18T00:00:00.000Z',
+  dateTo: '2026-10-17T23:59:59.999Z',
+};
 
 const gsc = (over: Partial<SourceState> = {}): SourceState => ({
   configured: true,
@@ -107,14 +121,18 @@ afterEach(() => {
   container.remove();
 });
 
-async function render(source: SourceState | null = gsc()) {
+async function render(
+  source: SourceState | null = gsc(),
+  dateWindow = MONTH,
+  rangeLabel = 'last 30 days',
+) {
   await act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
         <GoogleSection
           brandId="b1"
-          dateWindow={WEEK}
-          rangeLabel="last 7 days"
+          dateWindow={dateWindow}
+          rangeLabel={rangeLabel}
           source={source}
           domain="acme.example"
           canConnect
@@ -138,7 +156,10 @@ const text = () => container.textContent ?? '';
 describe('GoogleSection', () => {
   it('lists the pages with their rise, their CTR and the days compared', async () => {
     await render();
-    expect(getTrafficGooglePages).toHaveBeenCalledWith('b1', WEEK);
+    expect(getTrafficGooglePages).toHaveBeenCalledWith('b1', MONTH);
+    // The page's own range: nothing to explain.
+    expect(text()).toContain('last 30 days');
+    expect(text()).not.toContain('Showing the last 28 days');
     expect(text()).toContain('Google Search Console');
     expect(text()).toContain('From Google Search Console');
     expect(text()).toContain('data until Oct 17 (Google reports about two days late)');
@@ -152,6 +173,25 @@ describe('GoogleSection', () => {
     ]);
     expect(text()).toContain('at least 100 impressions before');
     expect(text()).not.toContain('of 2 pages');
+  });
+
+  it('reads the last 28 days for a shorter range, and says so and why', async () => {
+    vi.useFakeTimers({ now: new Date('2026-10-19T09:00:00Z'), toFake: ['Date'] });
+    try {
+      await render(gsc(), { dateFrom: '2026-10-18T09:00:00.000Z' }, 'last 24 hours');
+    } finally {
+      vi.useRealTimers();
+    }
+    const month = { dateFrom: '2026-09-22', dateTo: '2026-10-19T23:59:59.999Z' };
+    expect(getTrafficGooglePages).toHaveBeenCalledWith('b1', month);
+    // Every card of the tab reads the same days.
+    expect(cardWindows).toEqual({ untracked: month, genAi: month });
+    const note = container.querySelector('[data-slot="google-widened"]')!;
+    expect(note.textContent).toBe(
+      'Showing the last 28 days' +
+        'Google reports about two days late, so a shorter range would be nearly empty.',
+    );
+    expect(text()).not.toContain('last 24 hours');
   });
 
   it("opens a page's prompt in Positions, or Add prompts for the page", async () => {
@@ -204,6 +244,7 @@ describe('GoogleSection', () => {
       gsc({ connected: false, mapped: false, firstDataAt: null, lastDataAt: null, property: null }),
     );
     expect(getTrafficGooglePages).not.toHaveBeenCalled();
+    expect(text()).not.toContain('Showing the last 28 days');
     expect(text()).toContain('Connect Google Search Console to see this');
     expect(text()).toContain('which pages AI may be taking Google clicks from');
   });

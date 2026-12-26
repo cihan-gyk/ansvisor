@@ -9,6 +9,18 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const rpc = vi.fn();
 let prompts = [];
 const promptReads = [];
+let brand;
+let brandError;
+
+/** The brand's row: its name and domains, and its other names (brand-aliases-read.js). */
+function brandsChain() {
+  const chain = {
+    select: () => chain,
+    eq: () => chain,
+    maybeSingle: async () => ({ data: brand, error: brandError }),
+  };
+  return chain;
+}
 
 function promptsChain() {
   const calls = {};
@@ -28,7 +40,10 @@ function promptsChain() {
 }
 
 vi.mock('../config/supabase.js', () => ({
-  default: { rpc: (...args) => rpc(...args), from: () => promptsChain() },
+  default: {
+    rpc: (...args) => rpc(...args),
+    from: (table) => (table === 'brands' ? brandsChain() : promptsChain()),
+  },
 }));
 
 const { UNTRACKED_QUERY_SCAN, untrackedGoogleQueries } = await import('./untracked-queries.js');
@@ -36,6 +51,12 @@ const { UNTRACKED_QUERY_SCAN, untrackedGoogleQueries } = await import('./untrack
 beforeEach(() => {
   rpc.mockReset();
   promptReads.length = 0;
+  brandError = null;
+  brand = {
+    name: 'Brewline (EU)',
+    aliases: ['Brew Line Coffee'],
+    brand_domains: [{ domain: 'https://www.brewline.example/' }],
+  };
   prompts = [
     { id: 'p1', text: 'Best espresso beans for a home grinder?' },
     { id: 'p2', text: 'Which coffee subscription ships to offices?' },
@@ -104,6 +125,43 @@ describe('untrackedGoogleQueries', () => {
       [1000, 1999],
     ]);
     expect(result).toMatchObject({ count: 0, capped: true, rows: [] });
+  });
+
+  it("leaves out searches that are only the brand's own name, before counting", async () => {
+    const row = (query, clicks) => ({ query, clicks, impressions: clicks * 10 });
+    rpc.mockResolvedValue({
+      data: {
+        last_day: '2026-10-17',
+        since: null,
+        until: '2026-10-17',
+        capped: false,
+        rows: [
+          row('brewline', 90),
+          row('BREWLINE', 80),
+          row('brewline.example', 70),
+          row('brew line coffee', 60),
+          row('brewline grinder price', 50),
+          row('brewlin', 40),
+          row('is brewline any good', 30),
+        ],
+      },
+      error: null,
+    });
+    const result = await untrackedGoogleQueries('b1', { since: null, until: '2026-10-19' });
+    // A longer search that names the brand stays, and so does a misspelling.
+    expect(result.rows.map((r) => r.query)).toEqual([
+      'brewline grinder price',
+      'brewlin',
+      'is brewline any good',
+    ]);
+    expect(result.count).toBe(3);
+  });
+
+  it("throws when the brand can't be read, rather than counting its own name", async () => {
+    brandError = { message: 'no brand' };
+    await expect(
+      untrackedGoogleQueries('b1', { since: null, until: '2026-10-19' }),
+    ).rejects.toThrow('no brand');
   });
 
   it('throws when the read fails', async () => {

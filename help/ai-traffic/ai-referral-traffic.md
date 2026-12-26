@@ -1,10 +1,10 @@
 ---
 title: AI Traffic & Revenue page
 route: /dashboard/traffic
-keywords: [provisional google clicks, search console 24 hours, hubspot deals won, deals on the revenue card, ai traffic and revenue, traffic metric row arrows, card stripe colour, ai referral traffic, ai traffic analytics, ai visits, chatgpt visits, referral trend, ai revenue, revenue from ai, demand from ai]
+keywords: [google search last 28 days, provisional google clicks, search console 24 hours, hubspot deals won, deals on the revenue card, ai traffic and revenue, traffic metric row arrows, card stripe colour, ai referral traffic, ai traffic analytics, ai visits, chatgpt visits, referral trend, ai revenue, revenue from ai, demand from ai]
 synonyms: [traffic from ai, visitors from chatgpt, ai referrals, ai sessions, sales from ai, orders from ai, purchase revenue from ai]
 plan: all
-updated: 2026-12-23
+updated: 2026-12-26
 last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
@@ -28,7 +28,7 @@ The date range and **Export** sit at the right of the tabs. Each tab loads its d
 
 ## Date range and changes
 
-Pick a range: 24h, 7d, 30d, 90d, All or Custom. The page opens on the last 24 hours, then on the range you last picked in this browser, and every tab follows it.
+Pick a range: 24h, 7d, 30d, 90d, All or Custom. The page opens on the last 30 days, then on the range you last picked in this browser. Every tab follows it, except that **Google Search** never shows less than 28 days: Google reports about two days late.
 
 Each figure is compared with the period of the same length just before. Below 30 visits in either period, the change reads **Low sample** instead of a percentage. A platform or page with no visits before reads **new**. All time has no previous period.
 

@@ -163,28 +163,47 @@ describe('SummaryLine', () => {
     expect(text()).not.toContain('previous period');
   });
 
-  it('states the untracked Google queries only with Search Console (AT-009)', async () => {
+  it('states the untracked Google searches only with Search Console (AT-009)', async () => {
     getUntrackedGoogleQueries.mockResolvedValue({ count: 14, capped: false, rows: [] });
     await render({ gscReady: true });
     expect(getUntrackedGoogleQueries).toHaveBeenCalledWith('b1', WEEK);
-    expect(text()).toContain("14 Google queries with clicks aren't tracked as prompts.");
+    expect(text()).toContain("14 Google searches with clicks aren't tracked as prompts.");
 
     // Tracking some from the page counts them again.
     getUntrackedGoogleQueries.mockResolvedValue({ count: 13, capped: false, rows: [] });
     await render({ gscReady: true, queriesRevision: 1 });
     expect(getUntrackedGoogleQueries).toHaveBeenCalledTimes(2);
-    expect(text()).toContain("13 Google queries with clicks aren't tracked as prompts.");
+    expect(text()).toContain("13 Google searches with clicks aren't tracked as prompts.");
 
     getUntrackedGoogleQueries.mockClear();
     await render({ gscReady: false });
     expect(getUntrackedGoogleQueries).not.toHaveBeenCalled();
-    expect(text()).not.toContain('Google queries');
+    expect(text()).not.toContain('Google searches');
+  });
+
+  it("counts the Google Search tab's days when the range is shorter than 28", async () => {
+    getUntrackedGoogleQueries.mockResolvedValue({ count: 3, capped: false, rows: [] });
+    vi.useFakeTimers({ now: new Date('2026-10-18T09:00:00Z'), toFake: ['Date'] });
+    try {
+      await render({ gscReady: true });
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(getUntrackedGoogleQueries).toHaveBeenCalledWith('b1', {
+      dateFrom: '2026-09-21',
+      dateTo: '2026-10-18T23:59:59.999Z',
+    });
+    // The rest of the line keeps the page's range.
+    expect(getTrafficPages).toHaveBeenCalledWith('b1', WEEK);
+    expect(text()).toContain(
+      "3 Google searches with clicks in the last 28 days aren't tracked as prompts.",
+    );
   });
 
   it('says a floor when the server checked only the most clicked queries', async () => {
     getUntrackedGoogleQueries.mockResolvedValue({ count: 1, capped: true, rows: [] });
     await render({ gscReady: true });
-    expect(text()).toContain("1+ Google query with clicks isn't tracked as prompts.");
+    expect(text()).toContain("1+ Google search with clicks isn't tracked as prompts.");
   });
 
   it('waits for Analytics and the summary rather than changing under the reader', async () => {
