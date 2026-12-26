@@ -20,6 +20,7 @@ import {
   gapSourceData,
   getGapSuggestionCandidates,
   isRelevantGapSuggestion,
+  withoutGapKey,
 } from './gap-suggestions.js';
 import {
   allBrandPromptTexts,
