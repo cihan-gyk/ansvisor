@@ -20598,8 +20598,6 @@
         "filter": "キーワードのインポート",
         "badge": "キーワードのインポート",
         "tooltip": "キーワードグループ「{group}」向けに作成: {keywords}。ファイルの{count, plural, other {# 件のキーワード}}を対象にしています。",
-        "menuItem": "自分のキーワード…",
-        "menuHint": "貼り付け・アップロード",
         "emptyButton": "自分のキーワードを使う",
         "stageAuto": "自動",
         "stagePick": "段階を選ぶ",
@@ -20703,8 +20701,6 @@
         "edited": "編集済み"
       },
       "byTopic": {
-        "menuItem": "トピック別…",
-        "menuHint": "トピックを選択",
         "buttonTitle": "トピックを選択して、それぞれ5件、10件、または25件のPromptを取得",
         "emptyButton": "トピック別に生成",
         "title": "トピック別にPromptを生成",
@@ -20811,16 +20807,28 @@
         "waiting": "{names}は連携済みで、初回同期が進行中です。完了すると、そこからの提案が利用できます（通常は数分以内）。"
       },
       "refreshed": "提案を更新しました",
+      "start": {
+        "label": "開始点",
+        "data": "データ",
+        "topics": "トピック",
+        "pages": "ページ",
+        "products": "商品",
+        "keywords": "キーワード",
+        "hint": {
+          "data": "ソースを選択",
+          "topics": "トピックを選択",
+          "pages": "URLを選択",
+          "products": "カタログから選択",
+          "keywords": "貼り付け・アップロード"
+        },
+        "picked": "{count}件選択中"
+      },
       "from": {
         "label": "ソース",
         "all": "すべてのソース",
         "allHint": "AI回答、競合、Search Console、GA、カタログ",
         "catalog": "カタログのみ",
         "catalogHint": "カテゴリと商品から",
-        "picked": "選んだ項目…",
-        "pickedCount": "選んだ項目（{count}）",
-        "pickedHint": "カテゴリまたは商品を選択",
-        "pickedHintPages": "サイトのページを選択",
         "noCatalog": "カタログにはまだ提案を作成できるものがありません。",
         "aboutLabel": "ソースについて",
         "dataHint": "Search Console、Google Analytics、ChatGPT の fan-out、ChatGPT のフォローアップ質問：そのソースだけからのリスト。",
@@ -20830,6 +20838,8 @@
         "fanout": "ChatGPT の fan-out",
         "follow_up": "ChatGPT のフォローアップ",
         "new": "新規",
+        "dataSets": "Ansvisor Prompt Data Sets",
+        "soon": "近日公開",
         "notConnected": "未接続",
         "noneYet": "まだなし",
         "whyNotConnected": {

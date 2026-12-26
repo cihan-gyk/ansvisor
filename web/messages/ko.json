@@ -20580,8 +20580,6 @@
         "filter": "키워드 가져오기",
         "badge": "키워드 가져오기",
         "tooltip": "키워드 그룹 “{group}”용으로 작성됨: {keywords}. 파일의 {count, plural, other {# 개 키워드}}를 포함합니다.",
-        "menuItem": "내 키워드…",
-        "menuHint": "붙여넣기 또는 업로드",
         "emptyButton": "내 키워드 사용",
         "stageAuto": "자동",
         "stagePick": "단계 선택",
@@ -20685,8 +20683,6 @@
         "edited": "수정됨"
       },
       "byTopic": {
-        "menuItem": "토픽별…",
-        "menuHint": "토픽 선택",
         "buttonTitle": "토픽을 선택하고 각 토픽당 5개, 10개 또는 25개의 Prompt를 받으세요",
         "emptyButton": "토픽별 생성",
         "title": "토픽별 Prompt 생성",
@@ -20793,16 +20789,28 @@
         "waiting": "{names}이(가) 연결되었고 첫 동기화가 진행 중입니다. 완료되면 해당 추천을 사용할 수 있으며, 보통 몇 분 안에 끝납니다."
       },
       "refreshed": "추천을 새로 고쳤습니다",
+      "start": {
+        "label": "시작 기준",
+        "data": "데이터",
+        "topics": "토픽",
+        "pages": "페이지",
+        "products": "제품",
+        "keywords": "키워드",
+        "hint": {
+          "data": "소스 선택",
+          "topics": "토픽 선택",
+          "pages": "URL 선택",
+          "products": "카탈로그에서 선택",
+          "keywords": "붙여넣기 또는 업로드"
+        },
+        "picked": "{count}개 선택됨"
+      },
       "from": {
         "label": "소스",
         "all": "모든 소스",
         "allHint": "AI 답변, 경쟁사, Search Console, GA, 카탈로그",
         "catalog": "카탈로그만",
         "catalogHint": "카테고리와 제품에서",
-        "picked": "선택한 항목…",
-        "pickedCount": "선택한 항목 ({count})",
-        "pickedHint": "카테고리나 제품 선택",
-        "pickedHintPages": "사이트 페이지 선택",
         "noCatalog": "카탈로그에 아직 제안을 작성할 항목이 없습니다.",
         "aboutLabel": "소스 정보",
         "dataHint": "Search Console, Google Analytics, ChatGPT fan-out 또는 ChatGPT 후속 질문: 해당 소스에서만 만든 목록입니다.",
@@ -20812,6 +20820,8 @@
         "fanout": "ChatGPT fan-out",
         "follow_up": "ChatGPT 후속 질문",
         "new": "새로움",
+        "dataSets": "Ansvisor Prompt Data Sets",
+        "soon": "출시 예정",
         "notConnected": "연결 안 됨",
         "noneYet": "아직 없음",
         "whyNotConnected": {

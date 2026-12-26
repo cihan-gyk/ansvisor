@@ -20609,8 +20609,6 @@
         "filter": "Keyword-Import",
         "badge": "Keyword-Import",
         "tooltip": "Geschrieben für Ihre Keyword-Gruppe „{group}“: {keywords}. Deckt {count, plural, one {# Keyword} other {# Keywords}} aus Ihrer Datei ab.",
-        "menuItem": "Ihre eigenen Keywords…",
-        "menuHint": "Einfügen oder hochladen",
         "emptyButton": "Meine Keywords verwenden",
         "stageAuto": "Automatisch",
         "stagePick": "Phasen wählen",
@@ -20714,8 +20712,6 @@
         "edited": "Bearbeitet"
       },
       "byTopic": {
-        "menuItem": "Nach Thema…",
-        "menuHint": "Themen wählen",
         "buttonTitle": "Wählen Sie Themen aus und erhalten Sie jeweils 5, 10 oder 25 Prompts",
         "emptyButton": "Nach Thema generieren",
         "title": "Prompts nach Thema generieren",
@@ -20822,16 +20818,28 @@
         "waiting": "{names} ist verbunden, die erste Synchronisierung läuft. Vorschläge daraus sind nach Abschluss verfügbar, meist innerhalb weniger Minuten."
       },
       "refreshed": "Vorschläge aktualisiert",
+      "start": {
+        "label": "Ausgangspunkt",
+        "data": "Daten",
+        "topics": "Themen",
+        "pages": "Seiten",
+        "products": "Produkte",
+        "keywords": "Keywords",
+        "hint": {
+          "data": "Quelle wählen",
+          "topics": "Themen wählen",
+          "pages": "Ihre URLs wählen",
+          "products": "Aus Katalog wählen",
+          "keywords": "Einfügen oder hochladen"
+        },
+        "picked": "{count} ausgewählt"
+      },
       "from": {
         "label": "Quelle",
         "all": "Alle Quellen",
         "allHint": "KI-Antworten, Wettbewerber, Search Console, GA und Katalog",
         "catalog": "Nur Katalog",
         "catalogHint": "Aus Ihren Kategorien und Produkten",
-        "picked": "Ausgewählte…",
-        "pickedCount": "Ausgewählte ({count})",
-        "pickedHint": "Kategorien oder Produkte wählen",
-        "pickedHintPages": "Seiten Ihrer Website wählen",
         "noCatalog": "Ihr Katalog enthält noch nichts, woraus Vorschläge entstehen können.",
         "aboutLabel": "Über die Quellen",
         "dataHint": "Search Console, Google Analytics, ChatGPT-Fan-outs oder ChatGPT-Folgefragen: eine Liste nur aus dieser Quelle.",
@@ -20841,6 +20849,8 @@
         "fanout": "ChatGPT-Fan-outs",
         "follow_up": "ChatGPT-Folgefragen",
         "new": "Neu",
+        "dataSets": "Ansvisor Prompt Data Sets",
+        "soon": "Demnächst",
         "notConnected": "Nicht verbunden",
         "noneYet": "Noch keine",
         "whyNotConnected": {

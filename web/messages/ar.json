@@ -20590,8 +20590,6 @@
         "filter": "استيراد الكلمات المفتاحية",
         "badge": "استيراد الكلمات المفتاحية",
         "tooltip": "كُتب لمجموعة كلماتك المفتاحية «{group}»: {keywords}. يغطي {count, plural, zero {# كلمة مفتاحية} one {كلمة مفتاحية واحدة} two {كلمتان مفتاحيتان} few {# كلمات مفتاحية} many {# كلمة مفتاحية} other {# كلمة مفتاحية}} من ملفك.",
-        "menuItem": "كلماتك المفتاحية…",
-        "menuHint": "الصق أو ارفع",
         "emptyButton": "استخدم كلماتي المفتاحية",
         "stageAuto": "تلقائي",
         "stagePick": "اختر المراحل",
@@ -20695,8 +20693,6 @@
         "edited": "تم التعديل"
       },
       "byTopic": {
-        "menuItem": "حسب الموضوع…",
-        "menuHint": "اختر الموضوعات",
         "buttonTitle": "اختر الموضوعات واحصل على 5 أو 10 أو 25 Prompts لكل منها",
         "emptyButton": "توليد حسب الموضوع",
         "title": "توليد Prompts حسب الموضوع",
@@ -20803,16 +20799,28 @@
         "waiting": "تم ربط {names} والمزامنة الأولى جارية. ستتوفر الاقتراحات منه بعد اكتمالها، عادةً خلال دقائق."
       },
       "refreshed": "تم تحديث الاقتراحات",
+      "start": {
+        "label": "ابدأ من",
+        "data": "البيانات",
+        "topics": "الموضوعات",
+        "pages": "الصفحات",
+        "products": "المنتجات",
+        "keywords": "الكلمات المفتاحية",
+        "hint": {
+          "data": "اختر مصدرًا",
+          "topics": "اختر الموضوعات",
+          "pages": "اختر عناوين URL",
+          "products": "اختر من الكتالوج",
+          "keywords": "الصق أو ارفع"
+        },
+        "picked": "تم اختيار {count}"
+      },
       "from": {
         "label": "المصدر",
         "all": "كل المصادر",
         "allHint": "إجابات الذكاء الاصطناعي والمنافسون وSearch Console وGA والكتالوج",
         "catalog": "الكتالوج فقط",
         "catalogHint": "من فئاتك ومنتجاتك",
-        "picked": "العناصر المختارة…",
-        "pickedCount": "العناصر المختارة ({count})",
-        "pickedHint": "اختر فئات أو منتجات",
-        "pickedHintPages": "اختر صفحات من موقعك",
         "noCatalog": "لا يحتوي كتالوجك بعد على ما يمكن كتابة اقتراحات منه.",
         "aboutLabel": "حول المصادر",
         "dataHint": "Search Console أو Google Analytics أو عمليات fan-out في ChatGPT أو أسئلة ChatGPT التالية: قائمة من هذا المصدر وحده.",
@@ -20822,6 +20830,8 @@
         "fanout": "عمليات fan-out في ChatGPT",
         "follow_up": "أسئلة ChatGPT التالية",
         "new": "جديد",
+        "dataSets": "Ansvisor Prompt Data Sets",
+        "soon": "قريبًا",
         "notConnected": "غير متصل",
         "noneYet": "لا شيء بعد",
         "whyNotConnected": {
