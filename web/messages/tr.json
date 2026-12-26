@@ -20597,8 +20597,6 @@
         "filter": "Anahtar kelime içe aktarma",
         "badge": "Anahtar kelime içe aktarma",
         "tooltip": "“{group}” anahtar kelime grubunuz için yazıldı: {keywords}. Dosyanızdaki {count, plural, one {# anahtar kelimeyi} other {# anahtar kelimeyi}} kapsar.",
-        "menuItem": "Kendi anahtar kelimeleriniz…",
-        "menuHint": "Yapıştırın veya yükleyin",
         "emptyButton": "Anahtar kelimelerimi kullan",
         "stageAuto": "Otomatik",
         "stagePick": "Aşama seç",
@@ -20702,8 +20700,6 @@
         "edited": "Düzenlendi"
       },
       "byTopic": {
-        "menuItem": "Konuya göre…",
-        "menuHint": "Konu seçin",
         "buttonTitle": "Konuları seçin ve her biri için 5, 10 veya 25 Prompt alın",
         "emptyButton": "Konuya göre oluştur",
         "title": "Konuya göre Prompt oluştur",
@@ -20810,16 +20806,28 @@
         "waiting": "{names} bağlandı ve ilk senkronizasyonu sürüyor. Bitince, genellikle birkaç dakika içinde, ondan öneriler gelecek."
       },
       "refreshed": "Öneriler yenilendi",
+      "start": {
+        "label": "Başlangıç noktası",
+        "data": "Veri",
+        "topics": "Konular",
+        "pages": "Sayfalar",
+        "products": "Ürünler",
+        "keywords": "Anahtar kelimeler",
+        "hint": {
+          "data": "Kaynak seçin",
+          "topics": "Konu seçin",
+          "pages": "URL'lerinizi seçin",
+          "products": "Katalogdan seçin",
+          "keywords": "Yapıştırın veya yükleyin"
+        },
+        "picked": "{count} seçildi"
+      },
       "from": {
         "label": "Kaynak",
         "all": "Tüm kaynaklar",
         "allHint": "Yapay zekâ yanıtları, rakipler, Search Console, GA ve katalog",
         "catalog": "Yalnız katalog",
         "catalogHint": "Kategorilerinizden ve ürünlerinizden",
-        "picked": "Seçilenler…",
-        "pickedCount": "Seçilenler ({count})",
-        "pickedHint": "Kategori ya da ürün seçin",
-        "pickedHintPages": "Sitenizden sayfa seçin",
         "noCatalog": "Kataloğunuzda henüz öneri yazılacak bir şey yok.",
         "aboutLabel": "Kaynaklar hakkında",
         "dataHint": "Search Console, Google Analytics, ChatGPT fan-out'ları ya da ChatGPT takip soruları: yalnız o kaynaktan bir liste.",
@@ -20829,6 +20837,8 @@
         "fanout": "ChatGPT fan-out'ları",
         "follow_up": "ChatGPT takip soruları",
         "new": "Yeni",
+        "dataSets": "Ansvisor Prompt Data Sets",
+        "soon": "Yakında",
         "notConnected": "Bağlı değil",
         "noneYet": "Henüz yok",
         "whyNotConnected": {

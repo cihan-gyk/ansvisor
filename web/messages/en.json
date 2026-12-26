@@ -20584,8 +20584,6 @@
         "filter": "Keyword import",
         "badge": "Keyword import",
         "tooltip": "Written for your keyword group “{group}”: {keywords}. Covers {count, plural, one {# keyword} other {# keywords}} from your file.",
-        "menuItem": "Your own keywords…",
-        "menuHint": "Paste or upload",
         "emptyButton": "Use my keywords",
         "stageAuto": "Auto",
         "stagePick": "Pick stages",
@@ -20689,8 +20687,6 @@
         "edited": "Edited"
       },
       "byTopic": {
-        "menuItem": "By topic…",
-        "menuHint": "Pick topics",
         "buttonTitle": "Pick topics and get 5, 10 or 25 prompts for each",
         "emptyButton": "Generate by topic",
         "title": "Generate prompts by topic",
@@ -20797,16 +20793,28 @@
         "waiting": "{names} is connected and its first sync is in progress. Suggestions from it will be available once it finishes, usually within a few minutes."
       },
       "refreshed": "Suggestions refreshed",
+      "start": {
+        "label": "Start from",
+        "data": "Data",
+        "topics": "Topics",
+        "pages": "Pages",
+        "products": "Products",
+        "keywords": "Keywords",
+        "hint": {
+          "data": "Pick a source",
+          "topics": "Pick topics",
+          "pages": "Pick your URLs",
+          "products": "Pick from catalog",
+          "keywords": "Paste or upload"
+        },
+        "picked": "{count} picked"
+      },
       "from": {
         "label": "Source",
         "all": "All sources",
         "allHint": "AI answers, rivals, Search Console, GA and catalog",
         "catalog": "Catalog only",
         "catalogHint": "From your categories and products",
-        "picked": "Picked items…",
-        "pickedCount": "Picked items ({count})",
-        "pickedHint": "Pick categories or products",
-        "pickedHintPages": "Pick pages of your site",
         "noCatalog": "Your catalog has nothing to write suggestions from yet.",
         "aboutLabel": "About sources",
         "dataHint": "Search Console, Google Analytics, ChatGPT fan-outs or ChatGPT follow-ups: a list from that source alone.",
@@ -20816,6 +20824,8 @@
         "fanout": "ChatGPT fan-outs",
         "follow_up": "ChatGPT follow-ups",
         "new": "New",
+        "dataSets": "Ansvisor Prompt Data Sets",
+        "soon": "Soon",
         "notConnected": "Not connected",
         "noneYet": "None yet",
         "whyNotConnected": {

@@ -1049,6 +1049,12 @@ describe('SuggestionsCard — shopping questions from the catalog (ECOM-003)', (
     expect(catalogLine()).toBeNull();
   });
 
+  /** Find New Prompts' first part, in the order shown. */
+  const tiles = () =>
+    [...document.body.querySelectorAll('[data-slot="find-prompts-start"] [role="menuitem"]')].map(
+      (el) => el.textContent,
+    );
+
   it('offers the catalog alone as a source in Find New Prompts, for a store whose catalog was read', async () => {
     actions.refreshPromptSuggestions.mockResolvedValue({ ok: true, suggestions: [fromCatalog] });
     const openMenu = async () =>
@@ -1064,7 +1070,7 @@ describe('SuggestionsCard — shopping questions from the catalog (ECOM-003)', (
     await openMenu();
     const before = document.body.querySelector('[data-slot="find-prompts-source"]')!;
     expect(before.textContent).not.toContain('Catalog only');
-    expect(before.textContent).not.toContain('Picked items…');
+    expect(tiles()).toEqual(['DataPick a source', 'TopicsPick topics', 'KeywordsPaste or upload']);
     await act(async () => root.unmount());
     root = createRoot(container);
 
@@ -1073,7 +1079,12 @@ describe('SuggestionsCard — shopping questions from the catalog (ECOM-003)', (
     const source = document.body.querySelector('[data-slot="find-prompts-source"]')!;
     expect(source.textContent).toContain('All sources');
     expect(source.textContent).toContain('Catalog only');
-    expect(source.textContent).toContain('Picked items…');
+    expect(tiles()).toEqual([
+      'DataPick a source',
+      'TopicsPick topics',
+      'ProductsPick from catalog',
+      'KeywordsPaste or upload',
+    ]);
     await act(async () => item('[data-source="catalog"]').click());
     // Picking where from leaves the menu open, for the stage.
     await findFor('balanced');
@@ -1107,7 +1118,28 @@ describe('SuggestionsCard — shopping questions from the catalog (ECOM-003)', (
     const source = document.body.querySelector('[data-slot="find-prompts-source"]')!;
     expect(source.textContent).toContain('All sources');
     expect(source.textContent).not.toContain('Catalog only');
-    expect(source.textContent).toContain('Picked items…');
+    expect(tiles()).toEqual([
+      'DataPick a source',
+      'TopicsPick topics',
+      'PagesPick your URLs',
+      'KeywordsPaste or upload',
+    ]);
+    // The data sets are shown as coming, not to be picked.
+    const soon = source.querySelector('[data-source="data_sets"]')!;
+    expect(soon.textContent).toBe('Ansvisor Prompt Data SetsSoon');
+    expect(soon.getAttribute('aria-disabled')).toBe('true');
+    // Data is where the menu starts, and picking it leaves the menu open.
+    const data = document.body.querySelector<HTMLElement>('[data-action="suggestions.startData"]')!;
+    expect(data.getAttribute('aria-current')).toBe('true');
+    await act(async () => data.click());
+    expect(tiles()).toHaveLength(4);
+    // Pages opens the window to pick them in.
+    await act(async () =>
+      document.body.querySelector<HTMLElement>('[data-action="suggestions.openPicks"]')!.click(),
+    );
+    expect(document.querySelector('[data-slot="suggestion-picks"]')?.textContent).toContain(
+      'Pages (0)',
+    );
   });
 
   it('offers each data source with its count, and why one is off behind its (i)', async () => {
@@ -1688,7 +1720,7 @@ describe('SuggestionsCard — editing before adding', () => {
     await render(2);
     expect(button('By topic')).toBeUndefined();
     await act(async () => button('Find New Prompts')!.click());
-    expect(topicRow()!.textContent).toBe('By topic…Pick topics');
+    expect(topicRow()!.textContent).toBe('TopicsPick topics');
     await act(async () => topicRow()!.click());
     expect(document.body.querySelector('[data-slot="find-prompts-stage"]')).toBeNull();
     expect(document.querySelector('[role="dialog"]')?.textContent).toContain(
@@ -1958,13 +1990,13 @@ describe('SuggestionsCard — your own keywords (00731)', () => {
     expect(entries()).toHaveLength(0);
     await openMenu();
     const [row] = entries();
-    expect(row.textContent).toContain('Your own keywords…');
+    expect(row.textContent).toContain('Keywords');
     expect(row.textContent).toContain('Paste or upload');
-    // Last, with By topic, after the part that starts a search.
-    const topic = row.previousElementSibling!;
-    expect(topic.getAttribute('data-action')).toBe('suggestions.openByTopic');
-    expect(topic.previousElementSibling?.getAttribute('data-slot')).toBe('dropdown-menu-separator');
-    expect(row.nextElementSibling).toBeNull();
+    // In the menu's first part, before the one that starts a search.
+    const start = row.closest('[data-slot="find-prompts-start"]')!;
+    expect(start).toBe(
+      document.body.querySelector('[data-slot="find-prompts-menu"]')!.firstElementChild,
+    );
     await act(async () => row.click());
     expect(shown()).toBe('new list');
     expect(document.body.querySelector('[data-action="suggestions.startFind"]')).toBeNull();

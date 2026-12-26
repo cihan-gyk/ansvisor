@@ -24,9 +24,9 @@ import {
   MessageCircleQuestion,
   Tags,
   ChevronDown,
-  ListChecks,
   Check,
   Layers,
+  Library,
   FileUp,
   ScanSearch,
   type LucideIcon,
@@ -128,6 +128,7 @@ import type { ExportTable } from '@/components/google-sheets-export';
 import { BusinessHubTopicsDialog } from './_business-hub-topics-dialog';
 import { GenerateByTopic } from './_topic-prompts';
 import { FindStage } from './_find-stage';
+import { FindStart } from './_find-start';
 import { KeywordImportCard, KeywordImportDialog } from './_keyword-import';
 import { KeywordImportReview } from './_keyword-import-review';
 import { SuggestionRow } from './_suggestion-row';
@@ -837,9 +838,6 @@ export function SuggestionsCard({
     ...(catalogReady ? [`${t('from.catalog')}: ${t('from.catalogHint')}.`] : []),
     t('from.dataHint'),
     t('from.gscAbout'),
-    ...(pickTabs.length > 0
-      ? [`${t('from.picked')} ${catalogReady ? t('from.pickedHint') : t('from.pickedHintPages')}.`]
-      : []),
   ];
   const catalogLine =
     sourceStates?.catalog?.sellsOnline && sourceStates.catalog.synced && suggestions.length > 0
@@ -1150,9 +1148,9 @@ export function SuggestionsCard({
                 {canManage && !isLocked && (
                   // Find New Prompts (owner, 11 Dec 2026): a click asks how many
                   // prompts, where from and which ones, Mixed first (a third of
-                  // each stage, each suggestion tagged with its stage). By topic
-                  // and the person's own keywords open their windows from here too
-                  // (owner, 2026-12-26).
+                  // each stage, each suggestion tagged with its stage). Topics,
+                  // pages or products and the person's own keywords open their
+                  // windows from its top (owner, 2026-12-27).
                   <DropdownMenu onOpenChange={(open) => open && readSourceCounts()}>
                     <DropdownMenuTrigger
                       disabled={refreshing}
@@ -1174,6 +1172,20 @@ export function SuggestionsCard({
                       <ChevronDown className="h-3.5 w-3.5 opacity-70" />
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-96" data-slot="find-prompts-menu">
+                      <FindStart
+                        picks={catalogReady ? 'products' : pickTabs.length > 0 ? 'pages' : null}
+                        picked={listSource === 'picked'}
+                        pickedCount={pickedCount}
+                        onData={() => setListSource((prev) => (prev === 'picked' ? 'all' : prev))}
+                        onTopics={guard(() => setByTopicOpen(true), {
+                          action: tActions('generatePrompts'),
+                        })}
+                        onPicks={guard(() => setPicking(true), {
+                          action: tActions('suggestPrompts'),
+                        })}
+                        onKeywords={() => openKeywords(null)}
+                      />
+                      <DropdownMenuSeparator />
                       <div className="flex items-center gap-2 px-2 py-1.5 text-xs">
                         <span id="find-prompts-count" className="font-medium text-muted-foreground">
                           {t('count.label')}
@@ -1305,23 +1317,22 @@ export function SuggestionsCard({
                             </DropdownMenuItem>
                           );
                         })}
-                        {pickTabs.length > 0 && (
-                          <DropdownMenuItem
-                            data-source="picked"
-                            className="py-1.5"
-                            onClick={guard(() => setPicking(true), {
-                              action: tActions('suggestPrompts'),
-                            })}
-                          >
-                            <ListChecks className="h-3.5 w-3.5" />
-                            <span className="min-w-0 flex-1 truncate text-[13px] font-medium">
-                              {listSource === 'picked' && pickedCount > 0
-                                ? t('from.pickedCount', { count: pickedCount })
-                                : t('from.picked')}
+                        {/* Next (owner, 2026-12-27): shown already, not to be picked. */}
+                        <div
+                          data-source="data_sets"
+                          aria-disabled="true"
+                          className="flex items-center gap-1.5 rounded-md px-1.5 py-1.5 text-sm"
+                        >
+                          <span className="flex min-w-0 flex-1 items-center gap-1.5 opacity-60">
+                            <Library className="h-3.5 w-3.5" />
+                            <span className="truncate text-[13px] font-medium">
+                              {t('from.dataSets')}
                             </span>
-                            {listSource === 'picked' && <Check className="h-3.5 w-3.5" />}
-                          </DropdownMenuItem>
-                        )}
+                          </span>
+                          <Badge variant="outline" className="h-4 px-1.5 text-[11px]">
+                            {t('from.soon')}
+                          </Badge>
+                        </div>
                       </DropdownMenuGroup>
                       <DropdownMenuSeparator />
                       {listSource === 'fanout' ? (
@@ -1368,38 +1379,6 @@ export function SuggestionsCard({
                           })}
                         />
                       )}
-                      <DropdownMenuSeparator />
-                      {/* These two open a window of their own, so they come after the
-                          part that starts a search: its count and stage aren't theirs
-                          (owner, 2026-12-26). */}
-                      <DropdownMenuItem
-                        data-action="suggestions.openByTopic"
-                        className="py-1.5"
-                        onClick={guard(() => setByTopicOpen(true), {
-                          action: tActions('generatePrompts'),
-                        })}
-                      >
-                        <Tags className="h-3.5 w-3.5" />
-                        <span className="min-w-0 flex-1 truncate text-[13px] font-medium">
-                          {t('byTopic.menuItem')}
-                        </span>
-                        <span className="ms-auto whitespace-nowrap ps-2 text-xs text-muted-foreground">
-                          {t('byTopic.menuHint')}
-                        </span>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        data-action="suggestions.openKeywords"
-                        className="py-1.5"
-                        onClick={() => openKeywords(null)}
-                      >
-                        <FileUp className="h-3.5 w-3.5" />
-                        <span className="min-w-0 flex-1 truncate text-[13px] font-medium">
-                          {t('keywordImport.menuItem')}
-                        </span>
-                        <span className="ms-auto whitespace-nowrap ps-2 text-xs text-muted-foreground">
-                          {t('keywordImport.menuHint')}
-                        </span>
-                      </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 )}

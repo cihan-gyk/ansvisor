@@ -20605,8 +20605,6 @@
         "filter": "Zoekwoordenimport",
         "badge": "Zoekwoordenimport",
         "tooltip": "Geschreven voor je zoekwoordgroep „{group}”: {keywords}. Dekt {count, plural, one {# zoekwoord} other {# zoekwoorden}} uit je bestand.",
-        "menuItem": "Uw eigen zoekwoorden…",
-        "menuHint": "Plakken of uploaden",
         "emptyButton": "Mijn zoekwoorden gebruiken",
         "stageAuto": "Automatisch",
         "stagePick": "Fases kiezen",
@@ -20710,8 +20708,6 @@
         "edited": "Bewerkt"
       },
       "byTopic": {
-        "menuItem": "Op onderwerp…",
-        "menuHint": "Onderwerpen kiezen",
         "buttonTitle": "Kies onderwerpen en ontvang voor elk 5, 10 of 25 prompts",
         "emptyButton": "Genereren op onderwerp",
         "title": "Prompts genereren op onderwerp",
@@ -20818,16 +20814,28 @@
         "waiting": "{names} is gekoppeld en de eerste synchronisatie loopt. Suggesties ervan zijn beschikbaar zodra die klaar is, meestal binnen enkele minuten."
       },
       "refreshed": "Suggesties vernieuwd",
+      "start": {
+        "label": "Beginnen met",
+        "data": "Gegevens",
+        "topics": "Onderwerpen",
+        "pages": "Pagina's",
+        "products": "Producten",
+        "keywords": "Zoekwoorden",
+        "hint": {
+          "data": "Bron kiezen",
+          "topics": "Onderwerpen kiezen",
+          "pages": "Uw URL's kiezen",
+          "products": "Uit catalogus kiezen",
+          "keywords": "Plakken of uploaden"
+        },
+        "picked": "{count} gekozen"
+      },
       "from": {
         "label": "Bron",
         "all": "Alle bronnen",
         "allHint": "AI-antwoorden, concurrenten, Search Console, GA en catalogus",
         "catalog": "Alleen catalogus",
         "catalogHint": "Uit je categorieën en producten",
-        "picked": "Gekozen items…",
-        "pickedCount": "Gekozen items ({count})",
-        "pickedHint": "Kies categorieën of producten",
-        "pickedHintPages": "Kies pagina's van je site",
         "noCatalog": "Je catalogus heeft nog niets om suggesties uit te schrijven.",
         "aboutLabel": "Over bronnen",
         "dataHint": "Search Console, Google Analytics, ChatGPT-fan-outs of ChatGPT-vervolgvragen: een lijst uit alleen die bron.",
@@ -20837,6 +20845,8 @@
         "fanout": "ChatGPT-fan-outs",
         "follow_up": "ChatGPT-vervolgvragen",
         "new": "Nieuw",
+        "dataSets": "Ansvisor Prompt Data Sets",
+        "soon": "Binnenkort",
         "notConnected": "Niet verbonden",
         "noneYet": "Nog geen",
         "whyNotConnected": {

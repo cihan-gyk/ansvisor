@@ -20607,8 +20607,6 @@
         "filter": "Importação de palavras-chave",
         "badge": "Importação de palavras-chave",
         "tooltip": "Escrito para o seu grupo de palavras-chave “{group}”: {keywords}. Abrange {count, plural, one {# palavra-chave} other {# palavras-chave}} do seu arquivo.",
-        "menuItem": "Suas próprias palavras-chave…",
-        "menuHint": "Colar ou enviar",
         "emptyButton": "Usar minhas palavras-chave",
         "stageAuto": "Automático",
         "stagePick": "Escolher etapas",
@@ -20712,8 +20710,6 @@
         "edited": "Editado"
       },
       "byTopic": {
-        "menuItem": "Por tópico…",
-        "menuHint": "Escolher tópicos",
         "buttonTitle": "Escolha tópicos e receba 5, 10 ou 25 prompts para cada",
         "emptyButton": "Gerar por tópico",
         "title": "Gerar prompts por tópico",
@@ -20820,16 +20816,28 @@
         "waiting": "{names} está conectado e a primeira sincronização está em andamento. As sugestões dele ficam disponíveis ao terminar, em geral em poucos minutos."
       },
       "refreshed": "Sugestões atualizadas",
+      "start": {
+        "label": "Começar por",
+        "data": "Dados",
+        "topics": "Tópicos",
+        "pages": "Páginas",
+        "products": "Produtos",
+        "keywords": "Palavras-chave",
+        "hint": {
+          "data": "Escolher uma fonte",
+          "topics": "Escolher tópicos",
+          "pages": "Escolher suas URLs",
+          "products": "Escolher do catálogo",
+          "keywords": "Colar ou enviar"
+        },
+        "picked": "Selecionados: {count}"
+      },
       "from": {
         "label": "Fonte",
         "all": "Todas as fontes",
         "allHint": "Respostas de IA, concorrentes, Search Console, GA e catálogo",
         "catalog": "Só catálogo",
         "catalogHint": "Das suas categorias e produtos",
-        "picked": "Itens escolhidos…",
-        "pickedCount": "Itens escolhidos ({count})",
-        "pickedHint": "Escolha categorias ou produtos",
-        "pickedHintPages": "Escolha páginas do seu site",
         "noCatalog": "Seu catálogo ainda não tem nada para escrever sugestões.",
         "aboutLabel": "Sobre as fontes",
         "dataHint": "Search Console, Google Analytics, fan-outs do ChatGPT ou perguntas de acompanhamento do ChatGPT: uma lista só dessa fonte.",
@@ -20839,6 +20847,8 @@
         "fanout": "Fan-outs do ChatGPT",
         "follow_up": "Acompanhamentos do ChatGPT",
         "new": "Novo",
+        "dataSets": "Ansvisor Prompt Data Sets",
+        "soon": "Em breve",
         "notConnected": "Não conectado",
         "noneYet": "Nenhum ainda",
         "whyNotConnected": {

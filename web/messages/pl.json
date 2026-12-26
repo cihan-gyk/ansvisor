@@ -20599,8 +20599,6 @@
         "filter": "Import słów kluczowych",
         "badge": "Import słów kluczowych",
         "tooltip": "Napisane dla Twojej grupy słów kluczowych „{group}”: {keywords}. Obejmuje {count, plural, one {# słowo kluczowe} few {# słowa kluczowe} many {# słów kluczowych} other {# słowa kluczowe}} z Twojego pliku.",
-        "menuItem": "Twoje słowa kluczowe…",
-        "menuHint": "Wklej lub prześlij",
         "emptyButton": "Użyj moich słów kluczowych",
         "stageAuto": "Auto",
         "stagePick": "Wybierz etapy",
@@ -20704,8 +20702,6 @@
         "edited": "Edytowano"
       },
       "byTopic": {
-        "menuItem": "Według tematów…",
-        "menuHint": "Wybierz tematy",
         "buttonTitle": "Wybierz tematy i otrzymaj po 5, 10 lub 25 promptów dla każdego",
         "emptyButton": "Generuj według tematów",
         "title": "Generuj prompty według tematów",
@@ -20812,16 +20808,28 @@
         "waiting": "{names} jest połączone, a pierwsza synchronizacja trwa. Sugestie z niego będą dostępne po jej zakończeniu, zwykle w ciągu kilku minut."
       },
       "refreshed": "Sugestie odświeżone",
+      "start": {
+        "label": "Zacznij od",
+        "data": "Dane",
+        "topics": "Tematy",
+        "pages": "Strony",
+        "products": "Produkty",
+        "keywords": "Słowa kluczowe",
+        "hint": {
+          "data": "Wybierz źródło",
+          "topics": "Wybierz tematy",
+          "pages": "Wybierz swoje URL-e",
+          "products": "Wybierz z katalogu",
+          "keywords": "Wklej lub prześlij"
+        },
+        "picked": "Wybrano: {count}"
+      },
       "from": {
         "label": "Źródło",
         "all": "Wszystkie źródła",
         "allHint": "Odpowiedzi AI, konkurenci, Search Console, GA i katalog",
         "catalog": "Tylko katalog",
         "catalogHint": "Z Twoich kategorii i produktów",
-        "picked": "Wybrane elementy…",
-        "pickedCount": "Wybrane elementy ({count})",
-        "pickedHint": "Wybierz kategorie lub produkty",
-        "pickedHintPages": "Wybierz strony swojej witryny",
         "noCatalog": "Twój katalog nie ma jeszcze z czego pisać sugestii.",
         "aboutLabel": "O źródłach",
         "dataHint": "Search Console, Google Analytics, fan-outy ChatGPT lub pytania uzupełniające ChatGPT: lista tylko z tego źródła.",
@@ -20831,6 +20839,8 @@
         "fanout": "Fan-outy ChatGPT",
         "follow_up": "Pytania uzupełniające ChatGPT",
         "new": "Nowe",
+        "dataSets": "Ansvisor Prompt Data Sets",
+        "soon": "Wkrótce",
         "notConnected": "Niepołączone",
         "noneYet": "Jeszcze brak",
         "whyNotConnected": {
