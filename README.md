@@ -7,7 +7,7 @@
 
 <h1>Ansvisor<br /><sub>Open-source AI search visibility (AEO &amp; GEO) platform</sub></h1>
 
-See where ChatGPT, Gemini, Google AI Overviews and 10 more AI assistants name you or your rivals, then win more of those answers.
+See where ChatGPT, Gemini, Google AI Overviews and 10 more AI assistants name you or your rivals, then&nbsp;win&nbsp;more&nbsp;of&nbsp;those&nbsp;answers.
 
 <a href="https://app.ansvisor.com/sign-up"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/hero/start-free-dark.svg" /><img src=".github/assets/readme/hero/start-free-light.svg" alt="Start free" height="42" /></picture></a>&nbsp;&nbsp;<a href="#explore-the-demo"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/hero/demo-dark.svg" /><img src=".github/assets/readme/hero/demo-light.svg" alt="Explore the demo" height="42" /></picture></a>
 
