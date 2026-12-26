@@ -319,6 +319,8 @@ describe('collections', () => {
     const bad = await call('GET', undefined, '/collections/posts?field=a%5D%5Bb');
     expect(bad.status).toBe(400);
     expect(await bad.json()).toMatchObject({ code: 'no_field' });
+    const outside = '/collections/posts?field=constructor.prototype.polluted';
+    expect((await call('GET', undefined, outside)).status).toBe(400);
     expect((await call('GET', undefined, '/collections/a%2Fb')).status).toBe(400);
     expect(cms.readCollection).toHaveBeenCalledTimes(calls);
     cms.readCollection.mockRejectedValue(new PayloadCmsError('no_drafts', 'Drafts are off.'));

@@ -75,6 +75,17 @@ const connection = {
   field_map: { fields: MAP, liveUrl: 'https://acme.example/blog/{slug}' },
   updated_at: '2026-12-27T09:00:00Z',
 };
+/** Paths a field map must never hold, that lead to what every object shares. */
+const BAD_PATHS = [
+  'constructor.prototype.polluted',
+  'meta.constructor.prototype.polluted',
+  'content.root.constructor.prototype.polluted',
+  'constructor.polluted',
+  '__proto__.polluted',
+  'meta.__proto__.polluted',
+  '__proto__.toString',
+  'toString.constructor.prototype.polluted',
+];
 const PAGE = {
   draftId: 'dr1',
   title: 'Cold brew at home',
@@ -134,6 +145,38 @@ describe('payloadCmsFields', () => {
     expect(data).not.toHaveProperty('slug');
     expect(data.meta).toEqual({ title: 'Cold brew at home' });
     expect(data.structuredData).toBeNull();
+  });
+
+  it('writes the same JSON as before, groups in the order they are mapped', () => {
+    const { data } = payloadCmsFields(PAGE, HTML, [], {
+      ...MAP,
+      body: { id: 'markdown', type: 'text' },
+    });
+    expect(JSON.stringify({ ...data, _status: 'draft' })).toBe(
+      JSON.stringify({
+        title: 'Cold brew at home',
+        markdown: data.markdown,
+        slug: 'cold-brew-at-home',
+        meta: { title: 'Cold brew at home', description: 'How to make it.' },
+        structuredData: null,
+        _status: 'draft',
+      }),
+    );
+  });
+
+  it('never writes outside the document, whatever path is stored', () => {
+    const before = Object.getOwnPropertyNames(Object.prototype);
+    const { toString } = Object.prototype;
+    for (const id of BAD_PATHS) {
+      for (const role of ['title', 'body', 'metaDescription', 'jsonLd']) {
+        const map = { ...MAP, [role]: { id, type: 'text' } };
+        payloadCmsFields(PAGE, HTML, JSON_LD, map);
+        expect({}.polluted, `${role}: ${id}`).toBeUndefined();
+      }
+    }
+    expect(Object.getOwnPropertyNames(Object.prototype)).toEqual(before);
+    expect(Object.prototype.toString).toBe(toString);
+    expect(Object.polluted).toBeUndefined();
   });
 });
 
@@ -209,6 +252,21 @@ describe('sendToPayloadCms', () => {
   it('refuses before calling Payload without a collection picked', async () => {
     expect(await send({ collection_id: null })).toMatchObject({ taken: false });
     expect(cms.checkCollection).not.toHaveBeenCalled();
+  });
+
+  it('refuses a stored field map with a path out of the document, sending nothing', async () => {
+    const real = await vi.importActual('./payload-cms.js');
+    cms.checkCollection.mockImplementation(real.checkCollection);
+    for (const id of BAD_PATHS) {
+      const fields = { ...MAP, slug: { id, type: 'text' } };
+      expect(await send({ field_map: { ...connection.field_map, fields } }), id).toEqual({
+        taken: false,
+        failure: expect.stringContaining('has no field'),
+      });
+      expect({}.polluted, id).toBeUndefined();
+    }
+    expect(cms.createDocument).not.toHaveBeenCalled();
+    expect(cms.updateDocument).not.toHaveBeenCalled();
   });
 
   it('never puts what went wrong, or the key, in the log', async () => {

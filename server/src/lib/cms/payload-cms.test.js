@@ -189,6 +189,18 @@ describe('what a person types', () => {
       expect(isFieldName(bad), bad).toBe(false);
     }
   });
+
+  it('takes no name every object has, anywhere in a path', () => {
+    const builtIn = [...Object.getOwnPropertyNames(Object.prototype), 'prototype'];
+    expect(builtIn).toEqual(expect.arrayContaining(['__proto__', 'constructor', 'toString']));
+    for (const part of builtIn) {
+      for (const bad of [part, `${part}.x`, `meta.${part}`, `meta.${part}.x`]) {
+        expect(isFieldName(bad), bad).toBe(false);
+      }
+    }
+    expect(isFieldName('constructor.prototype.polluted')).toBe(false);
+    expect(isFieldName('constructorName')).toBe(true);
+  });
 });
 
 describe('checkSite', () => {
@@ -383,6 +395,16 @@ describe('checkCollection', () => {
       checkCollection(site, SIGN, 'posts', picked, { request }),
     ).resolves.toBeUndefined();
     expect(api.calls).toHaveLength(1);
+  });
+
+  it('refuses a stored path out of the document before calling Payload', async () => {
+    const { site, request } = await payload();
+    for (const id of ['constructor.prototype.polluted', '__proto__.polluted', 'toString']) {
+      await expect(
+        checkCollection(site, SIGN, 'posts', [...picked, { id, type: 'text' }], { request }),
+      ).rejects.toMatchObject({ code: 'no_field' });
+    }
+    expect(api.calls).toHaveLength(0);
   });
 
   it('refuses one with drafts off since, a field gone, or of another kind', async () => {

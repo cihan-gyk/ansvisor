@@ -163,11 +163,21 @@ export function slugOf(input) {
   return text;
 }
 
+/** Names every JavaScript object has: a path through one leads out of the document. */
+const isBuiltIn = (part) => part === 'prototype' || part in Object.prototype;
+
 /** Whether a name can be a field a page goes to. */
 export const isFieldName = (name) =>
-  FIELD.test(name) && !name.includes('__') && !SYSTEM.has(name.split('.')[0]);
+  FIELD.test(name) &&
+  !name.includes('__') &&
+  !SYSTEM.has(name.split('.')[0]) &&
+  !name.split('.').some(isBuiltIn);
 
 const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+
+/** What an object holds itself under a name from outside, never what it inherits. */
+const own = (value, name) =>
+  isObject(value) && Object.hasOwn(value, name) ? value[name] : undefined;
 
 /** The fields an answer names as wrong: `[{ path }]`, right under `data` or in its `errors`. */
 function namedPaths(body) {
@@ -436,8 +446,7 @@ function typeOf(inside, kind) {
 }
 
 /** The value at a path in a document. */
-const valueAt = (doc, path) =>
-  path.split('.').reduce((value, part) => (isObject(value) ? value[part] : undefined), doc);
+const valueAt = (doc, path) => path.split('.').reduce(own, doc);
 
 /** The names in a document, those in its groups as paths. */
 function namesIn(doc) {
@@ -480,7 +489,12 @@ export async function readCollection(site, sign, input, { request, extra = [] } 
   const sample = data.docs[0];
   const access = await readAccess(site, sign, { request });
   const names = [
-    ...new Set([...extra, ...COMMON, ...namesIn(sample), ...namesInAccess(access?.[slug]?.fields)]),
+    ...new Set([
+      ...extra,
+      ...COMMON,
+      ...namesIn(sample),
+      ...namesInAccess(own(access, slug)?.fields),
+    ]),
   ]
     .filter(isFieldName)
     .slice(0, NAMES_MAX);
@@ -517,6 +531,7 @@ function noField(name, slug) {
  */
 export async function checkCollection(site, sign, slug, picked, { request } = {}) {
   const names = [...new Set(picked.map((field) => field.id))];
+  for (const name of names) if (!isFieldName(name)) throw noField(name, slug);
   const found = await probeWithDrafts(site, sign, slug, names, { request });
   for (const { id, type } of picked) {
     if (!found.has(id)) throw noField(id, slug);

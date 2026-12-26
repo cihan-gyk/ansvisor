@@ -43,11 +43,20 @@ export const readyMap = (connection) =>
     connection.field_map?.fields?.body?.id,
   );
 
-/** Puts a value at a field's path: "meta.title" goes in the group `meta`. */
+/**
+ * Puts a value at a field's path: "meta.title" goes in the group `meta`.
+ * Steps only into what the document holds itself, and its groups inherit
+ * nothing: no path ("constructor.prototype.x") leads to an object the rest
+ * of the server uses.
+ */
 function putAt(data, path, value) {
   const parts = path.split('.');
   const last = parts.pop();
-  const group = parts.reduce((at, part) => (at[part] ??= {}), data);
+  let group = data;
+  for (const part of parts) {
+    if (!Object.hasOwn(group, part) || group[part] == null) group[part] = Object.create(null);
+    group = group[part];
+  }
   group[last] = value;
 }
 
@@ -60,7 +69,7 @@ function putAt(data, path, value) {
  * @returns {{ data: Record<string, unknown>, images: number }}
  */
 export function payloadCmsFields(page, html, jsonLd, map) {
-  const data = {};
+  const data = Object.create(null);
   let images = 0;
   const put = (field, value) => {
     if (field?.id && value) putAt(data, field.id, String(value));
