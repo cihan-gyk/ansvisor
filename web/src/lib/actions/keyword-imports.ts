@@ -55,6 +55,13 @@ export interface KeywordImportGroup {
 }
 
 /** A group the next round offers, before it is written. */
+/** A category or product of the brand's catalog, by its id (00735). */
+export interface KeywordCatalogItem {
+  kind: 'category' | 'product';
+  id: string;
+  name: string;
+}
+
 export interface KeywordRoundGroup {
   id: string;
   label: string;
@@ -69,16 +76,20 @@ export interface KeywordRoundGroup {
   topicName: string;
   /** The name it would give a new topic of its own. */
   ownTopic: string;
+  /** What it is about in the brand's catalog; null for nothing, absent from an API before it. */
+  catalog?: KeywordCatalogItem | null;
   ticked: boolean;
   sample: string[];
 }
 
-/** A group to write: its stage, and its topic when the person changed it. */
+/** A group to write: its stage, and its topic and catalog item when the person changed them. */
 export interface KeywordGroupPick {
   id: string;
   stage: FunnelStage | null;
   topicId?: string;
   newTopic?: string;
+  /** null: about nothing in the catalog. */
+  catalog?: { kind: KeywordCatalogItem['kind']; id: string } | null;
 }
 
 export interface KeywordRound {
@@ -92,6 +103,8 @@ export interface KeywordRound {
   newTopics: string[];
   /** New topics a list may make, at most. */
   maxNewTopics: number;
+  /** The brand has a catalog, so its groups are matched to it. */
+  catalog?: boolean;
   groups: KeywordRoundGroup[];
 }
 

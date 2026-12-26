@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Keyword groups matched to the store's catalog.** For a brand with a catalog, **Your own keywords…** matches each group to a category, or to a product the keywords clearly name, with no AI. The match shows beside the topic and can be changed or cleared, prompts about a budget use its real prices, and a tracked prompt remembers it. Group and topic names spell AI assistants their way (ChatGPT, not Chatgpt)
 - **Compare two sites' agent readiness, free.** `/tools/compare-agent-readiness` shows two sites' readiness levels side by side, what the first has to fix to pass the other, and every check, with a link that works for 30 days and a preview image. No account needed (#3848)
 - **A demo MCP server, with no account.** Claude, ChatGPT, Cursor and other MCP clients can ask about the sample brand at `https://app.ansvisor.com/api/public/demo-mcp`: 11 read-only tools with the signed-in server's names and inputs, answered from the public demo's fixed snapshot. Ansvisor Cloud only (#3840)
 - **TinyFish (TinySearch) as an optional web-research provider.** With `TINYFISH_API_KEY` set, adding `tinyfish` to `WEB_RESEARCH_PROVIDERS` lets TinySearch carry the suggestion research. Opt-in, so Tavily stays the default

@@ -183,9 +183,14 @@ export function KeywordImportDialog({
   if (shownId) {
     return (
       <Dialog open={open} onOpenChange={(next) => !next && close()}>
-        <DialogContent className="sm:max-w-3xl" data-slot="keyword-import-dialog">
+        <DialogContent
+          // A store's groups have their catalog item beside the topic.
+          className="sm:max-w-3xl lg:has-data-[slot=keyword-catalog]:max-w-5xl"
+          data-slot="keyword-import-dialog"
+        >
           <KeywordGroupsStep
             key={shownId}
+            brandId={brandId}
             importId={shownId}
             onBack={sentId ? () => setSentId(null) : undefined}
             onClose={close}

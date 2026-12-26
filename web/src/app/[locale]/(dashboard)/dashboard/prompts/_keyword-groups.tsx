@@ -44,11 +44,13 @@ import {
   roundEstimate,
 } from '@/lib/prompts/keyword-import-rounds';
 import { cn } from '@/lib/utils';
+import { CatalogSelect } from './_keyword-catalog';
 
 /**
  * The step before any prompt is written from a person's keywords (00731):
  * the groups the next round would write, each with a few of its keywords, its
- * topic and its funnel stage. The person unticks a group or changes those, and
+ * topic, for a store what it is about in the catalog (00735), and its funnel
+ * stage. The person unticks a group or changes those, and
  * Write is the first click that uses AI. The first round and each "Write
  * next" go through it; until then the import waits here.
  */
@@ -82,11 +84,13 @@ type Read =
   | { state: 'read'; import: KeywordImport; round: KeywordRound | null };
 
 export function KeywordGroupsStep({
+  brandId,
   importId,
   onBack,
   onClose,
   onWriting,
 }: {
+  brandId: string;
   importId: string;
   /** Back to the list, while the window still holds it. */
   onBack?: () => void;
@@ -145,6 +149,7 @@ export function KeywordGroupsStep({
       <Groups
         // Its ticks start anew with each offer read.
         key={reads}
+        brandId={brandId}
         current={read.import}
         round={read.round}
         leave={leave}
@@ -201,11 +206,13 @@ const AUTO = 'auto';
 const NEW_TOPIC = 'new:';
 
 function Groups({
+  brandId,
   current,
   round,
   leave,
   onWrite,
 }: {
+  brandId: string;
   current: KeywordImport;
   round: KeywordRound;
   leave: React.ReactNode;
@@ -246,10 +253,17 @@ function Groups({
     setBusy(true);
     const given = new Map(round.groups.map((g) => [g.id, g]));
     await onWrite(
-      kept.map(({ id, stage, topicId, topicName }) => {
+      kept.map(({ id, stage, topicId, topicName, catalog }) => {
         const before = given.get(id);
-        if (before?.topicId === topicId && before.topicName === topicName) return { id, stage };
-        return topicId ? { id, stage, topicId } : { id, stage, newTopic: topicName };
+        const pick: KeywordGroupPick = { id, stage };
+        if (before?.topicId !== topicId || before.topicName !== topicName) {
+          if (topicId) pick.topicId = topicId;
+          else pick.newTopic = topicName;
+        }
+        if (catalog?.id !== before?.catalog?.id) {
+          pick.catalog = catalog ? { kind: catalog.kind, id: catalog.id } : null;
+        }
+        return pick;
       }),
     );
     setBusy(false);
@@ -262,7 +276,12 @@ function Groups({
           {t('groupsTitle', { groups: current.groupsWaiting, keywords: current.keywords })}
           <InfoTip
             label={t('infoLabel')}
-            text={[t('topicAbout', { max: round.maxNewTopics }), t('autoAbout'), t('infoLimit')]}
+            text={[
+              t('topicAbout', { max: round.maxNewTopics }),
+              ...(round.catalog ? [t('catalogAbout')] : []),
+              t('autoAbout'),
+              t('infoLimit'),
+            ]}
           />
         </DialogTitle>
         <DialogDescription>
@@ -312,7 +331,11 @@ function Groups({
           return (
             <li
               key={group.id}
-              className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5 md:flex-nowrap"
+              className={cn(
+                'flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5',
+                // A store's rows have one more select: on one line from 1024 px.
+                round.catalog ? 'lg:flex-nowrap' : 'md:flex-nowrap',
+              )}
               data-slot="keyword-group"
             >
               <Checkbox
@@ -339,7 +362,14 @@ function Groups({
                   {group.sample.join(', ')}
                 </p>
               </div>
-              <div className="flex w-full gap-2 ps-7 md:w-auto md:ps-0">
+              <div
+                className={cn(
+                  'flex w-full gap-2 ps-7',
+                  round.catalog
+                    ? 'flex-wrap lg:w-auto lg:flex-nowrap lg:ps-0'
+                    : 'md:w-auto md:ps-0',
+                )}
+              >
                 <TopicSelect
                   group={group}
                   topics={round.topics}
@@ -351,6 +381,15 @@ function Groups({
                   label={t('topicOf', { group: label })}
                   onChange={(topic) => change(group.id, topic)}
                 />
+                {round.catalog && (
+                  <CatalogSelect
+                    brandId={brandId}
+                    item={group.catalog ?? null}
+                    label={t('catalogOf', { group: label })}
+                    onChange={(catalog) => change(group.id, { catalog })}
+                    className="w-44 min-w-0 lg:shrink-0"
+                  />
+                )}
                 {round.stages.length === 1 ? (
                   <StageBadge stage={round.stages[0]} />
                 ) : (

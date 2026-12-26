@@ -68,6 +68,7 @@ function from(name) {
     delete: () => ((op = 'delete'), q),
     eq: (c, v) => (c.includes('.') || tests.push((r) => r[c] === v), q),
     in: (c, v) => (tests.push((r) => v.includes(r[c])), q),
+    is: (c, v) => (tests.push((r) => (r[c] ?? null) === v), q),
     lt: (c, v) => (tests.push((r) => r[c] < v), q),
     gt: (c, v) => (tests.push((r) => r[c] > v), q),
     gte: (c, v) => (tests.push((r) => r[c] >= v), q),
@@ -81,7 +82,17 @@ function from(name) {
   return q;
 }
 
-vi.mock('../config/supabase.js', () => ({ default: { from: (name) => from(name) } }));
+/** The database's category prices (00635), for the ids asked, the brand's own only. */
+const rpc = vi.fn(async (_name, args) => ({
+  data: (db.category_prices ?? []).filter(
+    (r) => r.brand_id === args.p_brand_id && args.p_only_ids.includes(r.category_id),
+  ),
+  error: null,
+}));
+
+vi.mock('../config/supabase.js', () => ({
+  default: { from: (name) => from(name), rpc: (...args) => rpc(...args) },
+}));
 vi.mock('ai', () => ({ generateObject }));
 vi.mock('../lib/ai-provider.js', () => ({ resolveModel: (id) => id }));
 vi.mock('../lib/plan-guard.js', () => ({
@@ -150,6 +161,7 @@ const named = (round, word) => round.groups.find((g) => g.label.toLowerCase().in
 
 beforeEach(async () => {
   nextId = 0;
+  rpc.mockClear();
   db = {
     plan: { limits: { maxPrompts: 250 } },
     brands: [{ id: BRAND, name: 'Acme', description: null, language: 'en' }],
@@ -503,5 +515,173 @@ describe('an import from before the step', () => {
     const round = await offerOf(older('choose'));
     expect(round.stages).toEqual(['choose']);
     expect(round.groups.map((g) => g.stage)).toEqual(['choose', 'choose']);
+  });
+});
+
+describe('a store’s catalog (00735)', () => {
+  const OTHER = '44444444-4444-4444-8444-444444444444';
+  const id = (n) => `00000000-0000-4000-9000-${String(n).padStart(12, '0')}`;
+  const SHOES = id(1);
+  const SOCKS = id(2);
+  const RUNNER = id(11);
+  const RUNS = ['summit runner 3', 'summit runner 3 review', 'buy summit runner 3'];
+  const lastCall = () => generateObject.mock.calls.at(-1)[0];
+
+  beforeEach(() => {
+    db.catalog_categories = [
+      { id: SHOES, brand_id: BRAND, name: 'Shoes > Trail shoes' },
+      { id: SOCKS, brand_id: BRAND, name: 'Socks' },
+      { id: id(3), brand_id: OTHER, name: 'Boots' },
+    ];
+    db.catalog_products = [
+      { id: RUNNER, brand_id: BRAND, title: 'Summit Runner 3', removed_at: null },
+      { id: id(12), brand_id: BRAND, title: 'Wool Hiker', removed_at: null },
+      { id: id(13), brand_id: BRAND, title: 'Old Hiker', removed_at: '2026-01-01' },
+      { id: id(14), brand_id: OTHER, title: 'Another Boot 9', removed_at: null },
+    ];
+    db.catalog_variants = [
+      { product_id: RUNNER, brand_id: BRAND, price: 160, sale_price: 130, currency: 'USD' },
+      { product_id: RUNNER, brand_id: BRAND, price: 160, sale_price: null, currency: 'USD' },
+    ];
+    db.catalog_product_categories = [{ product_id: RUNNER, category_id: SHOES, brand_id: BRAND }];
+    const price = (category_id, category, over) => ({
+      brand_id: BRAND,
+      category_id,
+      category,
+      products: 40,
+      sales: 0,
+      cards: 0,
+      price_low: 60,
+      price_high: 300,
+      price_p25: 80,
+      price_p50: 110,
+      price_p75: 180,
+      price_p90: 240,
+      currency: 'USD',
+      total: 2,
+      ...over,
+    });
+    db.category_prices = [
+      price(SHOES, 'Shoes > Trail shoes'),
+      // Its products carry no price.
+      price(SOCKS, 'Socks', {
+        price_low: null,
+        price_high: null,
+        price_p25: null,
+        price_p50: null,
+        price_p75: null,
+        price_p90: null,
+        currency: null,
+      }),
+    ];
+  });
+
+  it('shows what each group is about, with no model called', async () => {
+    const imp = await group([...PRICE, ...LEARN, ...PLAIN, ...RUNS]);
+    const round = await offerOf(imp);
+    expect(round.catalog).toBe(true);
+    expect(named(round, 'trail').catalog).toEqual({
+      kind: 'category',
+      id: SHOES,
+      name: 'Shoes > Trail shoes',
+    });
+    expect(named(round, 'summit').catalog).toEqual({
+      kind: 'product',
+      id: RUNNER,
+      name: 'Summit Runner 3',
+    });
+    // Another brand sells boots.
+    expect(named(round, 'boots').catalog).toBeNull();
+    expect(generateObject).not.toHaveBeenCalled();
+    expect(reserveAiBudget).not.toHaveBeenCalled();
+  });
+
+  it('writes with the real prices, in one call, and remembers the category or product', async () => {
+    const imp = await group([...PRICE, ...LEARN, ...PLAIN, ...RUNS]);
+    expect((await call('POST', `/${imp}/next`)).status).toBe(202);
+    await settled(imp);
+    expect(generateObject).toHaveBeenCalledTimes(1);
+    const { prompt, system } = lastCall();
+    expect(prompt).toContain(
+      'the store sells: category "Shoes > Trail shoes", 60–300 USD; budgets: 100, 150, 250 USD',
+    );
+    expect(prompt).toContain(
+      'the store sells: product "Summit Runner 3", 130–160 USD; budgets: 150 USD',
+    );
+    // No price in the catalog: no band, only the category.
+    expect(prompt).toMatch(/the store sells: category "Socks"\n/);
+    expect(system).toContain('WHAT THE STORE SELLS');
+    const saved = (word) =>
+      db.prompt_suggestions.find((r) => r.suggested_text.toLowerCase().includes(word)).source_data
+        .catalog;
+    expect(saved('trail')).toEqual({ category: 'Shoes > Trail shoes', categoryId: SHOES });
+    expect(saved('summit')).toEqual({
+      category: 'Shoes > Trail shoes',
+      categoryId: SHOES,
+      product: 'Summit Runner 3',
+      productId: RUNNER,
+    });
+    expect(saved('boots')).toBeUndefined();
+  });
+
+  it('takes the person’s pick, keeps a match they left and drops one they cleared', async () => {
+    const imp = await group([...PRICE, ...LEARN, ...PLAIN]);
+    const round = await offerOf(imp);
+    const pick = (word, more) => ({ id: named(round, word).id, stage: null, ...more });
+    const next = await call('POST', `/${imp}/next`, {
+      groups: [
+        pick('trail'),
+        pick('boots', { catalog: { kind: 'product', id: RUNNER } }),
+        pick('socks', { catalog: null }),
+      ],
+    });
+    expect(next.status).toBe(202);
+    await settled(imp);
+    const row = (word) => db.keyword_import_groups.find((g) => g.id === named(round, word).id);
+    expect(row('trail').catalog_category_id).toBe(SHOES);
+    expect(row('boots').catalog_product_id).toBe(RUNNER);
+    expect(row('socks')).toMatchObject({ catalog_category_id: null, catalog_product_id: null });
+    expect(lastCall().prompt).not.toContain('"Socks", ');
+    expect(lastCall().prompt).not.toContain('category "Socks"');
+  });
+
+  it.each([
+    ['another brand’s category', { kind: 'category', id: id(3) }],
+    ['another brand’s product', { kind: 'product', id: id(14) }],
+    ['a product no longer sold', { kind: 'product', id: id(13) }],
+    ['a category’s id as a product’s', { kind: 'product', id: SHOES }],
+  ])('refuses %s, with no round used', async (_, catalog) => {
+    const imp = await group([...PRICE, ...LEARN, ...PLAIN]);
+    const round = await offerOf(imp);
+    const next = await call('POST', `/${imp}/next`, {
+      groups: [{ id: named(round, 'boots').id, stage: null, catalog }],
+    });
+    expect(next).toMatchObject({ status: 409, body: { code: 'groups_changed' } });
+    expect(db.keyword_import_rounds ?? []).toHaveLength(0);
+    expect(generateObject).not.toHaveBeenCalled();
+  });
+
+  it('changes nothing for a brand without a catalog', async () => {
+    db.catalog_products = db.catalog_products.filter((p) => p.brand_id !== BRAND);
+    const imp = await group([...PRICE, ...LEARN, ...PLAIN]);
+    const round = await offerOf(imp);
+    expect(round.catalog).toBe(false);
+    expect(round.groups.map((g) => g.catalog)).toEqual([null, null, null]);
+    expect((await call('POST', `/${imp}/next`)).status).toBe(202);
+    await settled(imp);
+    expect(rpc).not.toHaveBeenCalled();
+    expect(lastCall().prompt).not.toContain('store sells');
+    expect(lastCall().system).not.toContain('WHAT THE STORE SELLS');
+    expect(db.prompt_suggestions).toHaveLength(6);
+    expect(db.prompt_suggestions.some((r) => 'catalog' in r.source_data)).toBe(false);
+  });
+
+  it('still writes, without prices, when they can’t be read', async () => {
+    const imp = await group([...PRICE, ...LEARN, ...PLAIN]);
+    rpc.mockResolvedValueOnce({ data: null, error: { message: 'timeout' } });
+    expect((await call('POST', `/${imp}/next`)).status).toBe(202);
+    await settled(imp);
+    expect(lastCall().prompt).toMatch(/category "Shoes > Trail shoes"\n/);
+    expect(db.prompt_suggestions).toHaveLength(6);
   });
 });

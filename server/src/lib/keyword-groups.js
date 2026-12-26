@@ -214,6 +214,40 @@ function groupByTerms(
   return { byTerm, rest };
 }
 
+/**
+ * The AI assistants people search about, as they write their own names. Those
+ * of two words only together: "ai" alone is a word in some languages.
+ */
+const AI_NAMES = [
+  'ChatGPT',
+  'OpenAI',
+  'Claude',
+  'Gemini',
+  'Perplexity',
+  'Copilot',
+  'Grok',
+  'DeepSeek',
+  'Mistral',
+  'GPT',
+  'Google AI',
+  'Meta AI',
+  'AI Overviews',
+  'AI Overview',
+  'AI Mode',
+].map((name) => ({
+  name,
+  // "chat gpt" and "deep seek" are how many type them.
+  pattern: new RegExp(
+    `(^|[^\\p{L}\\p{N}])${name.replace('ChatGPT', 'chat ?gpt').replace('DeepSeek', 'deep ?seek').replace('OpenAI', 'open ?ai')}(?![\\p{L}\\p{N}])`,
+    'giu',
+  ),
+}));
+
+/** A name with the AI assistants in it spelled their way: "Chatgpt ads" → "ChatGPT ads". */
+export function withAiNames(label) {
+  return AI_NAMES.reduce((text, { name, pattern }) => text.replace(pattern, `$1${name}`), label);
+}
+
 /** A term as a group's name: its words as the keywords most often spell them. */
 function termLabel(term, items) {
   const words = term.split(' ');
@@ -228,7 +262,7 @@ function termLabel(term, items) {
     return [...seen.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? w;
   });
   const label = spelled.join(' ');
-  return label.charAt(0).toLocaleUpperCase() + label.slice(1);
+  return withAiNames(label.charAt(0).toLocaleUpperCase() + label.slice(1));
 }
 
 /** A group as it is kept: its keywords most searched first, and their totals. */
@@ -279,7 +313,7 @@ function splitLarge(key, label, topic, items, withVolume, used, depth = 0, base 
 export function keywordLabel(item) {
   const tokens = keywordTokens(item.text);
   const label = tokens.length ? termLabel(tokens.slice(0, 3).join(' '), [item]) : item.text;
-  return label.charAt(0).toLocaleUpperCase() + label.slice(1);
+  return withAiNames(label.charAt(0).toLocaleUpperCase() + label.slice(1));
 }
 
 /**

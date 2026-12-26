@@ -367,3 +367,45 @@ describe('ChatGPT fan-out suggestions', () => {
     expect(fromChatGptFanouts({ source: 'fanout', sourceData: null })).toBe(true);
   });
 });
+
+describe('a prompt tracked from a keyword group matched to the catalog (00735)', () => {
+  const groupData = { group: 'g', groupLabel: 'Packs', keywords: ['packs'], coversMore: 0 };
+  const sourceOf = (catalog?: object) =>
+    promptSourceData({
+      source: 'keyword_import',
+      sourceData: { ...groupData, ...(catalog && { catalog }) } as never,
+      generatedAt: SUGGESTED_AT,
+    });
+
+  it('keeps the category, as a catalog suggestion does', () => {
+    const kept = sourceOf({ category: 'Bags > Packs', categoryId: CATEGORY_ID });
+    expect(kept).toEqual({
+      kind: 'catalog_category',
+      category_id: CATEGORY_ID,
+      category: 'Bags > Packs',
+      suggested_at: SUGGESTED_AT,
+    });
+    expect(validPromptSourceData(kept)).toEqual(kept);
+  });
+
+  it('keeps the product, with or without a category', () => {
+    const kept = sourceOf({
+      category: null,
+      categoryId: null,
+      product: 'Atmos AG 65',
+      productId: PRODUCT_ID,
+    });
+    expect(kept).toEqual({
+      kind: 'catalog_product',
+      product_ids: [PRODUCT_ID],
+      category_id: null,
+      category: null,
+      suggested_at: SUGGESTED_AT,
+    });
+    expect(validPromptSourceData(kept)).toEqual(kept);
+  });
+
+  it('keeps nothing without a match', () => {
+    expect(sourceOf()).toBeNull();
+  });
+});

@@ -22,6 +22,11 @@ const actions = vi.hoisted(() => ({
   stopKeywordImport: vi.fn(),
   writeKeywordGroups: vi.fn(),
 }));
+const catalogClient = vi.hoisted(() => ({
+  listFocusCategories: vi.fn(),
+  listPickerProducts: vi.fn(),
+}));
+vi.mock('@/lib/catalog-client', () => catalogClient);
 vi.mock('@/lib/actions/keyword-imports', () => actions);
 vi.mock('@/lib/prompt-tab-reads', () => actions);
 let usage: AiUsage | null = null;
@@ -133,7 +138,7 @@ beforeEach(() => {
   document.body.appendChild(container);
   root = createRoot(container);
   usage = GROWTH;
-  for (const fn of Object.values(actions)) fn.mockReset();
+  for (const fn of [...Object.values(actions), ...Object.values(catalogClient)]) fn.mockReset();
   onStarted.mockReset();
   onOpenChange.mockReset();
   toast.error.mockReset();
@@ -300,6 +305,103 @@ describe('KeywordImportDialog', () => {
       await render('imp1');
       await press(topicSelect('Group b'));
       expect(options().map((o) => o.textContent)).toEqual(['Boots', 'Shoes']);
+    });
+  });
+
+  describe('a store’s catalog (00735)', () => {
+    const BOOTS = { kind: 'category' as const, id: 'c1', name: 'Shoes > Boots' };
+    const select = (group: string) =>
+      dialog().querySelector<HTMLElement>(`[aria-label="What ${group} is about in your catalog"]`)!;
+    const options = () => [...document.body.querySelectorAll<HTMLElement>('[role="option"]')];
+    const press = async (el: HTMLElement) => {
+      await act(async () => {
+        el.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+      });
+      await act(async () => {
+        el.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+        el.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+        el.click();
+      });
+      // The list is read after a tick.
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 5));
+      });
+    };
+
+    beforeEach(() => {
+      actions.getKeywordImport.mockResolvedValue(
+        waiting(
+          {},
+          {
+            ...ROUND,
+            catalog: true,
+            groups: [
+              roundGroup('a', { catalog: BOOTS }),
+              roundGroup('b', { catalog: null }),
+              roundGroup('c', { catalog: BOOTS }),
+            ],
+          },
+        ),
+      );
+      catalogClient.listFocusCategories.mockResolvedValue({
+        ok: true,
+        value: {
+          categories: [
+            { id: 'c2', name: 'Socks', priceLow: 5, priceHigh: 20, currency: 'USD' },
+            { id: 'c1', name: 'Shoes > Boots', priceLow: null, priceHigh: null, currency: null },
+          ],
+          total: 2,
+        },
+      });
+      catalogClient.listPickerProducts.mockResolvedValue({
+        ok: true,
+        value: { products: [{ id: 'p1', title: 'Summit Runner 3', price: 130, currency: 'USD' }] },
+      });
+    });
+
+    it('shows what each group was matched to, and reads nothing before it is opened', async () => {
+      await render('imp1');
+      expect(select('Group a').textContent).toBe('Boots▼');
+      expect(select('Group a').title).toBe('Shoes > Boots');
+      expect(select('Group b').textContent).toBe('No match▼');
+      expect(catalogClient.listFocusCategories).not.toHaveBeenCalled();
+    });
+
+    it('sends the one picked and the one cleared, and says nothing of the rest', async () => {
+      await render('imp1');
+      await press(select('Group b'));
+      expect(options().map((o) => o.textContent)).toEqual([
+        'No match',
+        'SocksCategory · $5 – $20',
+        'Shoes > BootsCategory',
+        'Summit Runner 3Product · $130',
+      ]);
+      await press(options()[3]);
+      expect(select('Group b').textContent).toBe('Summit Runner 3▼');
+      await press(select('Group a'));
+      await press(options().find((o) => o.textContent === 'No match')!);
+      expect(select('Group a').textContent).toBe('No match▼');
+      await act(async () => button('Write 15 prompts').click());
+      expect(actions.writeKeywordGroups).toHaveBeenCalledExactlyOnceWith('imp1', [
+        { id: 'a', stage: null, catalog: null },
+        { id: 'b', stage: null, catalog: { kind: 'product', id: 'p1' } },
+        { id: 'c', stage: null },
+      ]);
+    });
+
+    it('says so when the catalog can’t be read, and keeps the match', async () => {
+      catalogClient.listFocusCategories.mockResolvedValue({ ok: false, code: 'failed' });
+      await render('imp1');
+      await press(select('Group a'));
+      expect(options().map((o) => o.textContent)).toEqual(['No match', 'Shoes > BootsCategory']);
+      expect(document.body.textContent).toContain("Couldn't load the list. Try again.");
+    });
+
+    it('is not there for a brand without a catalog', async () => {
+      actions.getKeywordImport.mockResolvedValue(waiting({}, { ...ROUND, catalog: false }));
+      await render('imp1');
+      expect(select('Group a')).toBeNull();
+      expect(dialog().querySelector('[data-slot="keyword-catalog"]')).toBeNull();
     });
   });
 
