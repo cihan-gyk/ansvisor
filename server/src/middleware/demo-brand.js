@@ -189,6 +189,7 @@ export const DEMO_GUARDED = [
   // FAQs for many pages (content-faqs.js, #3867): suggesting and writing cost
   // AI, and sending reaches a real site.
   guard('POST /content-faqs/pages', brandIn('body')),
+  guard('POST /content-faqs/pages/list', brandIn('body')),
   guard('POST /content-faqs/pages/check', brandIn('body')),
   guard('POST /content-faqs/sets', brandIn('body')),
   guard('POST /content-faqs/sets/approve', brandIn('body')),
