@@ -18137,7 +18137,37 @@
         "you": "Van u",
         "volume": "{volume} per maand"
       },
+      "intro": {
+        "title": "Voeg FAQ’s toe aan uw eigen pagina’s",
+        "why": "Beantwoord wat uw kopers vragen.",
+        "hide": "Verbergen",
+        "pick": {
+          "title": "Kies uw pagina’s",
+          "text": "Begin met de pagina’s zonder FAQ."
+        },
+        "approve": {
+          "title": "Keur de vragen goed",
+          "text": "Wij stellen voor wat uw kopers aan Google en AI vragen."
+        },
+        "send": {
+          "title": "Verzend of download",
+          "text": "Antwoorden gaan als concept naar uw site, of u downloadt ze."
+        }
+      },
       "pages": {
+        "title": "{count, plural, one {# pagina} other {# pagina’s}} op {site}",
+        "titleNoSite": "{count, plural, one {# pagina} other {# pagina’s}} op uw site",
+        "fromCatalog": "Uw eigen product-, categorie- en dienstpagina’s, uit uw sitemap en productcatalogus",
+        "fromSite": "Uw eigen product-, categorie- en dienstpagina’s, uit uw sitemap",
+        "withoutFaq": "{count, plural, =0 {geen zonder FAQ} one {# heeft geen FAQ} other {# hebben geen FAQ}}",
+        "noFaqSoFar": "tot nu toe {count, number} zonder FAQ, {unread, number} nog niet gecontroleerd",
+        "unreadLabel": "Over pagina’s die nog niet zijn gecontroleerd",
+        "unreadHint": "Ansvisor opent elke pagina zodra die hier in beeld komt en telt de vragen die de pagina al beantwoordt. Hiervoor wordt geen AI gebruikt.",
+        "sitemapOf": "Uw sitemap bevat ongeveer {listed, number} adressen en Ansvisor bewaart er {kept, number}. Ontbreekt hier een pagina, gebruik dan Adres toevoegen.",
+        "sitemapMore": "Ansvisor bewaart {kept, number} adressen uit uw sitemap, en uw sitemap bevat er meer. Ontbreekt hier een pagina, gebruik dan Adres toevoegen.",
+        "noneYet": "Tot nu toe geen pagina zonder FAQ gevonden. Pagina’s worden gecontroleerd terwijl u door Alle scrolt.",
+        "notChecked": "Nog niet gecontroleerd",
+        "noFaqYet": "Nog geen FAQ",
         "selectAll": "Alle getoonde pagina's selecteren",
         "filter": "Paginatype",
         "search": "Pagina's zoeken",
@@ -18150,12 +18180,9 @@
         "noFaq": "Geen FAQ",
         "existing": "{count, plural, one {Heeft # vraag} other {Heeft # vragen}}",
         "results": "Resultaten",
-        "range": "{from}–{to} van {total}",
-        "previous": "Vorige",
-        "next": "Volgende",
         "picked": "{count, plural, one {# pagina geselecteerd} other {# pagina's geselecteerd}}",
-        "each": "Per pagina worden {chosen} vragen en {spares} reservevragen voorbereid",
-        "most": "Maximaal {max} pagina's tegelijk",
+        "each": "{chosen} vragen per pagina, {spares} reserve · er gaat niets naar uw site totdat u het verzendt",
+        "most": "Dit is het maximum per keer. Laat eerst vragen voor deze pagina’s voorstellen en kies er daarna meer.",
         "suggest": "Vragen voorstellen"
       },
       "questions": {

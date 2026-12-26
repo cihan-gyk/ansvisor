@@ -18130,7 +18130,37 @@
         "you": "あなたの質問",
         "volume": "月間{volume}"
       },
+      "intro": {
+        "title": "自社のページにFAQを追加",
+        "why": "購入者の質問に答えましょう。",
+        "hide": "非表示",
+        "pick": {
+          "title": "ページを選ぶ",
+          "text": "FAQのないページから始めましょう。"
+        },
+        "approve": {
+          "title": "質問を承認",
+          "text": "購入者がGoogleやAIに尋ねる質問を提案します。"
+        },
+        "send": {
+          "title": "送信またはダウンロード",
+          "text": "回答は下書きとしてサイトに送信するか、ダウンロードできます。"
+        }
+      },
       "pages": {
+        "title": "{site}の{count, plural, other {#ページ}}",
+        "titleNoSite": "サイトの{count, plural, other {#ページ}}",
+        "fromCatalog": "サイトマップと商品カタログにある、自社の商品、カテゴリ、サービスのページです",
+        "fromSite": "サイトマップにある、自社の商品、カテゴリ、サービスのページです",
+        "withoutFaq": "{count, plural, =0 {FAQのないページはありません} other {FAQなし：#ページ}}",
+        "noFaqSoFar": "これまでにFAQなし{count, number}ページ、未確認{unread, number}ページ",
+        "unreadLabel": "未確認のページについて",
+        "unreadHint": "この一覧で画面に表示されたページをAnsvisorが開き、すでに回答している質問を数えます。AIは使用しません。",
+        "sitemapOf": "サイトマップには約{listed, number}件のアドレスがあり、Ansvisorはそのうち{kept, number}件を保存しています。ここにないページは「アドレスを追加」で追加してください。",
+        "sitemapMore": "Ansvisorはサイトマップのアドレスを{kept, number}件保存していますが、サイトマップにはさらにあります。ここにないページは「アドレスを追加」で追加してください。",
+        "noneYet": "FAQのないページはまだ見つかっていません。「すべて」をスクロールすると、ページが確認されます。",
+        "notChecked": "未確認",
+        "noFaqYet": "FAQはまだありません",
         "selectAll": "表示中のページをすべて選択",
         "filter": "ページの種類",
         "search": "ページを検索",
@@ -18143,12 +18173,9 @@
         "noFaq": "FAQなし",
         "existing": "{count, plural, other {質問#件あり}}",
         "results": "結果",
-        "range": "{total}件中{from}–{to}",
-        "previous": "前へ",
-        "next": "次へ",
         "picked": "{count, plural, other {#ページを選択中}}",
-        "each": "ページごとに質問{chosen}件と予備{spares}件を用意します",
-        "most": "一度に最大{max}ページ",
+        "each": "各ページに質問{chosen}件、予備{spares}件 · 送信するまでサイトには何も反映されません",
+        "most": "一度に選択できる上限です。まずこれらの質問を提案してから、次のページを選択してください。",
         "suggest": "質問を提案"
       },
       "questions": {

@@ -12,7 +12,7 @@ import { readPage } from './page.js';
 import { getFaqAllowance, getFaqPagesLeft } from '../plan-guard.js';
 import { MAX_FACT_CHARS, writeFromFact } from './answer.js';
 import { answered, faqBlock, fileName, manyBlocks } from './render.js';
-import { FaqsError, PAGE_SIZE, ensurePages, listPages } from './page-list.js';
+import { CHECK_SIZE, FaqsError, ensurePages, listPages, ownPageUrl, urlKey } from './page-list.js';
 import { draftTargets, shopifyProducts } from './send.js';
 import { CHOSEN } from './suggest.js';
 import { MAX_ANSWER_CHARS, clip, questionText } from './text.js';
@@ -128,7 +128,12 @@ export async function pagesWithState(brandId, options = {}) {
     else if (WORKING.includes(set.status) || !at.working) at.working = set;
     byPage.set(set.page_id, at);
   }
-  const list = await listPages(brandId, { ...options, setPages: new Set(byPage.keys()), db });
+  const list = await listPages(brandId, {
+    ...options,
+    setPages: new Set(byPage.keys()),
+    livePages: new Set([...byPage].filter(([, at]) => at.published).map(([id]) => id)),
+    db,
+  });
   return {
     ...list,
     rows: list.rows.map((row) => {
@@ -208,34 +213,41 @@ export async function addPage(brandId, page, { userId, db = supabaseAdmin } = {}
 
 /**
  * How many questions these pages answer already, read from the live pages
- * without a model (the list's "2 questions"), and kept. One that can't be
- * read has no count.
+ * without a model (the list's "2 questions"), and kept, by the address asked
+ * with. One that can't be read, or isn't on the brand's site (a product a
+ * marketplace sells), has none.
  */
 export async function countQuestions(brandId, urls, { db = supabaseAdmin, read = readPage } = {}) {
-  const rows = await ensurePages(
-    brandId,
-    urls.slice(0, PAGE_SIZE).map((url) => ({ url })),
-    { db },
-  );
   const site = await brandSite(db, brandId);
+  const asked = new Map();
+  for (const url of urls.slice(0, CHECK_SIZE)) {
+    try {
+      asked.set(url, urlKey(ownPageUrl(url, site)));
+    } catch (err) {
+      if (!(err instanceof FaqsError)) throw err;
+      asked.set(url, null);
+    }
+  }
+  const own = [...asked].filter(([, key]) => key !== null).map(([url]) => ({ url }));
+  const rows = own.length ? await ensurePages(brandId, own, { db }) : [];
   const allowUrl = (url) => onBrandDomain(url.toString(), site);
-  const counts = {};
+  const counts = new Map();
   await settlePool(rows, 5, async (row) => {
-    let count = null;
+    let count;
     try {
       count = (await read(row.url, { allowUrl })).questions.length;
     } catch (err) {
       logger.debug?.({ code: err?.code }, '[faqs] page not counted');
+      return;
     }
-    counts[row.url] = count;
-    if (count === null) return;
+    counts.set(row.url_key, count);
     const { error } = await db
       .from('faq_pages')
       .update({ existing_count: count, checked_at: new Date().toISOString() })
       .eq('id', row.id);
     if (error) throw fail('faq_pages count', error);
   });
-  return counts;
+  return Object.fromEntries([...asked].map(([url, key]) => [url, counts.get(key) ?? null]));
 }
 
 /** A question with its set, of a brand the caller checks; "not found" for a bad id. */

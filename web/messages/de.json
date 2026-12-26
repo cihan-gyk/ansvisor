@@ -18141,7 +18141,37 @@
         "you": "Ihre Frage",
         "volume": "{volume} pro Monat"
       },
+      "intro": {
+        "title": "FAQs zu Ihren eigenen Seiten hinzufügen",
+        "why": "Beantworten Sie, was Ihre Käufer fragen.",
+        "hide": "Ausblenden",
+        "pick": {
+          "title": "Seiten auswählen",
+          "text": "Beginnen Sie mit denen ohne FAQ."
+        },
+        "approve": {
+          "title": "Fragen freigeben",
+          "text": "Wir schlagen vor, was Ihre Käufer Google und KI fragen."
+        },
+        "send": {
+          "title": "Senden oder herunterladen",
+          "text": "Die Antworten gehen als Entwurf an Ihre Website, oder Sie laden sie herunter."
+        }
+      },
       "pages": {
+        "title": "{count, plural, one {# Seite} other {# Seiten}} auf {site}",
+        "titleNoSite": "{count, plural, one {# Seite} other {# Seiten}} auf Ihrer Website",
+        "fromCatalog": "Ihre eigenen Produkt-, Kategorie- und Dienstleistungsseiten aus Ihrer Sitemap und Ihrem Produktkatalog",
+        "fromSite": "Ihre eigenen Produkt-, Kategorie- und Dienstleistungsseiten aus Ihrer Sitemap",
+        "withoutFaq": "{count, plural, =0 {keine ohne FAQ} one {# hat keine FAQ} other {# haben keine FAQ}}",
+        "noFaqSoFar": "bisher {count, number} ohne FAQ, {unread, number} noch nicht geprüft",
+        "unreadLabel": "Über noch nicht geprüfte Seiten",
+        "unreadHint": "Ansvisor öffnet jede Seite, sobald sie hier auf dem Bildschirm erscheint, und zählt die Fragen, die sie bereits beantwortet. Dafür wird keine KI verwendet.",
+        "sitemapOf": "Ihre Sitemap enthält etwa {listed, number} Adressen, Ansvisor speichert {kept, number} davon. Fehlt hier eine Seite, nutzen Sie „Adresse hinzufügen“.",
+        "sitemapMore": "Ansvisor speichert {kept, number} Adressen aus Ihrer Sitemap, und Ihre Sitemap enthält noch mehr. Fehlt hier eine Seite, nutzen Sie „Adresse hinzufügen“.",
+        "noneYet": "Bisher keine Seite ohne FAQ gefunden. Seiten werden geprüft, während Sie unter „Alle“ scrollen.",
+        "notChecked": "Noch nicht geprüft",
+        "noFaqYet": "Noch keine FAQ",
         "selectAll": "Alle angezeigten Seiten auswählen",
         "filter": "Seitentyp",
         "search": "Seiten suchen",
@@ -18154,12 +18184,9 @@
         "noFaq": "Keine FAQ",
         "existing": "{count, plural, one {Hat # Frage} other {Hat # Fragen}}",
         "results": "Ergebnisse",
-        "range": "{from}–{to} von {total}",
-        "previous": "Zurück",
-        "next": "Weiter",
         "picked": "{count, plural, one {# Seite ausgewählt} other {# Seiten ausgewählt}}",
-        "each": "Pro Seite werden {chosen} Fragen und {spares} Ersatzfragen vorbereitet",
-        "most": "Höchstens {max} Seiten auf einmal",
+        "each": "Je {chosen} Fragen, {spares} Ersatzfragen · nichts geht an Ihre Website, bis Sie es senden",
+        "most": "Mehr geht nicht auf einmal. Lassen Sie zuerst Fragen für diese Seiten vorschlagen und wählen Sie dann weitere aus.",
         "suggest": "Fragen vorschlagen"
       },
       "questions": {

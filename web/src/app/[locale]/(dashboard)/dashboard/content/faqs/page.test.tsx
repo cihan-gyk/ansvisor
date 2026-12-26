@@ -3,7 +3,13 @@ import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../../messages/en.json';
-import type { FaqItem, FaqSet, FaqSetStatus } from '@/lib/content/faqs-client';
+import type {
+  FaqItem,
+  FaqPageList,
+  FaqPageRow,
+  FaqSet,
+  FaqSetStatus,
+} from '@/lib/content/faqs-client';
 
 /**
  * Content › FAQs (#3867): pages are picked, their questions approved, the
@@ -104,22 +110,70 @@ const set = (status: FaqSetStatus, items: FaqItem[], over: Partial<FaqSet> = {})
   ...over,
 });
 
+const row = (over: Partial<FaqPageRow> = {}): FaqPageRow => ({
+  ...page,
+  status: null,
+  setId: null,
+  publishedSetId: null,
+  ...over,
+});
+const rowsOf = (n: number, over: Partial<FaqPageRow> = {}) =>
+  Array.from({ length: n }, (_, i) =>
+    row({ id: null, url: `${page.url}-${i}`, name: `Blend ${i}`, ...over }),
+  );
+const pagesList = (rows: FaqPageRow[], over: Partial<FaqPageList> = {}): FaqPageList => ({
+  rows,
+  total: rows.length,
+  pageSize: 50,
+  site: 'brewline.example',
+  hasCatalog: true,
+  sitemap: null,
+  counts: {
+    all: rows.length,
+    noFaq: rows.filter((x) => x.existing === 0).length,
+    unread: rows.filter((x) => x.existing === null).length,
+    product: rows.length,
+    category: 0,
+    service: 0,
+  },
+  ...over,
+});
+
+/** The browser's word on which rows are on screen, said by the test. */
+let watching: { seen: (elements: Element[]) => void; rows: Element[] } | null = null;
+class FakeObserver {
+  private rows: Element[] = [];
+  constructor(callback: IntersectionObserverCallback) {
+    watching = {
+      rows: this.rows,
+      seen: (elements) =>
+        callback(
+          elements.map((target) => ({ target, isIntersecting: true }) as IntersectionObserverEntry),
+          this as unknown as IntersectionObserver,
+        ),
+    };
+  }
+  observe(el: Element) {
+    this.rows.push(el);
+  }
+  disconnect() {
+    watching = null;
+  }
+}
+
 let root: Root;
 let container: HTMLDivElement;
 beforeEach(() => {
   role.canManage = true;
   window.scrollTo = vi.fn();
+  window.localStorage.clear();
+  watching = null;
+  vi.stubGlobal('IntersectionObserver', FakeObserver);
   for (const fn of Object.values(api)) fn.mockResolvedValue(ok({}));
   api.readFaqCounts.mockResolvedValue(ok({ counts: {} }));
   api.countFaqQuestions.mockResolvedValue(ok({ counts: {} }));
   api.readFaqTargets.mockResolvedValue(ok({ targets: { s1: 'webflow' } }));
-  api.listFaqPages.mockResolvedValue(
-    ok({
-      rows: [{ ...page, status: null, setId: null, publishedSetId: null }],
-      total: 1,
-      pageSize: 25,
-    }),
-  );
+  api.listFaqPages.mockResolvedValue(ok(pagesList([row()])));
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
@@ -127,6 +181,7 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root.unmount());
   container.remove();
+  vi.unstubAllGlobals();
   vi.clearAllMocks();
 });
 
@@ -158,6 +213,128 @@ describe('Content › FAQs', () => {
     await click(button(t.pages.suggest));
     expect(api.suggestFaqs).toHaveBeenCalledWith('b1', [{ url: page.url, type: 'product' }]);
     expect(window.location.search).toContain('step=questions');
+  });
+
+  it('says whose pages these are, how many, and how many of each kind', async () => {
+    api.listFaqPages.mockResolvedValue(
+      ok(
+        pagesList([row()], {
+          counts: { all: 1066, noFaq: 21, unread: 0, product: 1031, category: 15, service: 20 },
+        }),
+      ),
+    );
+    await open();
+    expect(container.textContent).toContain('1,066 pages on brewline.example');
+    expect(container.textContent).toContain(t.pages.fromCatalog);
+    expect(container.textContent).toContain('21 have no FAQ');
+    await click(button(`${t.pages.noFaq}21`));
+    expect(api.listFaqPages).toHaveBeenLastCalledWith(
+      'b1',
+      expect.objectContaining({ view: 'noFaq', offset: 0 }),
+    );
+  });
+
+  it('never gives pages it has not read as pages without a FAQ', async () => {
+    api.listFaqPages.mockResolvedValue(ok(pagesList(rowsOf(3, { existing: null }))));
+    await open();
+    expect(container.textContent).toContain('0 without a FAQ so far, 3 not checked yet');
+    expect(container.textContent).not.toContain(t.pages.noFaqYet);
+  });
+
+  it('hides the three steps for good', async () => {
+    await open();
+    expect(container.textContent).toContain(t.intro.pick.title);
+    await click(button(t.intro.hide));
+    expect(container.textContent).not.toContain(t.intro.pick.title);
+    act(() => root.unmount());
+    root = createRoot(container);
+    await open();
+    expect(container.textContent).not.toContain(t.intro.pick.title);
+  });
+
+  it('asks for the rows a page chosen before, and goes on from there', async () => {
+    window.localStorage.setItem('ansvisor.faqs.pageSize', '100');
+    api.listFaqPages.mockResolvedValue(ok(pagesList(rowsOf(100), { total: 240, pageSize: 100 })));
+    await open();
+    expect(api.listFaqPages).toHaveBeenLastCalledWith(
+      'b1',
+      expect.objectContaining({ pageSize: 100, offset: 0 }),
+    );
+    await click(button(messages.common.pager.next));
+    expect(api.listFaqPages).toHaveBeenLastCalledWith(
+      'b1',
+      expect.objectContaining({ pageSize: 100, offset: 100 }),
+    );
+  });
+
+  it('says the most that can be picked when it is reached, before anything is sent', async () => {
+    api.listFaqPages.mockResolvedValue(ok(pagesList(rowsOf(60))));
+    await open();
+    await click(button(t.pages.selectAll));
+    expect(container.textContent).toContain('50 pages selected');
+    expect(container.textContent).toContain(t.pages.most);
+    expect(button('Select Blend 55').disabled).toBe(true);
+    await click(button(t.pages.selectAll));
+    expect(container.textContent).toContain('0 pages selected');
+  });
+
+  describe('counting the questions pages have', () => {
+    beforeEach(() => void vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] }));
+    afterEach(() => void vi.useRealTimers());
+    const settle = () => act(async () => void (await vi.advanceTimersByTimeAsync(400)));
+
+    it('reads only the pages on screen, 25 at a time, and moves no row', async () => {
+      const rows = rowsOf(100, { existing: null });
+      api.listFaqPages.mockResolvedValue(ok(pagesList(rows)));
+      api.countFaqQuestions.mockImplementation(async (_brand: string, urls: string[]) =>
+        ok({ counts: Object.fromEntries(urls.map((url, i) => [url, i % 2 ? 3 : 0])) }),
+      );
+      await open();
+      await settle();
+      expect(api.countFaqQuestions).not.toHaveBeenCalled();
+      const names = () =>
+        [...container.querySelectorAll('[data-url]')].map((el) => el.getAttribute('data-url'));
+      const before = names();
+      act(() => watching!.seen(watching!.rows.slice(0, 30)));
+      await settle();
+      expect(api.countFaqQuestions.mock.calls.map(([, urls]) => urls.length)).toEqual([25, 5]);
+      expect(names()).toEqual(before);
+      expect(container.textContent).toContain('16 without a FAQ so far, 70 not checked yet');
+    });
+
+    it('stops at a refusal', async () => {
+      api.listFaqPages.mockResolvedValue(ok(pagesList(rowsOf(60, { existing: null }))));
+      api.countFaqQuestions.mockResolvedValue({ ok: false, code: 'busy' });
+      await open();
+      act(() => watching!.seen(watching!.rows));
+      await settle();
+      expect(api.countFaqQuestions).toHaveBeenCalledTimes(1);
+      expect(toast.error).not.toHaveBeenCalled();
+    });
+
+    it('reads nothing for a person who cannot manage content', async () => {
+      role.canManage = false;
+      api.listFaqPages.mockResolvedValue(ok(pagesList(rowsOf(3, { existing: null }))));
+      await open();
+      await settle();
+      expect(watching).toBeNull();
+      expect(api.countFaqQuestions).not.toHaveBeenCalled();
+    });
+  });
+
+  it('says that a large sitemap holds more, with a total only when it is known', async () => {
+    const sitemap = { kept: 5000, listed: null };
+    api.listFaqPages.mockResolvedValue(ok(pagesList([row()], { sitemap })));
+    await open();
+    const note = () => container.querySelector('[role="note"]')!.textContent;
+    expect(note()).toContain('keeps 5,000 addresses from your sitemap, and your sitemap has more');
+    act(() => root.unmount());
+    root = createRoot(container);
+    api.listFaqPages.mockResolvedValue(
+      ok(pagesList([row()], { sitemap: { ...sitemap, listed: 12_000 } })),
+    );
+    await open();
+    expect(note()).toContain('about 12,000 addresses');
   });
 
   it('names the page, marks what it cannot answer, and approves on a click', async () => {

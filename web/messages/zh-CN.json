@@ -18085,7 +18085,37 @@
         "you": "您的问题",
         "volume": "每月 {volume}"
       },
+      "intro": {
+        "title": "为您自己的页面添加 FAQ",
+        "why": "回答您的买家提出的问题。",
+        "hide": "隐藏",
+        "pick": {
+          "title": "选择您的页面",
+          "text": "从没有 FAQ 的页面开始。"
+        },
+        "approve": {
+          "title": "批准问题",
+          "text": "我们会建议您的买家向 Google 和 AI 提出的问题。"
+        },
+        "send": {
+          "title": "发送或下载",
+          "text": "答案会以草稿形式发送到您的网站，您也可以下载。"
+        }
+      },
       "pages": {
+        "title": "{site} 上的 {count, plural, other {# 个页面}}",
+        "titleNoSite": "您网站上的 {count, plural, other {# 个页面}}",
+        "fromCatalog": "您自己的产品、类别和服务页面，来自您的站点地图和产品目录",
+        "fromSite": "您自己的产品、类别和服务页面，来自您的站点地图",
+        "withoutFaq": "{count, plural, =0 {没有缺少 FAQ 的页面} other {# 个页面没有 FAQ}}",
+        "noFaqSoFar": "目前 {count, number} 个页面没有 FAQ，{unread, number} 个尚未检查",
+        "unreadLabel": "关于尚未检查的页面",
+        "unreadHint": "页面在此处显示到屏幕上时，Ansvisor 会打开它并统计它已回答的问题。此过程不使用 AI。",
+        "sitemapOf": "您的站点地图约有 {listed, number} 个地址，Ansvisor 保留其中 {kept, number} 个。如果这里没有某个页面，请使用“添加地址”。",
+        "sitemapMore": "Ansvisor 保留您站点地图中的 {kept, number} 个地址，站点地图中还有更多。如果这里没有某个页面，请使用“添加地址”。",
+        "noneYet": "目前没有发现缺少 FAQ 的页面。在“全部”中滚动时会检查页面。",
+        "notChecked": "尚未检查",
+        "noFaqYet": "尚无 FAQ",
         "selectAll": "选择显示的所有页面",
         "filter": "页面类型",
         "search": "搜索页面",
@@ -18098,12 +18128,9 @@
         "noFaq": "无 FAQ",
         "existing": "{count, plural, other {已有 # 个问题}}",
         "results": "结果",
-        "range": "第 {from}–{to} 个，共 {total} 个",
-        "previous": "上一页",
-        "next": "下一页",
         "picked": "{count, plural, other {已选择 # 个页面}}",
-        "each": "每个页面准备 {chosen} 个问题和 {spares} 个备选",
-        "most": "一次最多 {max} 个页面",
+        "each": "每个页面 {chosen} 个问题、{spares} 个备选 · 在您发送之前，不会有任何内容进入您的网站",
+        "most": "这是一次可选的上限。请先为这些页面建议问题，然后再选择更多。",
         "suggest": "建议问题"
       },
       "questions": {
