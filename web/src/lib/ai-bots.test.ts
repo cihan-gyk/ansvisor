@@ -3,6 +3,7 @@ import {
   botErrorsState,
   botReportState,
   botsCardState,
+  newestWaiting,
   lastBotEvent,
   logsPausedUntil,
   rowsPausedUntil,
@@ -207,5 +208,28 @@ describe('botErrorsState', () => {
     expect(state(0, 0)).toBe('empty');
     expect(state(10, 10)).toBe('unknown');
     expect(state(10, 9)).toBe('clean');
+  });
+});
+
+describe('newestWaiting', () => {
+  const at = (id: string, createdAt: string, lastEventAt: string | null = null) => ({
+    ...conn(lastEventAt, id),
+    createdAt,
+  });
+
+  it('is the newest connection no AI bot has come through', () => {
+    expect(
+      newestWaiting([
+        at('old', '2026-12-01T00:00:00Z'),
+        at('new', '2026-12-05T00:00:00+00:00'),
+        at('mid', '2026-12-03T00:00:00Z'),
+        at('works', '2026-12-09T00:00:00Z', '2026-12-10T00:00:00Z'),
+      ])?.id,
+    ).toBe('new');
+  });
+
+  it('is null with none, or once each has had one', () => {
+    expect(newestWaiting([])).toBeNull();
+    expect(newestWaiting([at('a', '2026-12-01T00:00:00Z', '2026-12-02T00:00:00Z')])).toBeNull();
   });
 });

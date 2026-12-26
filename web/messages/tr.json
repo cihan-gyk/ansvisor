@@ -18823,6 +18823,7 @@
       "addAnother": "Başka bir yol ekle",
       "recommended": "Önerilen",
       "create": "Bağlantı oluştur",
+      "showAll": "Tüm yolları göster",
       "notAllowed": "Yalnızca adminler ve yöneticiler bir kaynak bağlayabilir.",
       "planLimit": "AI bot raporu Growth planı ile birlikte gelir.",
       "lastEvent": "Son istek: {when}",
@@ -18831,6 +18832,16 @@
       "revokeConfirm": "İptal et: okumayı durdur",
       "cancel": "İptal",
       "revoked": "Bağlantı iptal edildi. Göndericisi artık okunmuyor.",
+      "replace": {
+        "title": "Yeni ayarlar: {kind}",
+        "what": "Yeni bir gizli anahtar ve yapıştıracağınız yeni ayarlar alırsınız, eski bağlantı kapatılır.",
+        "warning": "Siteniz eski ayarları kullanıyorsa bunlar çalışmaz olur: yenilerini oraya yapıştırana kadar hiçbir şey kaydedilmez.",
+        "confirm": "Yeni ayarları al",
+        "arrived": "Bu bağlantıdan az önce bir AI botu geçti, yani çalışıyor. Hiçbir şey değiştirilmedi.",
+        "gone": "Bu bağlantı zaten kapatılmış. Hiçbir şey değiştirilmedi.",
+        "failed": "Yeni ayarlar alınamadı. Tekrar deneyin.",
+        "oldKept": "Yeni bağlantı hazır, ancak eskisi kapatılamadı. Yönet bölümünden iptal edin."
+      },
       "usage": "Bu ay: {cap} ayrıntılı satırdan {stored} tanesi.",
       "usageNoCap": "Bu ay: {stored} ayrıntılı {count, plural, one {satır} other {satır}}.",
       "paused": "Ayrıntılı satırlar {day} tarihine kadar duraklatıldı, toplamlar sayılmaya devam ediyor.",
@@ -18856,6 +18867,18 @@
       "copyLogFilter": "Dahil etme filtresi (inclusion filter)",
       "vercelFormat": "Biçim: JSON. Günlük kaynakları: {sources}.",
       "done": "Bitti",
+      "wordpress": {
+        "name": "WordPress eklentisi",
+        "what": "Ansvisor AI Bots eklentisi, her sayfa gönderildikten sonra yalnızca AI botu isteklerini gönderir. Önbellekten veya CDN'den sunulan sayfalar eklentiye ulaşmaz.",
+        "cost": "Eklenti ücretsizdir.",
+        "link": "Eklentiyi al",
+        "secret": "Gizli anahtar",
+        "steps": [
+          "Ansvisor AI Bots eklentisini GitHub'dan alın, sitenize ekleyin ve etkinleştirin.",
+          "WordPress'te Ayarlar › Ansvisor AI bots sayfasını açın, aşağıdaki uç noktayı ve gizli anahtarı yapıştırın.",
+          "Siteniz bir proxy veya CDN arkasındaysa ziyaretçinin IP adresini taşıyan başlığı seçin."
+        ]
+      },
       "kinds": {
         "cloudflare_worker": {
           "name": "Cloudflare Worker",
@@ -18994,13 +19017,83 @@
         "search": "Arama dizini",
         "user": "Kullanıcı getirmesi"
       },
-      "connectBody": "Cloudflare, Vercel veya Fastly'yi 2 dakikada bağlayın ya da sunucunuzun erişim günlüğünü yükleyin. Yalnızca doğrulanmış botlar. Sitenizin hızında değişiklik olmaz.",
       "lockedBody": "AI bot raporu Growth planı ile gelir. Yalnızca kendi Cloudflare, Vercel, Fastly veya sunucu günlüklerinizden doğrulanmış botlar.",
-      "connect": "Bağla",
       "preview": "Örnek verilerle önizleyin",
       "upgrade": "Yükselt",
       "sampleNote": "Örnek veriler: kendinizinkileri görmek için Cloudflare, Vercel veya Fastly'yi bağlayın ya da bir günlük dosyası yükleyin.",
       "waiting": "Cloudflare, Vercel, Fastly veya günlük aktarıcınızdan ilk AI bot isteği bekleniyor. İstekler gelir gelmez burada gösterilir.",
+      "setup": {
+        "title": "Sitenizden ilk AI botu bekleniyor",
+        "badge": "Henüz AI botu yok",
+        "body": "{kind} · {day} tarihinde oluşturuldu. Bağlantı Ansvisor'da hazır, ancak üzerinden henüz bir AI botu geçmedi.",
+        "others": "{count, plural, one {# bağlantı daha bekliyor.} other {# bağlantı daha bekliyor.}}",
+        "createdTitle": "Bağlantı oluşturuldu",
+        "createdBody": "{day} tarihinde Ansvisor'da tamamlandı.",
+        "lost": "Gizli anahtarı mı kaybettiniz? Yeni ayarlar eskilerin yerine geçer.",
+        "newSettings": "Yeni ayarları al",
+        "waitTitle": "İlk AI botunu bekleyin",
+        "waitBody": "Burada kendiliğinden görünür. Az ziyaret alan bir sitede birkaç gün sürebilir.",
+        "uploadHint": "Beklemek istemiyor musunuz? AI botlarını hemen görmek için son 7 güne ait bir erişim günlüğü yükleyin.",
+        "upload": "Günlük yükle",
+        "check": {
+          "cloudflare_worker": {
+            "title": "Cloudflare'deki Worker'ı kontrol edin",
+            "body": "Ansvisor'daki kod ve gizli anahtar ile siteniz için example.com/* gibi bir rota gerekir."
+          },
+          "cloudflare_logpush": {
+            "title": "Cloudflare'deki Logpush işini kontrol edin",
+            "body": "Ansvisor'daki hedef, alanlar ve filtre gerekir; iş açık olmalıdır."
+          },
+          "vercel_drain": {
+            "title": "Vercel'deki drain'i kontrol edin",
+            "body": "Ansvisor'daki uç nokta ve başlık, JSON biçimi ve sitenizin projesi gerekir."
+          },
+          "fastly_log_stream": {
+            "title": "Fastly'deki günlük akışını kontrol edin",
+            "body": "Ansvisor'daki uç nokta, başlık ve günlük biçimi gerekir; hizmet sürümü etkin olmalıdır."
+          },
+          "netlify_log_drain": {
+            "title": "Netlify'daki log drain'i kontrol edin",
+            "body": "Ansvisor'daki uç nokta ve başlık ile JSON biçimi gerekir."
+          },
+          "akamai_datastream": {
+            "title": "Akamai'deki akışı kontrol edin",
+            "body": "Ansvisor'daki uç nokta, kullanıcı adı, parola ve listelenen alanlar gerekir; akış etkin olmalıdır."
+          },
+          "cloudfront_firehose": {
+            "title": "AWS'deki günlük iletimini kontrol edin",
+            "body": "Firehose akışına Ansvisor'daki uç nokta ve erişim anahtarı gerekir; dağıtımınız günlüklerini bu akışa göndermelidir."
+          },
+          "google_cloud_pubsub": {
+            "title": "Google Cloud'daki günlük aktarımını kontrol edin",
+            "body": "Sink için Ansvisor'daki filtre, push aboneliği için uç nokta ve audience gerekir; yük dengeleyicinizde günlük kaydı açık olmalıdır."
+          },
+          "log_webhook": {
+            "title": "Günlüklerinizi göndereni kontrol edin",
+            "body": "Günlük göndericinize veya WordPress eklentisine Ansvisor'daki uç nokta ve gizli anahtar gerekir."
+          }
+        }
+      },
+      "picker": {
+        "title": "Sitenizi hangi AI botları okuyor?",
+        "body": "Sitenizin nerede çalıştığını seçin. Kurulum sizin tarafınızdadır ve tek bir bağlantı yeterlidir.",
+        "unsure": "Emin değilim",
+        "unsureBody": "Sitenizi yöneten kişiye sorun: bu metni gönderin. Bazı hazır site kurucular günlüklerini paylaşmaz; neye bakılacağını kılavuz anlatır.",
+        "messageLabel": "Gönderilecek metin",
+        "message": "Merhaba, web sitemizi hangi AI botlarının okuduğunu Ansvisor ile görmek istiyoruz. Sitenin nerede çalıştığını (Cloudflare, Vercel, WordPress, AWS CloudFront, Google Cloud, Fastly, Netlify, Akamai veya kendi sunucumuz) ve erişim günlüğünü gönderip gönderemediğini söyleyebilir misiniz? Kurulum kılavuzu: {url}",
+        "guide": "Kurulum kılavuzunu aç",
+        "sites": {
+          "cloudflare": "Cloudflare",
+          "vercel": "Vercel",
+          "wordpress": "WordPress",
+          "cloudfront": "AWS CloudFront",
+          "googleCloud": "Google Cloud",
+          "fastly": "Fastly",
+          "netlify": "Netlify",
+          "akamai": "Akamai",
+          "server": "Kendi sunucum"
+        }
+      },
       "emptyRange": "Bu aralıkta sitenizi hiçbir AI botu okumadı.",
       "failed": "AI bot raporu yüklenemedi.",
       "morePages": "{count} sayfanın {shown} tanesi gösteriliyor · dışa aktarma tümünü içerir",

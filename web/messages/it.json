@@ -18831,6 +18831,7 @@
       "addAnother": "Aggiungi un altro metodo",
       "recommended": "Consigliato",
       "create": "Crea connessione",
+      "showAll": "Mostra tutti i modi",
       "notAllowed": "Solo gli amministratori e i gestori possono connettere una sorgente.",
       "planLimit": "Il report sui bot IA è disponibile con il piano Growth.",
       "lastEvent": "Ultima richiesta {when}",
@@ -18839,6 +18840,16 @@
       "revokeConfirm": "Revoca: interrompi la lettura",
       "cancel": "Annulla",
       "revoked": "Connessione revocata. Il relativo mittente non viene più letto.",
+      "replace": {
+        "title": "Nuove impostazioni: {kind}",
+        "what": "Ricevi un nuovo segreto e nuove impostazioni da incollare, e la vecchia connessione viene chiusa.",
+        "warning": "Se il tuo sito usa già le vecchie impostazioni, queste smettono di funzionare: non viene registrato nulla finché non vi incolli le nuove.",
+        "confirm": "Ottieni nuove impostazioni",
+        "arrived": "Un bot IA è appena passato da questa connessione, quindi funziona. Non è stato modificato nulla.",
+        "gone": "Questa connessione era già chiusa. Non è stato modificato nulla.",
+        "failed": "Impossibile ottenere nuove impostazioni. Riprova.",
+        "oldKept": "La nuova connessione è pronta, ma non è stato possibile chiudere la vecchia. Revocala in Gestisci."
+      },
       "usage": "Questo mese: {stored} di {cap} righe dettagliate.",
       "usageNoCap": "Questo mese: {stored} {count, plural, one {riga dettagliata} other {righe dettagliate}}.",
       "paused": "Righe dettagliate in pausa fino al {day}, i totali vengono comunque conteggiati.",
@@ -18864,6 +18875,18 @@
       "copyLogFilter": "Filtro di inclusione",
       "vercelFormat": "Formato: JSON. Origini log: {sources}.",
       "done": "Fine",
+      "wordpress": {
+        "name": "Plugin WordPress",
+        "what": "Il plugin Ansvisor AI Bots invia solo le richieste dei bot IA, dopo aver servito ogni pagina. Le pagine servite da una cache o da una CDN non lo raggiungono.",
+        "cost": "Il plugin è gratuito.",
+        "link": "Ottieni il plugin",
+        "secret": "Segreto",
+        "steps": [
+          "Scarica il plugin Ansvisor AI Bots da GitHub, aggiungilo al tuo sito e attivalo.",
+          "In WordPress, apri Impostazioni › Ansvisor AI bots e incolla l'endpoint e il segreto qui sotto.",
+          "Se il tuo sito è dietro un proxy o una CDN, scegli l'header che contiene l'indirizzo IP del visitatore."
+        ]
+      },
       "kinds": {
         "cloudflare_worker": {
           "name": "Cloudflare Worker",
@@ -19002,13 +19025,83 @@
         "search": "Indice di ricerca",
         "user": "Recupero utente"
       },
-      "connectBody": "Collega Cloudflare, Vercel o Fastly in 2 minuti, oppure carica il registro di accesso del tuo server. Solo bot verificati. Nessun impatto sulla velocità del sito.",
       "lockedBody": "Il report sui bot IA è incluso nel piano Growth. Solo bot verificati, dai tuoi log di Cloudflare, Vercel, Fastly o del server.",
-      "connect": "Collega",
       "preview": "Anteprima con dati di esempio",
       "upgrade": "Esegui l'upgrade",
       "sampleNote": "Dati di esempio: collega Cloudflare, Vercel o Fastly, oppure carica un file di log per visualizzare i tuoi.",
       "waiting": "In attesa della prima richiesta da parte di un bot IA dal tuo Cloudflare, Vercel, Fastly o mittente di log. Le richieste appariranno qui non appena ricevute.",
+      "setup": {
+        "title": "In attesa del primo bot IA dal tuo sito",
+        "badge": "Ancora nessun bot IA",
+        "body": "{kind} · creata il {day}. La connessione è pronta in Ansvisor, ma non vi è ancora passato alcun bot IA.",
+        "others": "{count, plural, one {Anche un'altra connessione è in attesa.} other {Anche altre # connessioni sono in attesa.}}",
+        "createdTitle": "Connessione creata",
+        "createdBody": "Fatto in Ansvisor il {day}.",
+        "lost": "Hai perso il segreto? Le nuove impostazioni sostituiscono le vecchie.",
+        "newSettings": "Ottieni nuove impostazioni",
+        "waitTitle": "Attendi il primo bot IA",
+        "waitBody": "Compare qui da solo. Su un sito poco visitato possono volerci alcuni giorni.",
+        "uploadHint": "Non vuoi aspettare? Carica un log di accesso degli ultimi 7 giorni per vederne subito i bot IA.",
+        "upload": "Carica log",
+        "check": {
+          "cloudflare_worker": {
+            "title": "Controlla il Worker in Cloudflare",
+            "body": "Servono il codice e il segreto di Ansvisor e una route per il tuo sito, come example.com/*."
+          },
+          "cloudflare_logpush": {
+            "title": "Controlla il job Logpush in Cloudflare",
+            "body": "Servono la destinazione, i campi e il filtro di Ansvisor, e il job deve essere attivo."
+          },
+          "vercel_drain": {
+            "title": "Controlla il drain in Vercel",
+            "body": "Servono l'endpoint e l'header di Ansvisor, il formato JSON e il progetto del tuo sito."
+          },
+          "fastly_log_stream": {
+            "title": "Controlla il flusso di log in Fastly",
+            "body": "Servono l'endpoint, l'header e il formato di log di Ansvisor, e la versione del servizio deve essere attiva."
+          },
+          "netlify_log_drain": {
+            "title": "Controlla il log drain in Netlify",
+            "body": "Servono l'endpoint e l'header di Ansvisor e il formato JSON."
+          },
+          "akamai_datastream": {
+            "title": "Controlla lo stream in Akamai",
+            "body": "Servono l'endpoint, il nome utente e la password di Ansvisor, i campi elencati, e lo stream deve essere attivo."
+          },
+          "cloudfront_firehose": {
+            "title": "Controlla l'invio dei log in AWS",
+            "body": "Allo stream Firehose servono l'endpoint e la chiave di accesso di Ansvisor, e la tua distribuzione deve inviargli i log."
+          },
+          "google_cloud_pubsub": {
+            "title": "Controlla l'esportazione dei log in Google Cloud",
+            "body": "Al sink serve il filtro di Ansvisor, alla sottoscrizione push l'endpoint e l'audience, e i log devono essere attivi per il bilanciatore di carico."
+          },
+          "log_webhook": {
+            "title": "Controlla che cosa invia i tuoi log",
+            "body": "Al tuo strumento di invio dei log o al plugin WordPress servono l'endpoint e il segreto di Ansvisor."
+          }
+        }
+      },
+      "picker": {
+        "title": "Quali bot IA leggono il tuo sito?",
+        "body": "Scegli dove si trova il tuo sito. La configurazione si fa dal tuo lato e basta una connessione.",
+        "unsure": "Non lo so",
+        "unsureBody": "Chiedi a chi gestisce il tuo sito: inviagli questo testo. Alcuni costruttori di siti non condividono i log; la guida spiega che cosa controllare.",
+        "messageLabel": "Testo da inviare",
+        "message": "Ciao, vogliamo vedere con Ansvisor quali bot IA leggono il nostro sito web. Puoi dirmi dove si trova il sito (Cloudflare, Vercel, WordPress, AWS CloudFront, Google Cloud, Fastly, Netlify, Akamai o un nostro server) e se può inviare il log di accesso? La guida alla configurazione è qui: {url}",
+        "guide": "Apri la guida alla configurazione",
+        "sites": {
+          "cloudflare": "Cloudflare",
+          "vercel": "Vercel",
+          "wordpress": "WordPress",
+          "cloudfront": "AWS CloudFront",
+          "googleCloud": "Google Cloud",
+          "fastly": "Fastly",
+          "netlify": "Netlify",
+          "akamai": "Akamai",
+          "server": "Il mio server"
+        }
+      },
       "emptyRange": "Nessun bot IA ha letto il tuo sito in questo intervallo.",
       "failed": "Impossibile caricare il report sui bot IA.",
       "morePages": "{shown} di {count} pagine · l'esportazione le include tutte",

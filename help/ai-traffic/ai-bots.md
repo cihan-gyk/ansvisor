@@ -2,9 +2,9 @@
 title: See which AI bots read your site
 route: /dashboard/traffic
 keywords: [ai bots, crawlers, gptbot, claudebot, perplexitybot, cloudflare, vercel, access log, log file, webhook, nginx, apache, iis, w3c, caddy]
-synonyms: [bot errors, blocked bots, bot 403, bot logs, ai crawlers, who crawls my site, bot traffic, upload server logs, log shipper]
+synonyms: [bot secret, new settings, waiting for ai bot, bot errors, blocked bots, bot 403, bot logs, ai crawlers, who crawls my site, bot traffic, upload server logs, log shipper]
 plan: growth
-updated: 2026-12-25
+updated: 2026-12-26
 last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
@@ -32,9 +32,25 @@ The list needs the status code of each request. When some or all requests come w
 
 ## Connect AI bots
 
-Click **Connect** on the **AI bots** card in the Data sources strip, on the **Overview** tab, and choose how your site sends AI-bot requests: **Cloudflare Worker** (recommended), **Cloudflare Logpush**, **Vercel Drain** (Vercel Pro and Enterprise only) or **Any server (webhook)**. Each option says what it costs on your own bill before you connect, and none of them changes your site's speed. Only admins and managers can connect a source.
+On the **AI bots** tab, pick where your site runs, such as **Cloudflare**, **Vercel** or **WordPress**: only the ways that fit it open, and **Show all ways** lists the rest. **Connect** on the **AI bots** card, on the **Overview** tab, opens them all. Each option says what it costs on your own bill before you connect, and none of them changes your site's speed. Only admins and managers can connect a source.
 
-Click **Create connection** and follow the numbered steps. Copy the settings right away: the secret in them isn't shown again. If you lose it, revoke the connection and create a new one.
+Click **Create connection** and follow the numbered steps. Copy the settings right away: the secret in them isn't shown again. If you lose it, get new settings (see below).
+
+## If you don't know where your site runs
+
+Click **I'm not sure** on the **AI bots** tab. It gives you a text to copy and send to whoever manages your site, with a link to the setup guide. Some hosted site builders don't share their logs, so nothing can be connected there.
+
+## While you wait for the first AI bot
+
+Until an AI bot comes through a connection, the tab shows what is done, what to check where your site runs, and what comes next, for your newest connection. Ansvisor records only verified AI bots, so it can't tell a setup that isn't finished from a site no AI bot has visited yet.
+
+**Upload log** reads an access log from the last 7 days, so you can see its AI bots without waiting.
+
+## Get new settings for a connection
+
+If you lost a connection's secret before its first AI bot, click **Get new settings** on the waiting card and confirm. You get a new secret and new settings, and the old connection is closed. If your site already uses the old settings, nothing is recorded until you paste the new ones there.
+
+If an AI bot has come through the connection in the meantime, it works, so it isn't replaced. To replace a connection that works, open **Manage**, create another, paste its settings on your site, then **Revoke** the old one.
 
 ## Send logs from any server
 
@@ -54,4 +70,4 @@ Ansvisor reads the file once and says how many lines it read, how many AI bot re
 
 Bot counts are kept by UTC day, so the 24-hour range reads yesterday and today (UTC), and All time reads the last 90 days.
 
-On the Starter plan, the section shows sample data with **Upgrade**. With no connection and no AI-bot data yet, it offers **Connect** or **Preview with sample data**. While it waits for the first request, **Manage** opens your connections, where you can also create another.
+On the Starter plan, the section shows sample data with **Upgrade**. With no connection and no AI-bot data yet, it asks where your site runs, and **Preview with sample data** shows what the report looks like.
