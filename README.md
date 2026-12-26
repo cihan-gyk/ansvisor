@@ -5,39 +5,41 @@
   <img src="web/public/logo_light_gold.svg" alt="Ansvisor" width="72" />
   </picture>
 
-<h1>Ansvisor<br /><sub>Open-source AI visibility (AEO &amp; GEO) platform</sub></h1>
+<h1>Ansvisor<br /><sub>Open-source AI search visibility (AEO &amp; GEO) platform</sub></h1>
 
-For ChatGPT, Gemini, Google AI Overviews and 10 more AI assistants: tracking, analytics, actions, content, site audits, agents and Chat in one place.
+See where ChatGPT, Gemini, Google AI Overviews and 10 more AI assistants name you or your rivals, then win more of those answers.
+
+<a href="https://app.ansvisor.com/sign-up"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/hero/start-free-dark.svg" /><img src=".github/assets/readme/hero/start-free-light.svg" alt="Start free" height="42" /></picture></a>&nbsp;&nbsp;<a href="#explore-the-demo"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/hero/demo-dark.svg" /><img src=".github/assets/readme/hero/demo-light.svg" alt="Explore the demo" height="42" /></picture></a>
+
+[![GitHub stars](https://img.shields.io/github/stars/ansvisor/ansvisor?style=flat-square&label=stars&color=a9762a)](https://github.com/ansvisor/ansvisor/stargazers)
+[![MIT License](https://img.shields.io/badge/license-MIT-a9762a?style=flat-square)](LICENSE)
+[![Self-host in one command](https://img.shields.io/badge/self--host-one_command-a9762a?style=flat-square)](#try-it-locally-in-one-command)
+[![Docs](https://img.shields.io/badge/docs-docs.ansvisor.com-a9762a?style=flat-square)](https://docs.ansvisor.com)
+
+![Ansvisor Visibility: score, rank among rivals, gains and losses by AI platform, mentions, citations and the leaderboard](.github/assets/readme/visibility.jpg)
+
+<sub>Screens show sample data for an example brand.</sub>
 
 <table>
   <tr>
-    <td align="center" valign="top" width="33%"><b>Track</b><br /><sub>answers&nbsp;that&nbsp;name&nbsp;you&nbsp;or&nbsp;rivals</sub></td>
-    <td align="center" valign="top" width="33%"><b>Analyze</b><br /><sub>why&nbsp;you&nbsp;win&nbsp;or&nbsp;lose,&nbsp;with&nbsp;sources</sub></td>
-    <td align="center" valign="top" width="33%"><b>Act</b><br /><sub>a&nbsp;ranked&nbsp;list&nbsp;of&nbsp;what&nbsp;to&nbsp;do&nbsp;next</sub></td>
+    <td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/hero/track-dark.svg" /><img src=".github/assets/readme/hero/track-light.svg" alt="" width="22" height="22" /></picture><br /><b>Track</b><br /><sub>answers&nbsp;that&nbsp;name&nbsp;you&nbsp;or&nbsp;rivals</sub></td>
+    <td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/hero/analyze-dark.svg" /><img src=".github/assets/readme/hero/analyze-light.svg" alt="" width="22" height="22" /></picture><br /><b>Analyze</b><br /><sub>why&nbsp;you&nbsp;win&nbsp;or&nbsp;lose,&nbsp;with&nbsp;sources</sub></td>
+    <td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/hero/act-dark.svg" /><img src=".github/assets/readme/hero/act-light.svg" alt="" width="22" height="22" /></picture><br /><b>Act</b><br /><sub>a&nbsp;ranked&nbsp;list&nbsp;of&nbsp;what&nbsp;to&nbsp;do&nbsp;next</sub></td>
   </tr>
   <tr>
-    <td align="center" valign="top" width="33%"><b>Content</b><br /><sub>pages&nbsp;written&nbsp;or&nbsp;optimized&nbsp;for&nbsp;AI</sub></td>
-    <td align="center" valign="top" width="33%"><b>Site audits</b><br /><sub>50+&nbsp;AEO/GEO&nbsp;checks,&nbsp;with&nbsp;the&nbsp;fix</sub></td>
-    <td align="center" valign="top" width="33%"><b>Agents &amp; Chat</b><br /><sub>agents&nbsp;and&nbsp;Chat&nbsp;that&nbsp;do&nbsp;the&nbsp;work</sub></td>
+    <td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/hero/content-dark.svg" /><img src=".github/assets/readme/hero/content-light.svg" alt="" width="22" height="22" /></picture><br /><b>Content</b><br /><sub>pages&nbsp;written&nbsp;or&nbsp;optimized&nbsp;for&nbsp;AI</sub></td>
+    <td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/hero/audits-dark.svg" /><img src=".github/assets/readme/hero/audits-light.svg" alt="" width="22" height="22" /></picture><br /><b>Site audits</b><br /><sub>50+&nbsp;AEO/GEO&nbsp;checks,&nbsp;with&nbsp;the&nbsp;fix</sub></td>
+    <td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/hero/agents-dark.svg" /><img src=".github/assets/readme/hero/agents-light.svg" alt="" width="22" height="22" /></picture><br /><b>Agents &amp; Chat</b><br /><sub>agents&nbsp;and&nbsp;Chat&nbsp;that&nbsp;do&nbsp;the&nbsp;work</sub></td>
   </tr>
 </table>
 
-[![Try the Cloud](https://img.shields.io/badge/Try_the_Cloud-ansvisor.com-6366f1?style=for-the-badge)](https://app.ansvisor.com/sign-up)
-[![Docs](https://img.shields.io/badge/Docs-docs.ansvisor.com-10b981?style=for-the-badge)](https://docs.ansvisor.com)
-[![GitHub stars](https://img.shields.io/github/stars/ansvisor/ansvisor?style=for-the-badge&color=f59e0b)](https://github.com/ansvisor/ansvisor/stargazers)
-[![MIT License](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
-
-[Website](https://www.ansvisor.com) · [Explore the demo](#explore-the-demo) · [Pricing](https://www.ansvisor.com/pricing) · [Docs](https://docs.ansvisor.com) · [MCP server](https://docs.ansvisor.com/guides/mcp-server) · [Discussions](https://github.com/ansvisor/ansvisor/discussions)
+[Website](https://www.ansvisor.com) · [Pricing](https://www.ansvisor.com/pricing) · [Docs](https://docs.ansvisor.com) · [MCP server](https://docs.ansvisor.com/guides/mcp-server) · [Discussions](https://github.com/ansvisor/ansvisor/discussions)
 
 </div>
 
 > [!TIP]
 > **Don't want to self-host?** Ansvisor Cloud runs the same platform for you, nothing to set up. From $49/mo, 7-day free trial, no card needed. [Start free →](https://app.ansvisor.com/sign-up)
 > <br /><sub>Pricing for [Brands](https://www.ansvisor.com/pricing?utm_source=github&utm_medium=readme) · [Agencies](https://www.ansvisor.com/agency-pricing?utm_source=github&utm_medium=readme) · [Enterprise](https://www.ansvisor.com/enterprise?utm_source=github&utm_medium=readme) · or [run it locally in one command](#try-it-locally-in-one-command)</sub>
-
-![Ansvisor Visibility: score, rank among rivals, gains and losses by AI platform, mentions, citations and the leaderboard](.github/assets/readme/visibility.jpg)
-
-<sub>Screens show sample data for an example brand.</sub>
 
 ## What is Ansvisor?
 
